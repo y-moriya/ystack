@@ -1,6 +1,6 @@
 ---
 name: setup-pstack
-description: ロールごとに pstack が使用するモデルと推論バジェットを設定する。利用可能なモデルを検出し、スキルのデフォルトを上書きする常時適用ルールを書き出す。/setup-pstack、"configure pstack models"、"pstack budget"、または pstack のモデル選択を変更する場合に使用する。
+description: "[ystack] ロールごとに pstack が使用するモデルと推論バジェットを設定する。利用可能なモデルを検出し、スキルのデフォルトを上書きする常時適用ルールを書き出す。/setup-pstack、\"configure pstack models\"、\"pstack budget\"、または pstack のモデル選択を変更する場合に使用する。"
 ---
 
 # Setup pstack

@@ -1,7 +1,6 @@
 ---
 name: figure-it-out
-description: "大規模な移行、野心的な複数パートの変更、または人間が離席後にレビューする作業など、より狭いプレイブックが当てはまらない場合に監査可能なプレイブックを設計する。タスクに応じて厳密さを調整し、仮説ループを回して判断を記録する。/figure-it-out または 'figure it out' に使用する。"
-disable-model-invocation: true
+description: "[ystack] 大規模な移行、野心的な複数パートの変更、または人間が離席後にレビューする作業など、より狭いプレイブックが当てはまらない場合に監査可能なプレイブックを設計する。タスクに応じて厳密さを調整し、仮説ループを回して判断を記録する。/figure-it-out または 'figure it out' に使用する。"
 ---
 
 # Figure it out

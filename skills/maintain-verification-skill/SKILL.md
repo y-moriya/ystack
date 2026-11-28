@@ -1,7 +1,6 @@
 ---
 name: maintain-verification-skill
-description: "プロジェクトの検証スキルと機能マップを実態に即した状態に保つ定期パス。機能ごとの並列ソース読み取り、全機能を操作する1つのライブセッション、証明済みの修正のみをまとめた最大1件の PR を作成する。/maintain-verification-skill または \"audit the verify skill\" に使用する。"
-disable-model-invocation: true
+description: "[ystack] プロジェクトの検証スキルと機能マップを実態に即した状態に保つ定期パス。機能ごとの並列ソース読み取り、全機能を操作する1つのライブセッション、証明済みの修正のみをまとめた最大1件の PR を作成する。/maintain-verification-skill または \"audit the verify skill\" に使用する。"
 ---
 
 # 検証スキルのメンテナンス

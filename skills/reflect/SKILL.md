@@ -1,7 +1,6 @@
 ---
 name: reflect
-description: 現在のトランスクリプト（会話履歴）から持続的な学びを掘り起こし、それぞれを既存スキルへの具体的な編集に振り分ける。ユーザーが reflect と指示したときに使用する。
-disable-model-invocation: true
+description: "[ystack] 現在のトランスクリプト（会話履歴）から持続的な学びを掘り起こし、それぞれを既存スキルへの具体的な編集に振り分ける。ユーザーが reflect と指示したときに使用する。"
 ---
 
 # Reflect

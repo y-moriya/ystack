@@ -1,7 +1,6 @@
 ---
 name: why
-description: "'why does X work this way'、'why we picked Y'、設計意図（design rationale）、リグレッション、ポストモーテム、またはデータに基づく閾値（data-backed thresholds）の調査に使用する。決定事項とトレードオフに関する出典付きの解説を返す。実行時の挙動には how を使用する。"
-disable-model-invocation: true
+description: "[ystack] 'why does X work this way'、'why we picked Y'、設計意図（design rationale）、リグレッション、ポストモーテム、またはデータに基づく閾値（data-backed thresholds）の調査に使用する。決定事項とトレードオフに関する出典付きの解説を返す。実行時の挙動には how を使用する。"
 ---
 
 # Why

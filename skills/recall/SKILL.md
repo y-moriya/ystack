@@ -1,7 +1,6 @@
 ---
 name: recall
-description: "自身のチャット履歴、ライブ状態、および共有記録（ユーザー報告、過去の修正、インシデント）から直近の作業コンテキストを再構築し、簡潔な現状ブリーフを返す。作業の開始前や再開時に 'recall my work on X'、'catch me up'、'what have I been working on'、'where did I leave off' などで使用する。"
-disable-model-invocation: true
+description: "[ystack] 自身のチャット履歴、ライブ状態、および共有記録（ユーザー報告、過去の修正、インシデント）から直近の作業コンテキストを再構築し、簡潔な現状ブリーフを返す。作業の開始前や再開時に 'recall my work on X'、'catch me up'、'what have I been working on'、'where did I leave off' などで使用する。"
 ---
 
 # Recall

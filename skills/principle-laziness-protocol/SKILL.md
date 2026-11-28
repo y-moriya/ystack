@@ -1,7 +1,6 @@
 ---
 name: principle-laziness-protocol
-description: "リファクタリング時、差分の大きさを測るとき、または抽象化やレイヤー、シグナルの引き回しを追加したくなったときに適用する。削除と問題を解決する最小の変更を優先する。"
-disable-model-invocation: true
+description: "[ystack] リファクタリング時、差分の大きさを測るとき、または抽象化やレイヤー、シグナルの引き回しを追加したくなったときに適用する。削除と問題を解決する最小の変更を優先する。"
 ---
 
 # 怠惰プロトコル（Laziness Protocol）

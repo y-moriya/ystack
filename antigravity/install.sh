@@ -2,6 +2,7 @@
 # ystack (pstack 日本語・Antigravity 最適化版) ワンコマンドインストーラー (macOS / Linux / WSL)
 #
 # 使い方:
+#   curl -fsSL https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/install.sh | bash
 #   ./antigravity/install.sh
 #   ./antigravity/install.sh --workspace /path/to/repo
 #   ./antigravity/install.sh --disable-pstack
@@ -116,4 +117,4 @@ else
 fi
 
 echo ""
-echo "[ystack] 導入が完了しました。Antigravity のチャットで /yu-mode または /yu=mode を入力して開始してください。"
+echo "[ystack] 導入が完了しました。既存の pstack プラグインとも並存できます。Antigravity のチャットで /yu-mode を入力して開始してください。"

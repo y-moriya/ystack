@@ -1,8 +1,7 @@
 ---
 name: typescript-best-practices
-description: "TypeScript ベストプラクティス（TypeScript best practices）。.ts または .tsx ファイルを閲覧・編集する際に使用する。"
+description: "[ystack] TypeScript ベストプラクティス（TypeScript best practices）。.ts または .tsx ファイルを閲覧・編集する際に使用する。"
 paths: ["**/*.ts", "**/*.tsx"]
-disable-model-invocation: true
 ---
 
 # TypeScript ベストプラクティス（TypeScript best practices）

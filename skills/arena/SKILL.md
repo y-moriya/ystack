@@ -1,7 +1,6 @@
 ---
 name: arena
-description: "同じタスクに対して N 個の並列候補を生成し、ベースを1つ選び、敗者の最も優れた部分を移植する。/arena、'arena this'、'throw it in the arena'、または非自明な成果物で1回の試行だと誤った形に固定化してしまう場合に使用する。"
-disable-model-invocation: true
+description: "[ystack] 同じタスクに対して N 個の並列候補を生成し、ベースを1つ選び、敗者の最も優れた部分を移植する。/arena、'arena this'、'throw it in the arena'、または非自明な成果物で1回の試行だと誤った形に固定化してしまう場合に使用する。"
 ---
 
 # Arena

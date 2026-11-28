@@ -1,7 +1,6 @@
 ---
 name: principle-outcome-oriented-execution
-description: "明示的なフェーズ境界を持つ計画的な書き換えや移行で適用する。目標アーキテクチャへ収束させ、使い捨ての互換コードで滑らかな中間状態を温存しない。"
-disable-model-invocation: true
+description: "[ystack] 明示的なフェーズ境界を持つ計画的な書き換えや移行で適用する。目標アーキテクチャへ収束させ、使い捨ての互換コードで滑らかな中間状態を温存しない。"
 ---
 
 # 成果志向の実行

@@ -1,7 +1,6 @@
 ---
 name: interrogate
-description: "\"interrogate\"、\"adversarial review\"、\"multi-model review\"、\"challenge this\"、\"stress test this code\"、\"find blind spots\"、または \"tear this apart\" に使用する。敵対者（adversary）が変更や設計の破壊を試み、実行によって証明された指摘だけが残る。"
-disable-model-invocation: true
+description: "[ystack] \"interrogate\"、\"adversarial review\"、\"multi-model review\"、\"challenge this\"、\"stress test this code\"、\"find blind spots\"、または \"tear this apart\" に使用する。敵対者（adversary）が変更や設計の破壊を試み、実行によって証明された指摘だけが残る。"
 ---
 
 # Interrogate

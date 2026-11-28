@@ -1,7 +1,6 @@
 ---
 name: principle-model-the-domain
-description: "状態を持つロジックを書くとき、または分岐が多いコードや複数ファイルでデータ形状の仮定を繰り返すコードに適用する。"
-disable-model-invocation: true
+description: "[ystack] 状態を持つロジックを書くとき、または分岐が多いコードや複数ファイルでデータ形状の仮定を繰り返すコードに適用する。"
 ---
 
 # ドメインをモデル化する

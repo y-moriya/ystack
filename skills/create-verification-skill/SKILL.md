@@ -1,7 +1,6 @@
 ---
 name: create-verification-skill
-description: "任意の言語、フレームワーク、プラットフォームで、ユーザーと同じようにアプリを駆動するプロジェクトローカルの検証スキルを生成する。/create-verification-skill、\"make a control skill for this repo\"、またはプロジェクトに UI/CLI/サービス挙動を証明するスクリプト手段がない場合に使用する。"
-disable-model-invocation: true
+description: "[ystack] 任意の言語、フレームワーク、プラットフォームで、ユーザーと同じようにアプリを駆動するプロジェクトローカルの検証スキルを生成する。/create-verification-skill、\"make a control skill for this repo\"、またはプロジェクトに UI/CLI/サービス挙動を証明するスクリプト手段がない場合に使用する。"
 ---
 
 # 検証スキルを作成する（Create a verification skill）

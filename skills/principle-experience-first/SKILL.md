@@ -1,7 +1,6 @@
 ---
 name: principle-experience-first
-description: "プロダクト、UX、機能スコープのトレードオフが生じたときに適用する。実装の都合よりもユーザーの使い心地を優先し、粗い機能を多く出すより、磨き上げた少数の機能を届ける。"
-disable-model-invocation: true
+description: "[ystack] プロダクト、UX、機能スコープのトレードオフが生じたときに適用する。実装の都合よりもユーザーの使い心地を優先し、粗い機能を多く出すより、磨き上げた少数の機能を届ける。"
 ---
 
 # Experience First（体験最優先）

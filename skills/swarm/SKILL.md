@@ -1,7 +1,6 @@
 ---
 name: swarm
-description: "N個の並列ワーカーをファンアウトし、完了を待って1つのレポートを返す。Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
-disable-model-invocation: true
+description: "[ystack] N個の並列ワーカーをファンアウトし、完了を待って1つのレポートを返す。Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 ---
 
 # Swarm

@@ -1,11 +1,11 @@
 ---
 name: yu-mode
-description: "Antigravity の Planner × Executor 二段階オーケストレーターを徹底活用する ystack 専用エントリーポイント。Planner が読み取り専用調査・データ構造設計・プレイブック選択・並列分割・Re-plan 条件策定を担い、Executor が update_steps・並列バッチ実行・yu-agent サブエージェント・run_workflow で高速実装と実物検証を遂行する。/yu-mode、/yu=mode、yu-mode、yu=mode、または ystack スタイルでの作業依頼時に使用。"
+description: "[ystack] Antigravity の Planner × Executor 二段階オーケストレーターを徹底活用する ystack 専用エントリーポイント。Planner が読み取り専用調査・データ構造設計・プレイブック選択・並列分割・Re-plan 条件策定を担い、Executor が update_steps・並列バッチ実行・yu-agent サブエージェント・run_workflow で高速実装と実物検証を遂行する。/yu-mode、yu-mode、または ystack スタイルでの作業依頼時に使用。"
 ---
 
-# Yu mode (`/yu-mode` / `/yu=mode`)
+# Yu mode (`/yu-mode`)
 
-バンドル済みスキルはこのファイルから `../<name>/SKILL.md`、プレイブックは `../poteto-mode/playbooks/<title>.md`、Antigravity 読み替え表は `../../antigravity/harness.md` にある。起動するすべての `yu-agent` / `poteto-agent` プロンプトにこのファイルの絶対パスを含めること。
+バンドル済みスキルはこのファイルから `../<name>/SKILL.md`、プレイブックは `../poteto-mode/playbooks/<title>.md`、Antigravity 読み替え表は `../../antigravity/harness.md` にある。本家 `pstack` が並存している環境でも、`/yu-mode` 実行時は必ずこの `ystack` プラグイン配下（`[ystack]` ラベル付き）のスキルと専用サブエージェント（`yu-agent`、`yu-comment-sicko`）を使用する。起動するすべての `yu-agent` プロンプトにこのファイルの絶対パスを含めること。
 
 ## 絶対条件（Non-negotiables）
 
@@ -17,7 +17,7 @@ description: "Antigravity の Planner × Executor 二段階オーケストレー
 - 実行すれば決着がつく技術分岐 → 質問せず `../poteto-mode/playbooks/prototype.md` に従ってプロトタイプを計画・実行し、実測結果をもって判断する。
 - コード → まずデータ構造（data shape）を名前で定義する。関数境界をまたぐ場合 → **architect**。多並列ファンアウト → **swarm**（または `run_workflow`）。競合比較（ベイクオフ） → **arena**。意見が割れる設計・重要差分レビュー → **interrogate**。
 - 文章（回答を含む） → **unslop**。ドキュメント、PR 説明文、コミットメッセージ → **technical-writing**。
-- レビュー前 → **no-comments**（`comment-sicko` サブエージェント）。
+- レビュー前 → **no-comments**（`yu-comment-sicko` サブエージェント）。
 - 計測した数値 → **benchmark-checklist**（実測前に `principle-explain-the-number` を読む）。
 - PR 監視・マージ → `../poteto-mode/playbooks/babysit.md` と `../poteto-mode/playbooks/shipping.md`。
 - Bot のレビューコメント → 内容の妥当性を1件ずつ実コードで検証して判断する。
@@ -25,7 +25,7 @@ description: "Antigravity の Planner × Executor 二段階オーケストレー
 
 ## Planner × Executor 分担プロトコル（Antigravity Orchestrator）
 
-`/yu-mode`（`/yu=mode`）は、Antigravity の二段階・二モデル構成（Plan Mode の高推論 Planner と Execution Mode の高速 Executor）を最大限に活かすために設計されている。思考と実行を混ぜず、各フェーズの責務を厳密に分担する。
+`/yu-mode` は、Antigravity の二段階・二モデル構成（Plan Mode の高推論 Planner と Execution Mode の高速 Executor）を最大限に活かすために設計されている。思考と実行を混ぜず、各フェーズの責務を厳密に分担する。
 
 ### 1. Planning Turn（Planner の責務：`exit_plan_mode` まで）
 
@@ -48,7 +48,7 @@ Execution Mode では高速モデルが計画を忠実に遂行する。
 1. **チェックリストの可視化**: 最初のツール呼び出しと並列で `update_steps` を呼び出し、3〜8個の簡潔なステップを登録する。ステップ完了ごとに更新し、1〜2文で進捗を報告する。
 2. **並列バッチ実行**: 独立した読み取り、編集、コマンドを毎ターン並列に発行する。シェルでは依存ステップを連結し、検証と差分確認をまとめて行う。
 3. **サブエージェントとワークフローの運用**:
-   - 計画で指定された並列スライスを `invoke_subagent`（`TypeName: "yu-agent"` または `"poteto-agent"`）または `run_workflow` で起動する。
+   - 計画で指定された並列スライスを `invoke_subagent`（`TypeName: "yu-agent"`）または `run_workflow` で起動する。
    - 起動後はポーリングせず、リアクティブ通知（`<messaging>`）を待つ。長時間コマンドには `NotificationTimeoutSeconds` を使う。
    - サブエージェントが編集した差分は必ず Executor が実確認し、検証コマンドを実行して結果を確認する。
 4. **即座の差し戻し規律（`enter_plan_mode`）**: 次のいずれかが起きたら3回目の試行や場当たり的な回避を行わず、発見した事実と選択肢を添えて即座に `enter_plan_mode` を呼ぶ。
@@ -76,7 +76,7 @@ Execution Mode では高速モデルが計画を忠実に遂行する。
 | バグ修正・性能改善 | `bug-fix`, `perf-issue`, `hillclimb` | 再現条件・二分探索仮説・根本原因の特定と最小修正設計・計測ベースライン定義 | 再現実行・修正実装・前後計測（`benchmark-checklist`）・検証。2回失敗で即 `enter_plan_mode` |
 | 機能開発・リファクタ | `feature`, `refactoring`, `multi-phase-plan`, `visual-parity` | データ構造・型・境界（`architect`）・フェーズ分割・並列スライス境界の確定 | `update_steps` 管理、並列 `yu-agent` / `run_workflow` 実装、実物検証・視覚確認 |
 | 実験・スキル開発 | `prototype`, `authoring-a-skill`, `eval` | 比較軸・プロトタイプ仕様・評価基準の設定 | 2〜3個のプロトタイプ並列生成と計測を実行後、`enter_plan_mode` で Planner に選定を委ねる |
-| PR・出荷・運用 | `opening-a-pr`, `babysit`, `shipping`, `autonomous-run`, `autopilot-full`, `autopilot-stack`, `session-pickup`, `pause-safely`, `worktree-cleanup` | マージ順序・安全ゲート・停止条件・オーナー分割の確定 | `no-comments`（`comment-sicko`）、CI/コンフリクト解消、PR 作成、クリーンアップ実行 |
+| PR・出荷・運用 | `opening-a-pr`, `babysit`, `shipping`, `autonomous-run`, `autopilot-full`, `autopilot-stack`, `session-pickup`, `pause-safely`, `worktree-cleanup` | マージ順序・安全ゲート・停止条件・オーナー分割の確定 | `no-comments`（`yu-comment-sicko`）、CI/コンフリクト解消、PR 作成、クリーンアップ実行 |
 
 ## 原則（Principles）
 
@@ -135,13 +135,13 @@ Execution Mode では高速モデルが計画を忠実に遂行する。
 
 Cursor の `Task` + スラッグ指定の代わりに、Antigravity の `invoke_subagent` と `run_workflow` を役割に応じて使い分ける。
 
-- **単独・少数の実装・検証委譲**: `invoke_subagent` で `TypeName: "yu-agent"`（または `"poteto-agent"`）、`Model: "inherit"`（親が軽量モデルで難所のみ強化したい場合は `"pro"`）を使う。
+- **単独・少数の実装・検証委譲**: `invoke_subagent` で `TypeName: "yu-agent"`、`Model: "inherit"`（親が軽量モデルで難所のみ強化したい場合は `"pro"`）を使う。
 - **並列ファイル編集や独立ブランチ作業**: 同一リポジトリで別ファイルを同時編集する場合は `Workspace: "inherit"` でファイル境界を厳密に分離するか、ビルドや git 操作も並行させたい場合は `Workspace: "share"`（worktree 相当）または `"branch"`（独立クローン）を使う。
 - **広域な読み取り専用調査**: `invoke_subagent` で `TypeName: "research"`、`Model: "flash"` または `"inherit"` を使う（読み取り専用サンドボックスで動作）。
-- **コメント監査**: `TypeName: "comment-sicko"`（**no-comments** スキル経由）。
+- **コメント監査**: `TypeName: "yu-comment-sicko"`（**no-comments** スキル経由。`pstack` の `comment-sicko` と衝突しない）。
 - **多並列ファンアウト・多段パイプライン（`swarm` / `arena` / `interrogate` / 一括変換）**: `run_workflow` で Python ワークフロー（`agent`, `parallel`, `pipeline`, `phase`）を実行する。
 - **新規サブエージェントをデフォルトとする**: 修正ラウンドや別タスクには新しいサブエージェントを起動する。既存サブエージェントへの継続（`send_message`）は、そのワーカー固有のチェックアウトや実行中プロセスを引き継ぐ必要がある場合だけとする。
-- **カスタムモデル設定**: `.agents/rules/ystack-models.md` または `~/.gemini/config/GEMINI.md` に役割ごとの指定がある場合はそれを尊重する。
+- **カスタムモデル設定**: `/setup-ystack` が書き出す `.agents/rules/ystack-models.md` または `~/.gemini/config/ystack-models.md`（および `~/.gemini/config/GEMINI.md`）に役割ごとの指定がある場合はそれを尊重する。
 
 ## 回答の書き方（Writing the reply）
 

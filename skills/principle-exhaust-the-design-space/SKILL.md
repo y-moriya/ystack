@@ -1,7 +1,6 @@
 ---
 name: principle-exhaust-the-design-space
-description: "コードベースに前例がない新しい UI インタラクションやアーキテクチャ上の判断に直面したときに適用する。確定前に競合するプロトタイプを2〜3個作り、並べて比較する。"
-disable-model-invocation: true
+description: "[ystack] コードベースに前例がない新しい UI インタラクションやアーキテクチャ上の判断に直面したときに適用する。確定前に競合するプロトタイプを2〜3個作り、並べて比較する。"
 ---
 
 # Exhaust the Design Space（設計空間を探り尽くす）

@@ -5,30 +5,59 @@
 `ystack` は、Lauren Tan（poteto）氏による [`cursor/plugins` の `pstack`](https://github.com/cursor/plugins/tree/main/pstack) を `git subtree split` で履歴ごとフォークし、全ドキュメント・全スキルを日本語化したうえで、**Google Antigravity** の二段階オーケストレーション（Plan Mode / Execution Mode）、`invoke_subagent`、`run_workflow`、`update_steps`、`schedule` に合わせて再設計したプラグインです。
 
 > [!NOTE]
-> 本家の英語履歴は `upstream` ブランチ、忠実な日本語訳は `ja` ブランチ、Antigravity 向け最終成果物は本 `antigravity` ブランチで管理しています。本家 README の忠実な日本語訳は [docs/UPSTREAM_README.ja.md](./docs/UPSTREAM_README.ja.md) を参照してください。
+> 本家の英語履歴は `upstream` ブランチ、忠実な日本語訳は `ja` ブランチ、Antigravity 向け最終成果物はデフォルトの `antigravity` ブランチで管理しています。本家 README の忠実な日本語訳は [docs/UPSTREAM_README.ja.md](./docs/UPSTREAM_README.ja.md) を参照してください。
 
 ---
 
 ## 特徴
 
-1. **Planner × Executor 分担専用エントリーポイント `/yu-mode`（`/yu=mode`）**
+1. **Planner × Executor 分担専用エントリーポイント `/yu-mode`**
    - Antigravity の **Planning Turn（高推論 Planner）** と **Execution Turn（高速 Executor）** の分業を前提に設計しています。
    - Planner が調査・プレイブック選定・型とデータ構造設計・並列分割・`Re-plan if:` 条件まで確定し、Executor が `update_steps`・並列バッチ実行・`yu-agent`・`run_workflow` で最短ターン実装と実物検証をやり切ります。
-2. **コマンド一発で Antigravity へ導入・厳格検証**
-   - `agy plugin validate --strict` でエラー 0 / 警告 0 を通過するネイティブプラグイン構造です。
-   - Windows（PowerShell）・macOS / Linux / WSL（Bash）のワンコマンドインストーラーを同梱しています。
-3. **全 60 スキル・22 プレイブック・24 原則・3 サブエージェントを日本語化**
-   - [docs/GLOSSARY.md](./docs/GLOSSARY.md) の統一用語集に基づき、人間向けドキュメントは「です・ます調」、エージェント向け指示書は「だ・である調」で統一しています。
+2. **どこからでもコマンド一発で Antigravity へ導入**
+   - 公開リポジトリのため、どの環境からでも `agy plugin install https://github.com/y-moriya/ystack` の1コマンドで導入できます。
+   - `agy plugin validate --strict` でエラー 0・警告 0 を通過するネイティブプラグイン構造です。
+3. **既存の `pstack` プラグインと完全並存**
+   - サブエージェント名を `yu-agent`・`yu-comment-sicko` に分離し、モデル設定スキルも `/setup-ystack`（`ystack-models.md`）として分離しているため、本家 `pstack` がすでに導入されている環境でも衝突せずに並存できます。
+   - 全 61 スキルの `description` に `[ystack]` を付与し、`<skills>` 一覧で `pstack` 側と一目で識別できます。
 4. **VoidZero（`Vite+`）横並び翻訳レビューサイトを同梱**
    - `upstream` 原文と日本語訳をセクション・ブロック単位で横並び比較でき、静的ビルド（`vp build`）による外部ホスティングにも対応しています。
 
 ---
 
-## アーキテクチャ：`/yu-mode`（`/yu=mode`）の Planner × Executor 連携
+## Antigravity へのワンコマンド導入
+
+### 方法 1: Antigravity CLI ネイティブ導入（最推奨・全 OS 共通）
+
+```bash
+agy plugin install https://github.com/y-moriya/ystack
+```
+
+### 方法 2: ワンライナースクリプト（検証付き・ワークスペース限定導入も可）
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/install.ps1 | iex
+```
+
+**macOS / Linux / WSL:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/install.sh | bash
+```
+
+### オプション（ローカルクローンから実行する場合）
+
+- **特定ワークスペースのみに導入**: `.\antigravity\install.ps1 -Workspace C:\path\to\repo`（Bash は `--workspace /path/to/repo`）で `<repo>/.agents/plugins/ystack` へ配置します。
+- **既存 `pstack` との並存**: デフォルトで `pstack` とそのまま並存します（`pstack` を無効化したい場合のみ `-DisablePstack` / `--disable-pstack` を付与してください）。
+- **プラグイン検証**: `agy plugin validate https://github.com/y-moriya/ystack --strict --json`
+
+---
+
+## アーキテクチャ：`/yu-mode` の Planner × Executor 連携
 
 ```mermaid
 flowchart LR
-  User["ユーザー依頼 (/yu-mode または /yu=mode)"] --> Planner["Planning Turn (Planner)"]
+  User["ユーザー依頼 (/yu-mode)"] --> Planner["Planning Turn (Planner)"]
   Planner -->|"読み取り調査 / プレイブック選択 / 型・境界設計 / Re-plan条件"| ExitPlan["exit_plan_mode"]
   ExitPlan --> Executor["Execution Turn (Executor)"]
   Executor -->|"update_steps / 並列バッチ編集 / yu-agent / run_workflow"| Verify["実物検証 (Prove It Works)"]
@@ -38,48 +67,15 @@ flowchart LR
 ```
 
 - **エントリーポイント**: [skills/yu-mode/SKILL.md](./skills/yu-mode/SKILL.md) / [skills/yu-mode/worker.md](./skills/yu-mode/worker.md)
+- **モデル設定スキル**: [skills/setup-ystack/SKILL.md](./skills/setup-ystack/SKILL.md)（`/setup-ystack`）
 - **Antigravity 読み替えハーネス**: [antigravity/harness.md](./antigravity/harness.md)
 - **Cursor 要素との完全対応表**: [docs/ANTIGRAVITY.md](./docs/ANTIGRAVITY.md)
 
 ---
 
-## Antigravity へのワンコマンド導入
-
-### 方法 1: ローカルクローンから 1 コマンドで導入（推奨）
-
-**Windows (PowerShell):**
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\antigravity\install.ps1
-```
-
-**macOS / Linux / WSL:**
-```bash
-bash ./antigravity/install.sh
-```
-
-### 方法 2: 未クローン環境から 1 コマンドで取得＋導入
-
-**Windows (PowerShell):**
-```powershell
-git clone -b antigravity --single-branch https://github.com/y-moriya/ystack.git "$env:USERPROFILE\.gemini\cache\ystack-src"; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\cache\ystack-src\antigravity\install.ps1"
-```
-
-**macOS / Linux / WSL:**
-```bash
-git clone -b antigravity --single-branch https://github.com/y-moriya/ystack.git ~/.gemini/cache/ystack-src && bash ~/.gemini/cache/ystack-src/antigravity/install.sh
-```
-
-### オプション
-
-- **特定ワークスペースのみに導入**: `-Workspace C:\path\to\repo`（PowerShell） / `--workspace /path/to/repo`（Bash）で `<repo>/.agents/plugins/ystack` へ配置します。
-- **本家 `pstack` を無効化して切替**: `-DisablePstack` / `--disable-pstack` を付与します（デフォルトは `ystack` として共存）。
-- **検証のみ実行**: `agy plugin validate . --strict --json`
-
----
-
 ## クイックスタート（使い方）
 
-Antigravity のチャットで `/yu-mode` または `/yu=mode` を付けて依頼します。
+Antigravity のチャットで `/yu-mode` を付けて依頼します。
 
 ```text
 /yu-mode この PR にはアイドル時でも 750ms ごとにスクロールがずれるバグがある。まず再現し、根本原因を修正して実物検証して。
@@ -103,17 +99,16 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 
 ## 同梱コンポーネント
 
-### サブエージェント（3種）
+### サブエージェント（2種・`pstack` と非衝突）
 
 | サブエージェント | 用途 | 定義 |
 |---|---|---|
-| `yu-agent` | `/yu-mode` の Execution フェーズで Executor が起動する専用委譲ワーカー | [agents/yu-agent.md](./agents/yu-agent.md) |
-| `poteto-agent` | `/poteto-mode` 互換の委譲ワーカー（Antigravity ローダー対応済み） | [agents/poteto-agent.md](./agents/poteto-agent.md) |
-| `comment-sicko` | レビュー前のコメント監査エージェント（`/no-comments` 経由で起動） | [agents/comment-sicko.md](./agents/comment-sicko.md) |
+| `yu-agent` | `/yu-mode` の Execution フェーズで Executor が起動する専用委譲ワーカー（`pstack` の `poteto-agent` と非衝突） | [agents/yu-agent.md](./agents/yu-agent.md) |
+| `yu-comment-sicko` | レビュー前のコメント監査エージェント（`/no-comments` 経由で起動、`pstack` の `comment-sicko` と非衝突） | [agents/yu-comment-sicko.md](./agents/yu-comment-sicko.md) |
 
 ### プラグインルール（自動適用）
 
-- [rules/AGENTS.md](./rules/AGENTS.md): プラグイン有効時に自動ロードされ、`/yu-mode`（`/yu=mode`）ルーティング・Planner × Executor 分担・`antigravity/harness.md` 読み替えを常時適用します。
+- [rules/AGENTS.md](./rules/AGENTS.md): プラグイン有効時に自動ロードされ、`/yu-mode` ルーティング、`pstack` との並存ルール、Planner × Executor 分担、[antigravity/harness.md](./antigravity/harness.md) 読み替えを常時適用します。
 
 ### プレイブック（22種）
 
@@ -149,14 +144,15 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 
 </details>
 
-### スキル（60種：エントリーポイント・ワークフロー 36種 ＋ 原則 24種）
+### スキル（61種：エントリーポイント・ワークフロー 37種 ＋ 原則 24種）
 
 <details>
-<summary>主なワークフロースキル一覧（36種）</summary>
+<summary>主なワークフロースキル一覧（37種）</summary>
 
 | スキル | 概要 |
 |---|---|
-| [`/yu-mode`](./skills/yu-mode/SKILL.md) | **ystack 推奨エントリーポイント**。Antigravity の Planner × Executor 分担を徹底活用（`/yu=mode` も対応） |
+| [`/yu-mode`](./skills/yu-mode/SKILL.md) | **ystack 推奨エントリーポイント**。Antigravity の Planner × Executor 分担を徹底活用 |
+| [`/setup-ystack`](./skills/setup-ystack/SKILL.md) | `ystack` 専用のモデル設定（`pstack` の設定ファイルと非衝突） |
 | [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 本家互換のエントリーポイント |
 | [`/poteto-help`](./skills/poteto-help/SKILL.md) | 状況に合うスキル・プレイブックを案内 |
 | [`/architect`](./skills/architect/SKILL.md) | 実装前に型・シグネチャ・モジュール境界を設計 |
@@ -202,7 +198,7 @@ pnpm --dir tools/review-site test    # Vitest ユニットテスト
 pnpm --dir tools/review-site build   # 静的サイト出力 (tools/review-site/dist/)
 ```
 
-リポジトリを **private** のまま外部ホストする手順（Cloudflare Pages + Access、Tailscale Serve、プライベート `.zip` / `marketplace.json` 配布）は [antigravity/hosting/README.md](./antigravity/hosting/README.md) にまとめています。
+外部ホスティング（Cloudflare Pages、GitHub Pages、Tailscale Serve 等）の手順は [antigravity/hosting/README.md](./antigravity/hosting/README.md) にまとめています。
 
 ---
 
@@ -211,8 +207,8 @@ pnpm --dir tools/review-site build   # 静的サイト出力 (tools/review-site/
 | ブランチ | 役割 | 運用ルール |
 |---|---|---|
 | `upstream` | 本家 `cursor/plugins` の `pstack/`（英語・未改変）ミラー | **直接コミット禁止**。`git subtree split --prefix=pstack` の取り込み専用 |
-| `ja` | `upstream` から分岐。日本語化専用（デフォルト） | 日本語訳・[docs/GLOSSARY.md](./docs/GLOSSARY.md)・レビューサイト管理 |
-| `antigravity` | `ja` から分岐。Antigravity 最適化版（最終成果物） | `/yu-mode`、ネイティブ `plugin.json`、`agents/`、`rules/`、`antigravity/` を管理 |
+| `ja` | `upstream` から分岐。日本語化専用 | 日本語訳・[docs/GLOSSARY.md](./docs/GLOSSARY.md)・レビューサイト管理 |
+| `antigravity` | `ja` から分岐。Antigravity 最適化版（デフォルト・最終成果物） | `/yu-mode`、ネイティブ `plugin.json`、`agents/`、`rules/`、`antigravity/` を管理 |
 
 - 本家更新の取り込み手順: [docs/UPSTREAM_SYNC.md](./docs/UPSTREAM_SYNC.md)（`upstream → ja → antigravity` の一方向マージ）
 - 翻訳用語集・ガイドライン: [docs/GLOSSARY.md](./docs/GLOSSARY.md)

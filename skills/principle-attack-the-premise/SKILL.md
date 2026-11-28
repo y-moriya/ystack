@@ -1,7 +1,6 @@
 ---
 name: principle-attack-the-premise
-description: "1つの前提を共有する2つ以上の修正が同じゲート（gate）で失敗したときに適用する。その前提を書き出して直接テストしてから、それを前提とする次の修正を書く。"
-disable-model-invocation: true
+description: "[ystack] 1つの前提を共有する2つ以上の修正が同じゲート（gate）で失敗したときに適用する。その前提を書き出して直接テストしてから、それを前提とする次の修正を書く。"
 ---
 
 # Attack the Premise（前提を疑う）

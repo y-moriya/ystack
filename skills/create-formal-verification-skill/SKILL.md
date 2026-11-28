@@ -1,7 +1,6 @@
 ---
 name: create-formal-verification-skill
-description: "バグの影響が最も大きくテストが最も届きにくいコードを、言語を問わず適切な検証ツールで形式検証するプロジェクトローカルスキルを生成する。/create-formal-verification-skill、\"model-check this race\"、\"prove this invariant\"、または並行処理、リトライ、ステートマシン、パーサー、unsafe コードなどテスト以上の検証が必要な場合に使用する。"
-disable-model-invocation: true
+description: "[ystack] バグの影響が最も大きくテストが最も届きにくいコードを、言語を問わず適切な検証ツールで形式検証するプロジェクトローカルスキルを生成する。/create-formal-verification-skill、\"model-check this race\"、\"prove this invariant\"、または並行処理、リトライ、ステートマシン、パーサー、unsafe コードなどテスト以上の検証が必要な場合に使用する。"
 ---
 
 # 形式検証スキルを作成する

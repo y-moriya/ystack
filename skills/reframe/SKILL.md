@@ -1,7 +1,6 @@
 ---
 name: reframe
-description: "オペレーターが構築しているものを専門用語で教え、同じ問題を解決した隣接分野の用語を借りて説明を書き直す。Use for /reframe."
-disable-model-invocation: true
+description: "[ystack] オペレーターが構築しているものを専門用語で教え、同じ問題を解決した隣接分野の用語を借りて説明を書き直す。Use for /reframe."
 ---
 
 オペレーターが構築しているものを専門用語で教える。要約ではなく、オペレーター自身のファイル、コード、説明から始めること。

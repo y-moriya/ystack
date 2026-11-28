@@ -1,7 +1,6 @@
 ---
 name: principle-boundary-discipline
-description: "バリデーション、エラー処理、フレームワークアダプターを接続するときに適用する。システム境界（CLI、設定（config）、ネットワーク、外部 API）にガードを集約し、内部型を信頼してビジネスロジックを純粋関数に保つ。"
-disable-model-invocation: true
+description: "[ystack] バリデーション、エラー処理、フレームワークアダプターを接続するときに適用する。システム境界（CLI、設定（config）、ネットワーク、外部 API）にガードを集約し、内部型を信頼してビジネスロジックを純粋関数に保つ。"
 ---
 
 # Boundary Discipline（境界の規律）

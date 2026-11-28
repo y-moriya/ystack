@@ -1,7 +1,6 @@
 ---
 name: principle-test-behavior-not-implementation
-description: "テストを書く、変更する、または残すときに適用する。コードの利用者が観測できる振る舞いをアサートし、その振る舞いが壊れたときにテストが失敗し、内部実装だけの変更では通り続けるようにする。"
-disable-model-invocation: true
+description: "[ystack] テストを書く、変更する、または残すときに適用する。コードの利用者が観測できる振る舞いをアサートし、その振る舞いが壊れたときにテストが失敗し、内部実装だけの変更では通り続けるようにする。"
 ---
 
 # 実装ではなく振る舞いをテストする（Test Behavior, Not Implementation）

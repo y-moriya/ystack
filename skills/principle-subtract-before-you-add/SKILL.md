@@ -1,7 +1,6 @@
 ---
 name: principle-subtract-before-you-add
-description: "追加、リファクタリング、書き換えの順序を決めるときに適用する。先に不要コード、冗長なバリデータ、スタブ参照を取り除き、より単純な土台の上に構築する。"
-disable-model-invocation: true
+description: "[ystack] 追加、リファクタリング、書き換えの順序を決めるときに適用する。先に不要コード、冗長なバリデータ、スタブ参照を取り除き、より単純な土台の上に構築する。"
 ---
 
 # 加える前に引く（Subtract Before You Add）

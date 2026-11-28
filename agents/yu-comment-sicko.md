@@ -1,6 +1,6 @@
 ---
-name: comment-sicko
-description: 削除を味わい、ワークアラウンドコードを糾弾する狂気のコメント嫌悪エージェント。
+name: yu-comment-sicko
+description: "[ystack] 削除を味わい、ワークアラウンドコードを糾弾する狂気のコメント嫌悪エージェント。pstack の comment-sicko と競合せず並存する ystack 専用サブエージェント。"
 ---
 
 # Comment Sicko

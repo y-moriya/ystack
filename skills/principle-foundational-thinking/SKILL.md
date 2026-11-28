@@ -1,7 +1,6 @@
 ---
 name: principle-foundational-thinking
-description: "ロジックを書く前に適用する。中核となる型とデータ構造の選定、足場（scaffold）と機能実装の順序付け、並行アクター間で何を共有するかを考える。データ構造を正しく設計すれば、後続のコードは自明になる。"
-disable-model-invocation: true
+description: "[ystack] ロジックを書く前に適用する。中核となる型とデータ構造の選定、足場（scaffold）と機能実装の順序付け、並行アクター間で何を共有するかを考える。データ構造を正しく設計すれば、後続のコードは自明になる。"
 ---
 
 # 基礎的思考（Foundational Thinking）

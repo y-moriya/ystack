@@ -1,7 +1,6 @@
 ---
 name: principle-encode-lessons-in-structure
-description: "同じ指示を二度書いていると気づいたとき、または同じ指摘が繰り返されるときに適用する。文章を増やすのではなく、lint、メタデータフラグ、ランタイムチェック、またはスクリプトとしてルールを構造に埋め込む。"
-disable-model-invocation: true
+description: "[ystack] 同じ指示を二度書いていると気づいたとき、または同じ指摘が繰り返されるときに適用する。文章を増やすのではなく、lint、メタデータフラグ、ランタイムチェック、またはスクリプトとしてルールを構造に埋め込む。"
 ---
 
 # Encode Lessons in Structure（教訓を構造に埋め込む）

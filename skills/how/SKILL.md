@@ -1,7 +1,6 @@
 ---
 name: how
-description: "\"how does X work\"、変更前のコードウォークスルー、および配置・所有権・レイヤー分けに関する質問（\"where should this live\"、\"which package owns this\"、\"is this the right layer\"）に使用する。サブシステムのアーキテクチャ、実行時フロー、オンボーディング向けのメンタルモデルを説明する。設計動機には why を使用する。"
-disable-model-invocation: true
+description: "[ystack] \"how does X work\"、変更前のコードウォークスルー、および配置・所有権・レイヤー分けに関する質問（\"where should this live\"、\"which package owns this\"、\"is this the right layer\"）に使用する。サブシステムのアーキテクチャ、実行時フロー、オンボーディング向けのメンタルモデルを説明する。設計動機には why を使用する。"
 ---
 
 # How

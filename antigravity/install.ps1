@@ -5,6 +5,8 @@
     ローカルクローン内から実行した場合はそのディレクトリをそのまま検証・インストールします。
     スタンドアロン実行した場合は GitHub から antigravity ブランチを取得して導入します。
 .EXAMPLE
+    irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/install.ps1 | iex
+.EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File .\antigravity\install.ps1
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File .\antigravity\install.ps1 -Workspace C:\path\to\repo
@@ -132,4 +134,4 @@ if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
 }
 
 Write-Host ""
-Write-Host "[ystack] 導入が完了しました。Antigravity のチャットで /yu-mode または /yu=mode を入力して開始してください。"
+Write-Host "[ystack] 導入が完了しました。既存の pstack プラグインとも並存できます。Antigravity のチャットで /yu-mode を入力して開始してください。"

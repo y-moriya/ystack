@@ -27,12 +27,11 @@ Antigravity 上でこれらのスキル・プレイブックを実行する際�
 
 | Cursor の記述 | Antigravity での指定 |
 |---|---|
-| `subagent_type: "poteto-agent"`（`/yu-mode` 実行中） | `TypeName: "yu-agent"`（または `"poteto-agent"`） |
-| `subagent_type: "poteto-agent"`（`/poteto-mode` 実行中） | `TypeName: "poteto-agent"` |
+| `subagent_type: "poteto-agent"`（`/yu-mode`・`ystack` 実行中） | `TypeName: "yu-agent"`（本家 `pstack` の `poteto-agent` と衝突しない専用名） |
 | `subagent_type: "generalPurpose"` | `TypeName: "self"` |
-| `subagent_type: "comment-sicko"` | `TypeName: "comment-sicko"` |
+| `subagent_type: "comment-sicko"` | `TypeName: "yu-comment-sicko"`（本家 `pstack` の `comment-sicko` と衝突しない専用名） |
 | `readonly: true` | `TypeName: "research"`（読み取り専用・ネットワーク無効サンドボックスで実行） |
-| `readonly: false` | `TypeName: "yu-agent"` / `"poteto-agent"` / `"self"` |
+| `readonly: false` | `TypeName: "yu-agent"` / `"self"` |
 | `environment: "cloud"` | `Workspace: "share"`（git worktree 相当の共有リポジトリ）または `Workspace: "branch"`（独立クローン） |
 | `environment: "local"` | `Workspace: "inherit"` |
 | `run_in_background: true` | 省略可（`invoke_subagent` は標準でバックグラウンド実行し、完了時に自動通知されるためポーリング不要） |

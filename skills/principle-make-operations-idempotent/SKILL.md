@@ -1,7 +1,6 @@
 ---
 name: principle-make-operations-idempotent
-description: "クラッシュ、再起動、リトライの中で動くコマンド、ライフサイクル手順、処理ループを設計するときに適用する。過去の不完全な実行にかかわらず、同一の終了状態へ収束させる。"
-disable-model-invocation: true
+description: "[ystack] クラッシュ、再起動、リトライの中で動くコマンド、ライフサイクル手順、処理ループを設計するときに適用する。過去の不完全な実行にかかわらず、同一の終了状態へ収束させる。"
 ---
 
 # 操作をべき等にする（Make Operations Idempotent）

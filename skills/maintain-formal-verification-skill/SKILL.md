@@ -1,7 +1,6 @@
 ---
 name: maintain-formal-verification-skill
-description: "コード変更後にプロジェクトの形式検証をコードと再び整合させる。検証対象コードに触れたコミットを特定し、現在のコードを記述するようモデル・ハーネス・性質を更新して再実行し、各失敗が検証の乖離かコードのバグかを報告する。/maintain-formal-verification-skill、\"is the model still true to the code\"、または検証対象コードに触れながら再確認せずにマージやリファクタリングを行った後に使用する。"
-disable-model-invocation: true
+description: "[ystack] コード変更後にプロジェクトの形式検証をコードと再び整合させる。検証対象コードに触れたコミットを特定し、現在のコードを記述するようモデル・ハーネス・性質を更新して再実行し、各失敗が検証の乖離かコードのバグかを報告する。/maintain-formal-verification-skill、\"is the model still true to the code\"、または検証対象コードに触れながら再確認せずにマージやリファクタリングを行った後に使用する。"
 ---
 
 # 形式検証スキルを保守する

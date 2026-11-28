@@ -1,7 +1,6 @@
 ---
 name: blast-radius
-description: "変更をリリースする前に、差分（diff）を超えて他所で何を壊しうるかを特定し、文章で説明する代わりに実際のコードを実行して「安全である唯一の根拠」を証明する。'blast radius of X'、'what could this break'、または信頼できない小さな差分（diff）のレビューに使用する。"
-disable-model-invocation: true
+description: "[ystack] 変更をリリースする前に、差分（diff）を超えて他所で何を壊しうるかを特定し、文章で説明する代わりに実際のコードを実行して「安全である唯一の根拠」を証明する。'blast radius of X'、'what could this break'、または信頼できない小さな差分（diff）のレビューに使用する。"
 ---
 
 # Blast radius

@@ -1,7 +1,6 @@
 ---
 name: ketchup-video
-description: "/ketchup と同様にユーザーへ近況を共有し、起きたことを字幕付きの短いスライド動画で示して、その下にユーザー待ちの判断事項をテキストで添える。/ketchup-video に使用する。"
-disable-model-invocation: true
+description: "[ystack] /ketchup と同様にユーザーへ近況を共有し、起きたことを字幕付きの短いスライド動画で示して、その下にユーザー待ちの判断事項をテキストで添える。/ketchup-video に使用する。"
 ---
 
 # Ketchup video

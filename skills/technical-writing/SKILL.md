@@ -1,7 +1,6 @@
 ---
 name: technical-writing
-description: "階層化された技術文書作成標準（Diátaxis 構造、Google developer style の文体、STE 手順ルール、Global English 構文）。/technical-writing、または docs、RFC、README、PR 説明文（PR descriptions）、コミットメッセージ（commit messages）の作成・レビュー時に使用する。"
-disable-model-invocation: true
+description: "[ystack] 階層化された技術文書作成標準（Diátaxis 構造、Google developer style の文体、STE 手順ルール、Global English 構文）。/technical-writing、または docs、RFC、README、PR 説明文（PR descriptions）、コミットメッセージ（commit messages）の作成・レビュー時に使用する。"
 ---
 
 # 技術文書作成（Technical writing）

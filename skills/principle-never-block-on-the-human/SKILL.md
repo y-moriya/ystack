@@ -1,7 +1,6 @@
 ---
 name: principle-never-block-on-the-human
-description: "可逆な作業で「X を進めてよいですか？（should I do X?）」と聞きたくなったときに適用する。"
-disable-model-invocation: true
+description: "[ystack] 可逆な作業で「X を進めてよいですか？（should I do X?）」と聞きたくなったときに適用する。"
 ---
 
 # 人間の確認待ちでブロックしない

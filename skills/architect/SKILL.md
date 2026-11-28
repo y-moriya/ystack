@@ -1,7 +1,6 @@
 ---
 name: architect
-description: "コードを書く前に型・シグネチャ・モジュール構造を設計し、実装が進む間も継続的に関与する。/architect、'architect this'、'design this'、またはいきなり実装すると誤った構造に固定されてしまう非自明な作業に使用する。"
-disable-model-invocation: true
+description: "[ystack] コードを書く前に型・シグネチャ・モジュール構造を設計し、実装が進む間も継続的に関与する。/architect、'architect this'、'design this'、またはいきなり実装すると誤った構造に固定されてしまう非自明な作業に使用する。"
 ---
 
 # Architect

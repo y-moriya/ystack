@@ -175,12 +175,15 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
 
     const enRaw = upstreamContents.get(relPath) ?? null;
     const jaRaw = inWorking ? normalizeNewlines(readFileSync(absPath, 'utf8')) : null;
+    if (jaRaw === null) {
+      continue;
+    }
 
     let status: DocStatus;
     if (enRaw === null) {
       status = 'ja-only';
       jaOnly++;
-    } else if (jaRaw !== null && jaRaw !== enRaw) {
+    } else if (jaRaw !== enRaw) {
       status = 'translated';
       translated++;
     } else {

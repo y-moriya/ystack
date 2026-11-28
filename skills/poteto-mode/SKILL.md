@@ -1,9 +1,6 @@
 ---
 name: poteto-mode
-description: 簡潔で詳細な回答、意図的なサブエージェント運用、スロップを除去した文章、シンプルなコード、検証済みの成果物を実現する poteto 流エージェントスタイル。poteto、/poteto-mode、またはこのスタイルでの作業依頼時に使用。
-disable-model-invocation: true
-icon: crown
-color: yellow
+description: "[ystack] 簡潔で詳細な回答、意図的なサブエージェント運用、スロップを除去した文章、シンプルなコード、検証済みの成果物を実現する poteto 流エージェントスタイル。poteto、/poteto-mode、またはこのスタイルでの作業依頼時に使用。"
 ---
 
 # Poteto mode

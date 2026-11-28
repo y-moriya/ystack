@@ -1,7 +1,6 @@
 ---
 name: statechart
-description: "製品フロー、プロトコル、サービスなどの状態間を遷移するシステムの TLA+ モデルを検査し、Mermaid ステートチャートとして描画する。レポートにはルールに違反する各状態への最短パスが出力される。/statechart、またはバグを状態遷移パスとして示す場合に使用する。"
-disable-model-invocation: true
+description: "[ystack] 製品フロー、プロトコル、サービスなどの状態間を遷移するシステムの TLA+ モデルを検査し、Mermaid ステートチャートとして描画する。レポートにはルールに違反する各状態への最短パスが出力される。/statechart、またはバグを状態遷移パスとして示す場合に使用する。"
 ---
 
 # Statechart

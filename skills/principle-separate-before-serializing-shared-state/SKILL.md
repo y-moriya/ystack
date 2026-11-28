@@ -1,7 +1,6 @@
 ---
 name: principle-separate-before-serializing-shared-state
-description: "並行アクターが同じファイル、ブランチ、キー、または状態オブジェクトに書き込む可能性があるときに適用する。まず共有そのものを解消し、単一の共有ライターが真の不変条件である場合にのみ構造的に直列化する。"
-disable-model-invocation: true
+description: "[ystack] 並行アクターが同じファイル、ブランチ、キー、または状態オブジェクトに書き込む可能性があるときに適用する。まず共有そのものを解消し、単一の共有ライターが真の不変条件である場合にのみ構造的に直列化する。"
 ---
 
 # 共有状態は直列化の前に分離する（Separate Before Serializing Shared State）

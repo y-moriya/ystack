@@ -1,7 +1,6 @@
 ---
 name: poteto-help
-description: pstack のセットアップ、/poteto-mode、およびタスクに適したスキル・プレイブック・原則の選定を案内する。質問を添えて /poteto-help を入力して使用する。
-disable-model-invocation: true
+description: "[ystack] pstack のセットアップ、/poteto-mode、およびタスクに適したスキル・プレイブック・原則の選定を案内する。質問を添えて /poteto-help を入力して使用する。"
 ---
 
 # Poteto help

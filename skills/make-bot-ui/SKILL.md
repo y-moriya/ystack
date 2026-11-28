@@ -1,10 +1,9 @@
 ---
 name: make-bot-ui
 description: >-
-  Webhook 経由で Grok Bot を起動するカスタム UI（ページ、ダッシュボード、ボタン）を
+  [ystack] Webhook 経由で Grok Bot を起動するカスタム UI（ページ、ダッシュボード、ボタン）を
   構築する場合、ユーザーに Webhook 送信者キーの入力を求める場合、またはその UI を
   Tailscale 上に公開する場合に使用する。
-disable-model-invocation: true
 ---
 # ボット UI の作成方法
 

@@ -1,7 +1,6 @@
 ---
 name: teach
-description: "対象となる作業や仕組みを平易に説明し、相手が真に理解できるようにする。how スキルと why スキルを実行し、両者の調査結果を1つの明快な説明にまとめる。'teach me this'、'help me really understand X'、'explain this change or subsystem to me' などに使用する。"
-disable-model-invocation: true
+description: "[ystack] 対象となる作業や仕組みを平易に説明し、相手が真に理解できるようにする。how スキルと why スキルを実行し、両者の調査結果を1つの明快な説明にまとめる。'teach me this'、'help me really understand X'、'explain this change or subsystem to me' などに使用する。"
 ---
 
 # Teach

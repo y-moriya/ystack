@@ -1,7 +1,6 @@
 ---
 name: principle-sequence-verifiable-units
-description: "複数ステップの作業（一括置換、移行、同種編集の連続）およびコミットや PR の積み上げ方に適用する。各単位が検証可能な状態で終わる小さな単位に分割し、次へ進む前に各単位を検証し、手順自体がレビュアーに対して正しさを証明する順序で届ける。"
-disable-model-invocation: true
+description: "[ystack] 複数ステップの作業（一括置換、移行、同種編集の連続）およびコミットや PR の積み上げ方に適用する。各単位が検証可能な状態で終わる小さな単位に分割し、次へ進む前に各単位を検証し、手順自体がレビュアーに対して正しさを証明する順序で届ける。"
 ---
 
 # 検証可能な単位に作業を順序立てる（Sequence work into verifiable units）

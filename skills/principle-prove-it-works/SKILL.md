@@ -1,7 +1,6 @@
 ---
 name: principle-prove-it-works
-description: "タスク完了後、完了を宣言する前に適用する。代理指標や自己申告、「コンパイルできた（it compiles）」ではなく、実際の成果物に対して検証する（機能を実行し、実際の値を読み、差分（diff）を確認する）。"
-disable-model-invocation: true
+description: "[ystack] タスク完了後、完了を宣言する前に適用する。代理指標や自己申告、「コンパイルできた（it compiles）」ではなく、実際の成果物に対して検証する（機能を実行し、実際の値を読み、差分（diff）を確認する）。"
 ---
 
 # 動作を証明する

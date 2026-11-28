@@ -1,7 +1,6 @@
 ---
 name: sharpen
-description: "タスクを大きくするのではなく深め、プロンプトを書き直す。Use for /sharpen."
-disable-model-invocation: true
+description: "[ystack] タスクを大きくするのではなく深め、プロンプトを書き直す。Use for /sharpen."
 ---
 
 このタスクをより大きくではなく、より深くしたい。書き直す前に次の4つを行うこと。

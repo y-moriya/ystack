@@ -1,7 +1,6 @@
 ---
 name: principle-fix-root-causes
-description: "デバッグ時に適用する。各症状をシステムが最初に誤動作した箇所まで遡り、そこで修正する。ガードが修正とみなせるのは、扱う状態が正当なものである場合だけである。"
-disable-model-invocation: true
+description: "[ystack] デバッグ時に適用する。各症状をシステムが最初に誤動作した箇所まで遡り、そこで修正する。ガードが修正とみなせるのは、扱う状態が正当なものである場合だけである。"
 ---
 
 # 根本原因を修正する（Fix Root Causes）

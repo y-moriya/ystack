@@ -1,7 +1,6 @@
 ---
 name: show-me-your-work
-description: "長時間または無人の作業に対してレビュー可能な判断履歴を保つ。1判断1行（what、why、evidence、result）の TSV ログを用いる。デフォルトではローカルに保持し、結果の信頼性のためにレビューアが履歴を必要とする場合のみコミットする。/show-me-your-work、自律実行やマルチフェーズ実行、人間が席を外した後にレビューする作業に使用する。"
-disable-model-invocation: true
+description: "[ystack] 長時間または無人の作業に対してレビュー可能な判断履歴を保つ。1判断1行（what、why、evidence、result）の TSV ログを用いる。デフォルトではローカルに保持し、結果の信頼性のためにレビューアが履歴を必要とする場合のみコミットする。/show-me-your-work、自律実行やマルチフェーズ実行、人間が席を外した後にレビューする作業に使用する。"
 ---
 
 # Show me your work

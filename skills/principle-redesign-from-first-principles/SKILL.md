@@ -1,7 +1,6 @@
 ---
 name: principle-redesign-from-first-principles
-description: "既存設計に新しい要件を組み込むときに適用する。"
-disable-model-invocation: true
+description: "[ystack] 既存設計に新しい要件を組み込むときに適用する。"
 ---
 
 # 第一原理から再設計する（Redesign From First Principles）

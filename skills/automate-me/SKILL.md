@@ -1,7 +1,6 @@
 ---
 name: automate-me
-description: "\"automate me\"、\"create/update/refresh my -mode skill\"、\"turn/capture my preferences or working style into a skill\"、またはエージェントにユーザーの作業スタイルへ従わせたい場合に使用する。create-skill と unslop を用いて個人用 -mode スキルを下書きまたは改訂し、必要に応じて最近のトランスクリプトから新たな証拠を取得する。"
-disable-model-invocation: true
+description: "[ystack] \"automate me\"、\"create/update/refresh my -mode skill\"、\"turn/capture my preferences or working style into a skill\"、またはエージェントにユーザーの作業スタイルへ従わせたい場合に使用する。create-skill と unslop を用いて個人用 -mode スキルを下書きまたは改訂し、必要に応じて最近のトランスクリプトから新たな証拠を取得する。"
 ---
 
 # Automate me

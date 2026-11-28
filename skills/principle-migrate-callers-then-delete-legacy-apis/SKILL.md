@@ -1,7 +1,6 @@
 ---
 name: principle-migrate-callers-then-delete-legacy-apis
-description: "古い呼び出し元が残っている状態で新しい内部 API を導入するときに適用する。互換レイヤーを残さず、同じ波で呼び出し元を移行して旧 API を削除する。"
-disable-model-invocation: true
+description: "[ystack] 古い呼び出し元が残っている状態で新しい内部 API を導入するときに適用する。互換レイヤーを残さず、同じ波で呼び出し元を移行して旧 API を削除する。"
 ---
 
 # 呼び出し元を移行してからレガシー API を削除する

@@ -1,7 +1,6 @@
 ---
 name: unslop
-description: "あらゆる文章から AI特有の言い回し（AI tells）を削除する。"
-disable-model-invocation: true
+description: "[ystack] あらゆる文章から AI特有の言い回し（AI tells）を削除する。"
 ---
 
 # スロップ除去（Unslop）

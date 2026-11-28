@@ -1,7 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: "コンテキストが埋まっていくとき（巨大な出力、長いファイル、繰り返しの読み込み、ファンアウト計画）に適用する。大量処理はサブエージェントへ逃がし、メインスレッドには生データではなく要約だけを残す。"
-disable-model-invocation: true
+description: "[ystack] コンテキストが埋まっていくとき（巨大な出力、長いファイル、繰り返しの読み込み、ファンアウト計画）に適用する。大量処理はサブエージェントへ逃がし、メインスレッドには生データではなく要約だけを残す。"
 ---
 
 # コンテキストウィンドウを守る（Guard the Context Window）
