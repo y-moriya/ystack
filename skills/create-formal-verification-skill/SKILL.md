@@ -1,43 +1,43 @@
 ---
 name: create-formal-verification-skill
-description: "Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
+description: "バグの影響が最も大きくテストが最も届きにくいコードを、言語を問わず適切な検証ツールで形式検証するプロジェクトローカルスキルを生成する。/create-formal-verification-skill、\"model-check this race\"、\"prove this invariant\"、または並行処理、リトライ、ステートマシン、パーサー、unsafe コードなどテスト以上の検証が必要な場合に使用する。"
 disable-model-invocation: true
 ---
 
-# Create a formal verification skill
+# 形式検証スキルを作成する
 
-A test checks the cases that someone thought to write. Formal verification checks every case in a stated scope: every order of steps in a model, every input up to a bound, or every input. This skill finds the part of the repo where that matters most, verifies one property of it, and leaves a project-local skill that lets the next agent check a change against that property. Write that skill for an agent who reads it cold, mid-change, and has never seen your work. The user must be able to trust the result and act on it without learning the verification language.
+テストは誰かが思いついて書いたケースを確認する。形式検証は、定められたスコープ内のすべてのケース（モデル内のすべてのステップ順序、上限までのすべての入力、あるいはあらゆる入力）を確認する。このスキルは、リポジトリ内でそれが最も重要となる箇所を特定し、その1つの性質（プロパティ）を検証して、次のエージェントがその性質に対して変更を確認できるプロジェクトローカルスキルを残す。このスキルは、あなたの作業を見たことがない状態で変更途中に初めて読むエージェント向けに書くこと。ユーザーは検証言語を学ばなくても、結果を信頼して行動できなければならない。
 
-## Choose the target from the code
+## コードから対象を選ぶ
 
-Answer from the codebase, and ask the user only what you cannot observe. If the user named an area or a bug, start there.
+コードベースから答えを導き、観測できないことだけをユーザーに尋ねる。ユーザーが領域やバグを指定した場合は、そこから始める。
 
-A good target is a promise the code makes, where a break harms users and tests rarely reach the case that breaks it. Choose the strongest such target in the repo, not the one that is easiest to verify.
+良い対象とは、コードが交わす約束のうち、破られるとユーザーに害が及び、テストではその破綻ケースにめったに到達しないものである。検証が最も簡単なものではなく、リポジトリ内でそのような性質が最も強い対象を選ぶ。
 
-## Let the question choose the tool
+## 問いに合わせてツールを選ぶ
 
-Pick the tool that answers the question at the lowest cost: a model checker, a proof assistant, an SMT-backed verifier, or another tool. Whether events can happen in a bad order usually suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code itself behaves for every input, as with memory safety, overflow, or a data-structure invariant, usually suits a verifier that runs on the code. If no verifier runs on this language, say so, and test the real code with generated inputs, not a hand model of the function. A property that must hold at every size, where a bound is not enough, can need a proof. Prefer a tool that the repo's developers can install and run, and tell the user why you chose it.
+最も低コストで問いに答えられるツール（モデル検査器、定理証明支援系、SMT ベースの検証器、その他のツール）を選ぶ。イベントが不正な順序で起き得るかどうかは、設計の小さなモデルに対するモデル検査器が適していることが多く、あらゆる言語で TLA+ をデフォルトとする。メモリ安全性、オーバーフロー、データ構造の不変条件など、コード自体がすべての入力に対して正しく振る舞うかどうかは、コード上で動作する検証器が適していることが多い。その言語で動作する検証器がない場合はその旨を伝え、関数の手書きモデルではなく実際のコードを生成入力でテストする。上限付きでは不十分で、あらゆるサイズで成り立つ必要がある性質には証明が必要になる場合がある。リポジトリの開発者がインストールして実行できるツールを優先し、それを選んだ理由をユーザーに伝える。
 
-## What makes it good
+## 良い検証スキルの条件
 
-- **True to the code.** Every part of the model or proof points to code that a reviewer can open. What the verification treats as one indivisible step is one indivisible step in the code. Names come from this repo.
-- **Able to fail.** A check that you have never seen fail proves nothing. Show each property failing on a broken variant of the code it guards, such as a removed check or a reordered step.
-- **Findings stay findings.** When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model until it passes, and do not change product code unless the user asks.
-- **Honest about scope.** Say what is verified, under which bounds and assumptions, and what is left out. A pass covers the model or the bound, not the whole system.
-- **Readable without the tool.** State the property and the harm in one plain sentence each. Tell a counterexample as a short sequence of steps in the code's words.
-- **Cheap to rerun.** One command, a reproducible tool version, and a run short enough that the next agent will use it on every relevant change.
-- **Kept in step with the code.** Record which files and functions each check covers, and the commit at which you last confirmed that the verification describes them. When the covered code changes after that commit, the next agent can see that the verification needs another look.
+- **コードに忠実であること。** モデルや証明のすべての部分が、レビュアーが開いて確認できるコードに対応している。検証が1つの不可分なステップとして扱うものは、コード内でも1つの不可分なステップである。名称はこのリポジトリのものを使う。
+- **失敗できること。** 一度も失敗を見たことがないチェックは何も証明しない。チェックの削除やステップの順序変更など、ガード対象のコードを壊した変種で各性質が失敗することを示す。
+- **発見事項は発見事項のまま扱うこと。** 現在のコードが性質を破っている場合は、コードの用語で反例を添えて報告する。通るまで性質やモデルを弱めてはならず、ユーザーに求められない限りプロダクトコードを変更しない。
+- **スコープに正直であること。** 何を、どの上限と仮定のもとで検証したのか、そして何が除外されているのかを明記する。通過が保証するのはモデルまたは上限の範囲であり、システム全体ではない。
+- **ツールなしで読めること。** 性質と害をそれぞれ平易な1文で述べる。反例はコードの言葉による短いステップ列として説明する。
+- **再実行が安価であること。** 単一コマンド、再現可能なツールバージョン、そして次のエージェントが関連変更のたびに使う程度に短い実行時間にする。
+- **コードと同期を保つこと。** 各チェックが対象とするファイルと関数、および検証がそれらを記述していると最後に確認したコミットを記録する。そのコミット以降に対象コードが変更された場合、次のエージェントは検証の再確認が必要だと判断できる。
 
-## Generate the verify skill
+## 検証スキルを生成する
 
-Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
+対象領域の名前と使用タイミングを記述した frontmatter を持つプロジェクトローカルスキルを書く。frontmatter がなければスキルは登録されない。次のエージェントがスキルだけを読んで、変更が検証対象コードに触れているかを判断し、チェックを実行し、実際のバグとモデリング誤りを見分け、意図した変更の際には検証を更新できなければならない。スキルに対象範囲の記録と同期コミットを含め、新しいコミットで検証がコードを記述していると確認した後にのみ同期コミットを進めるよう次のエージェントに指示する。このリポジトリの実際のコマンド、パス、名詞を使い、プレースホルダーは残さない。
 
-If the check is a TLA+ model, tell the next agent to read every result with the pstack [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
+チェックが TLA+ モデルである場合は、pstack の [`/statechart`](../statechart/SKILL.md) スキルですべての結果を読むよう次のエージェントに指示する。同スキルはチェッカーが発見した各不変条件違反を最短経路として平易な言葉で示す。チェックが通過した場合は、`/statechart` が状態間のシステム遷移図を描画する。`/statechart` は名前で参照する。そのコマンド、オプション、ファイルパスはリリースやマシンごとに変わるため、生成するスキルやスクリプトには一切コピーしない。
 
-## Prove it before you hand off
+## 引き渡す前に動作を証明する
 
-Follow the generated skill once, as the next agent would, on a scratch change that breaks the property in the real code. It must catch the break. Then drop the scratch change and confirm that the check is back where it started: passing, or failing only on the findings you will report. A verify skill that was never run is a draft. If the skill misses the break or a step does not run, fix the skill or the verification, not the scratch change.
+実際のコードで性質を破る一時的な変更を加え、次のエージェントと同じように生成したスキルを1度たどる。破綻を必ず検知できなければならない。その後、一時的な変更を破棄し、チェックが元の状態（通過、または報告予定の発見事項のみで失敗）に戻ったことを確認する。一度も実行されていない検証スキルは下書きにすぎない。スキルが破綻を見逃したり、手順が実行できなかったりする場合は、一時的な変更ではなくスキルまたは検証側を修正する。
 
-## Hand off
+## 引き渡し
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/maintain-formal-verification-skill` for bringing the verification back in line after changes that did not recheck it.
+何を検証したか、どのツールをなぜ使ったか、上限、チェックが発見したことを平易な言葉でどう表せるか、実行方法、および対象外の範囲をユーザーに伝える。2つ目の対象は、同程度に有力なものが見つかった場合のみ提案する。再検証なしに変更された後に検証をコードと再び整合させる方法として、`/maintain-formal-verification-skill` を案内する。
