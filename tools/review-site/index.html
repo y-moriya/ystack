@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>ystack 翻訳レビュービューアー (pstack-ja)</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar scrollable" aria-label="ドキュメント一覧">
+        <div class="sidebar-top">
+          <div class="brand-row">
+            <h1 class="brand-title">ystack 翻訳レビュー</h1>
+            <span class="brand-badge">VoidZero / Vite+</span>
+          </div>
+          <p class="brand-sub" id="upstream-meta">upstream 読み込み中...</p>
+
+          <div class="progress-card" id="progress-card">
+            <div class="progress-row">
+              <span>全体の翻訳進捗</span>
+              <strong id="progress-total">- / -</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="progress-bar-total"></div>
+            </div>
+            <div class="progress-row progress-row-sub">
+              <span>スキル本体 (SKILL.md)</span>
+              <strong id="progress-skills">- / -</strong>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <label class="sr-only" for="doc-search">ファイルパスまたはタイトルで検索</label>
+            <input
+              id="doc-search"
+              type="search"
+              placeholder="検索 ( / でフォーカス )..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="ステータス絞り込み">
+            <button type="button" class="pill is-active" data-filter="all">すべて</button>
+            <button type="button" class="pill" data-filter="translated">翻訳済み</button>
+            <button type="button" class="pill" data-filter="untranslated">未翻訳</button>
+            <button type="button" class="pill" data-filter="ja-only">独自</button>
+          </div>
+        </div>
+
+        <nav class="doc-nav" id="doc-nav" aria-label="カテゴリ別ファイル一覧"></nav>
+      </aside>
+
+      <header class="topbar">
+        <div class="topbar-doc-info">
+          <div class="doc-path-row">
+            <code class="doc-path" id="active-doc-path">-</code>
+            <span class="status-badge" id="active-doc-status">-</span>
+            <span class="parity-badge" id="active-doc-parity">-</span>
+          </div>
+          <div class="doc-title-row" id="active-doc-title">読み込み中...</div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="segmented" role="group" aria-label="表示モード">
+            <button type="button" class="seg-btn is-active" data-view="aligned-rendered">
+              対比（レンダリング）
+            </button>
+            <button type="button" class="seg-btn" data-view="aligned-raw">
+              対比（Markdown原文）
+            </button>
+            <button type="button" class="seg-btn" data-view="split-full">全体並置</button>
+          </div>
+
+          <label class="sync-toggle" id="sync-toggle-wrap" hidden>
+            <input type="checkbox" id="sync-scroll-checkbox" checked />
+            <span>スクロール同期</span>
+          </label>
+
+          <button type="button" class="action-btn" id="open-glossary-btn">用語集 (GLOSSARY)</button>
+
+          <div class="segmented" role="group" aria-label="テーマ切替">
+            <button type="button" class="seg-btn is-active" data-theme-choice="auto">Auto</button>
+            <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+            <button type="button" class="seg-btn" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-pane scrollable" id="main-pane" tabindex="-1">
+        <div class="live-toast" id="live-toast" role="status" aria-live="polite" hidden></div>
+        <div class="review-canvas" id="review-canvas">
+          <p class="empty-state">ドキュメントを読み込んでいます...</p>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="glossary-dialog" id="glossary-dialog" aria-labelledby="glossary-dialog-title">
+      <div class="dialog-header">
+        <h2 id="glossary-dialog-title">翻訳用語集・ガイドライン (docs/GLOSSARY.md)</h2>
+        <button type="button" class="action-btn" id="close-glossary-btn">閉じる</button>
+      </div>
+      <div class="dialog-body scrollable markdown-body" id="glossary-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
