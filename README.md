@@ -1,3 +1,28 @@
+# ystack (`pstack-ja`)
+
+> [!NOTE]
+> 本リポジトリは、[`cursor/plugins`](https://github.com/cursor/plugins) モノレポ内の [`pstack/`](https://github.com/cursor/plugins/tree/main/pstack) プラグインを `git subtree split` により履歴ごと抽出したフォークです。
+> 原著作者は Lauren Tan（poteto）氏であり、ライセンスは [MIT License](./LICENSE)（Copyright (c) 2026 Lauren Tan）に従います。
+
+## ブランチ構成と運用ルール（3層ブランチ）
+
+本リポジトリは以下の3層ブランチ構成で運用します。デフォルトブランチは **`ja`** です。
+
+| ブランチ | 役割 | ルール |
+|---|---|---|
+| `upstream` | 本家 `pstack/`（英語・未改変）のミラー専用 | **直接コミット禁止**。本家の更新取り込みのみに使用 |
+| `ja` | `upstream` から分岐。日本語化専用（デフォルト） | 日本語訳およびフォーク版メタデータの管理 |
+| `antigravity` | `ja` から分岐。Antigravity 最適化専用 | Antigravity 向けの調整・拡張を行う最終成果物 |
+
+- 本家の更新取り込みは `upstream → ja → antigravity` の一方向で順番にマージします。詳しい手順は [docs/UPSTREAM_SYNC.md](./docs/UPSTREAM_SYNC.md) を参照してください。
+- 本家リポジトリ（`cursor/plugins`）への直接 push・PR 作成は行いません。
+
+## ライセンス
+
+[LICENSE](./LICENSE)（MIT License, Copyright (c) 2026 Lauren Tan）を参照してください。
+
+---
+
 # pstack
 
 i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
