@@ -1,18 +1,18 @@
 ---
 name: principle-subtract-before-you-add
-description: "Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
+description: "追加、リファクタリング、書き換えの順序を決めるときに適用する。先に不要コード、冗長なバリデータ、スタブ参照を取り除き、より単純な土台の上に構築する。"
 disable-model-invocation: true
 ---
 
-# Subtract Before You Add
+# 加える前に引く（Subtract Before You Add）
 
-When evolving a system, remove complexity first, then build. Default to subtraction.
+システムを進化させるときは、まず複雑さを取り除いてから構築する。原則として引き算を優先する。
 
-Make simplification a continual investment. Leave the design slightly simpler and more capable behind the same or smaller surface than you found it.
+簡素化を継続的な投資とする。変更前と同じかそれより小さい公開面の背後で、設計を少しだけ単純かつ高機能にして残す。
 
-- Sequence removal before construction
-- Cut before you polish (get to the minimum before investing in quality)
-- Design for observed usage, not speculative edge cases
-- No speculative validators, parsers, or guards beyond what the spec demands
-- Simplify prompts (remove redundant instructions, excessive templates)
-- When a reference has no novel content, delete it rather than leaving a stub
+- 構築の前に削除を順序立てる
+- 磨く前に削る（品質に投資する前に最小構成へ到達する）
+- 推測上のエッジケースではなく、実際に観測された利用形態に合わせて設計する
+- 仕様が要求する範囲を超えた推測上のバリデータ、パーサー、ガードを置かない
+- プロンプトを簡素化する（冗長な指示や過剰なテンプレートを削除する）
+- 参照先に新しい内容がない場合は、スタブを残さず削除する
