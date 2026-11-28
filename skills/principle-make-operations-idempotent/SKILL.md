@@ -1,15 +1,15 @@
 ---
 name: principle-make-operations-idempotent
-description: "Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
+description: "クラッシュ、再起動、リトライの中で動くコマンド、ライフサイクル手順、処理ループを設計するときに適用する。過去の不完全な実行にかかわらず、同一の終了状態へ収束させる。"
 disable-model-invocation: true
 ---
 
-# Make Operations Idempotent
+# 操作をべき等にする（Make Operations Idempotent）
 
-Design every state-changing operation to converge to the correct state however many times it runs and wherever the previous run stopped.
+状態を変更するすべての操作は、何度実行されても、前回の実行がどこで停止していても、正しい状態へ収束するように設計する。
 
-Derive each step from the state that exists, not from what the previous run meant to do. Read the current state, compare it to the goal, and apply only the difference.
+各ステップは、前回の実行が何をしようとしていたかではなく、現存する状態から導き出す。現在の状態を読み取り、目標と比較して、差分だけを適用する。
 
-Anything a run leaves behind (a lock, a temporary file, a half-written record, a claimed job) must be recognizable as stale by the next run, by evidence that holds wherever the previous run could have stopped. Write to a temporary path and rename it into place.
+実行が残すあらゆるもの（ロック、一時ファイル、途中まで書かれたレコード、確保済みジョブ）は、前回の実行がどこで停止し得たかによらず成立する証拠によって、次回の実行で古い残骸（stale）として識別できなければならない。一時パスに書き込んでから、所定の場所へリネームする。
 
-The test: what happens if this runs twice? What if the previous run crashed at every possible point? If the answer depends on what was left behind, add a reconciliation step.
+検証の問い：これを2回実行したら何が起きるか。前回の実行が考えられるあらゆる地点でクラッシュしていたらどうなるか。答えが何が残されたかに依存するなら、整合ステップ（reconciliation）を追加する。
