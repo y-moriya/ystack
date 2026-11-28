@@ -133,11 +133,17 @@ describe('git catalog integration', () => {
     expect(catalog.manifest.counts.translated).toBeGreaterThanOrEqual(3);
     expect(catalog.manifest.counts.jaOnly).toBeGreaterThanOrEqual(2);
     expect(catalog.manifest.counts.skillsTotal).toBe(59);
+    expect(catalog.manifest.counts.skillsTranslated).toBe(59);
+    expect(catalog.manifest.counts.untranslated).toBe(0);
 
     const poteto = catalog.docsById.get('skills__poteto-mode__SKILL.md');
     expect(poteto?.status).toBe('translated');
 
     const how = catalog.docsById.get('skills__how__SKILL.md');
-    expect(how?.status).toBe('untranslated');
+    expect(how?.status).toBe('translated');
+
+    expect(
+      catalog.docsById.has('skills__statechart__scripts__test__corpus__Counter__report.md'),
+    ).toBe(false);
   });
 });
