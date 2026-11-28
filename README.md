@@ -25,292 +25,278 @@
 
 # pstack
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+私は [poteto](https://x.com/poteto) です。社長でも CEO でもありませんが、Meta、Netflix、Cursor で何百万行ものコードを扱ってきました。また React コアチームの一員として、React Compiler の開発・保守にも携わっています。
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
+AI がスロップ（低品質で冗長なコード）を書きすぎるという感覚が広がっています。私も同感です。20人のスロップ量産チームのように出荷したいとは思いません。品質のないスループットは私の目指すゴールではありません。速く進みたいなら、まず深く潜ることです。
 
-**pstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
+**pstack はそれに対する私の答えです。** これらは私が Cursor で毎日高品質なコードを出荷するために実際に使っているスキル集であり、Cursor を本物のエンジニアリングチームへと変えます。目標はコード行数（LOC）を最大化することではなく、むしろその逆です。pstack は、より少ないコードでより高い品質を実現する手助けをします。
 
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
+**pstack は恐れのない並列化をもたらします。** 1つのエージェントを深く追い込み、検証可能な良いコードを書けると信頼できれば、自信を持って並列化できます。複数のエージェントを `poteto-mode` で立ち上げ、それぞれが厳格なエンジニアリング原則を適用してくれると信頼して任せられます。
 
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
+**Cursor はあらゆるモデルの強みを引き出します。** フロンティアモデルにはそれぞれ強みと弱みがあります。pstack ではどのモデルでも使えます。実際、私のスキルの多くは各モデル独自の強みを活かすマルチモデルワークフローを採用しています。
 
-fork it. improve it. make it yours. PRs are welcome! 
+フォークしてください。改善してください。自分仕様にしてください。PR も歓迎します！
 
-## install
+## インストール
 
 ```bash
 /add-plugin pstack
 ```
 
-in claude code:
+Claude Code の場合：
 
 ```bash
 /plugin marketplace add cursor/plugins
 /plugin install pstack@cursor-plugins
 ```
 
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@cursor-plugins`.
+Claude Code はサードパーティマーケットプレイスの自動更新をオフにしているため、pstack はインストールしたバージョンのまま固定されます。自動更新を有効にするには、`/plugin` を実行して **marketplaces** タブを開き、`cursor-plugins` を選択して **enable auto-update** を選んでください。手動で1回更新するには `claude plugin update pstack@cursor-plugins` を実行します。
 
-claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
+Claude Code ではプラグインのコマンド名とエージェント名にプレフィックスが付くため、`/poteto-mode` は `/pstack:poteto-mode` になります。その他の Cursor 固有の名称は [Claude Code アダプター](./docs/harness/claude-code.md) で対応付けられています。Claude Code で `/pstack:setup-pstack` を実行するとモデル選択が `~/.claude/rules/pstack-models.md` に書き込まれ、Bugbot や Automations のような Cursor 専用機能を必要とするステップは1行の注記とともにスキップされます。
 
-claude code installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
+Claude Code は、この README やガイドを含む生成済みの pstack のコピーをリポジトリルートの [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) からインストールします。pstack を変更した後は、リポジトリルートから `node scripts/generate-pstack-harness-trees.mjs` を実行して結果をコミットしてください。生成コピーが古いままでは CI が失敗します。
 
-## get started
+## はじめに
 
-two steps:
+次の2ステップだけです：
 
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
-2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
+1. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) を実行し、推論バジェットと使用したいモデルを選びます。
+2. 厳格さが求められる作業を行うときは、いつでも [`/poteto-mode`](./skills/poteto-mode/SKILL.md) を使います。
 
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
+初めての方は、[pstack ガイド](./docs/guide/README.md) でセットアップやプロンプトの書き方から検証、夜間実行まで、最初の実タスクを一通り体験できます。迷ったり、どのスキルが適切かわからない場合は [`/poteto-help`](./skills/poteto-help/SKILL.md) に尋ねてください。
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
+基本はこれだけです。他のスキルは状況に応じて使われるもので、`poteto-mode` スキルが必要に応じて呼び出してくれます。初期設定では、コード委譲先（feature、refactoring、bug fix、perf、hillclimb）、文章、判断はすべて Opus 5.5 の `xhigh` で実行され、どの役割も `xhigh` を超えません。レビューパネル外では、ユーザーが明示した場合か、同じブリーフで Opus 5.5 の実行が2回失敗した後にのみ Fable 5.2 が動きます。デフォルトのパネル構成は Fable 5.2 / Opus 5.5 / Gemini 4 Neon です。これらはすべて [`/setup-pstack`](./skills/setup-pstack/SKILL.md) で変更できます。
 
-## usage
+## 使い方
 
-use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
+タスクの開始時に [`/poteto-mode`](./skills/poteto-mode/SKILL.md) を使います。リクエストを読み取り、プレイブック群から適切なものを選択し、各ステップの必要に応じて他のスキルを実行します。
 
-pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
+タスクを入力する前に `/` メニューから `/poteto-mode` を選んでおくと、Cursor がメッセージにスキルを添付します。
 
-### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
+### 基本は [`/poteto-mode`](./skills/poteto-mode/SKILL.md) を使うだけ
 
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-two playbooks:
-
-```
-/poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
-first, then fix and verify.
-```
+このスキルがメインのショートカットです。厳格なエンジニアリング作業をエージェントに任せたいときはいつでも使います。22個のプレイブックが付属しています：
 
 ```
-/poteto-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
+/poteto-mode この PR にはアイドル時でも 750ms ごとにスクロールがずれる微妙なバグがある。まず再現し、修正して検証して。
+```
+
+```
+/poteto-mode これから寝る。CI がフレークしてもこのスタックをマージして。朝までにすべて完了させたい。
 ```
 
 <details>
-<summary>the twenty-two playbooks</summary>
+<summary>全22個のプレイブック</summary>
 
-| playbook | for |
+| プレイブック | 用途 |
 |---|---|
-| [investigation](./skills/poteto-mode/playbooks/investigation.md) | a read-only question. how does x work, why was y built this way, are we sure. |
-| [bug fix](./skills/poteto-mode/playbooks/bug-fix.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
-| [perf](./skills/poteto-mode/playbooks/perf-issue.md) | trace a measured slowness and improve it against a baseline. |
-| [hillclimb](./skills/poteto-mode/playbooks/hillclimb.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
-| [runtime forensics](./skills/poteto-mode/playbooks/runtime-forensics.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
-| [feature](./skills/poteto-mode/playbooks/feature.md) | new or changed behavior, built from a named data shape. |
-| [refactoring](./skills/poteto-mode/playbooks/refactoring.md) | a behavior-preserving change to structure or shape. |
-| [prototype](./skills/poteto-mode/playbooks/prototype.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
-| [visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
-| [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
-| [eval](./skills/poteto-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/poteto-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
-| [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
-| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
-| [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
-| [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
-| [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | work that spans phases or stacked PRs. |
-| [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
+| [investigation](./skills/poteto-mode/playbooks/investigation.md) | 読み取り専用の調査。「X はどう動くか」「なぜ Y はこの設計か」「本当にそうか」に答えます。 |
+| [bug fix](./skills/poteto-mode/playbooks/bug-fix.md) | 不具合を再現し、根本原因を特定し、実行時の証拠をもって修正します。 |
+| [perf](./skills/poteto-mode/playbooks/perf-issue.md) | 実測された遅延を追跡し、ベースラインに対して改善します。 |
+| [hillclimb](./skills/poteto-mode/playbooks/hillclimb.md) | ターゲットに対して1つの指標を継続的・科学的に改善します。前後比較の計測を伴う仮説ループを回し、採用された改善ごとに1コミットします。 |
+| [runtime forensics](./skills/poteto-mode/playbooks/runtime-forensics.md) | 計装を通じてライブ症状（リーク、アイドル時 CPU スピン、グリッチ）を診断します。 |
+| [trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | キャプチャ済みのプロファイル成果物（cpuprofile、trace、spindump、ヒープスナップショット）を診断します。 |
+| [feature](./skills/poteto-mode/playbooks/feature.md) | 名前付きのデータ構造を起点に、新機能や振る舞いの変更を構築します。 |
+| [refactoring](./skills/poteto-mode/playbooks/refactoring.md) | 振る舞いを保持したまま、構造やデータ形状を変更します。 |
+| [prototype](./skills/poteto-mode/playbooks/prototype.md) | 設計や振る舞いの判断を低コストで下すため、あるいは実測によって経験的な分岐を決着させるための使い捨てスケッチを作ります。 |
+| [visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | 2つの実装間でピクセル単位で一致する UI の等価性を達成します。 |
+| [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | `SKILL.md` を新規作成または編集します。 |
+| [eval](./skills/poteto-mode/playbooks/eval.md) | スキルやプロンプトの変更がエージェントの振る舞いに与える影響をブラインドテストします。 |
+| [babysit](./skills/poteto-mode/playbooks/babysit.md) | PR やスタックをマージ可能な状態まで進めます（コンフリクト解消、レビュースレッド対応、CI 修正）。 |
+| [shipping](./skills/poteto-mode/playbooks/shipping.md) | グリーンのスタックを独立検証したうえで、連続して検証済みの列を下から順にマージします（デフォルトは GitHub 経由、利用可能なら origin 経由）。 |
+| [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | 長時間タスクを途中で止めずに完了までやり切ります。 |
+| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | PR ごとに1人のオーナーを置いて、独立した複数の PR をマージまで回します。swarm がコード準備完了の HEAD を検証し、以降のパッチ変更にも毎回再チェックを行います。 |
+| [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | マージを除いた `autopilot-full` です。オペレーターがレビューしてマージできるよう PR を構築・検証し、前提となる PR の上にのみスタックします。 |
+| [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | 前のエージェントが仕掛かりにしていた作業を再開・引き継ぎます。 |
+| [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | 後から再開できるように、仕掛かり中の作業をきれいに中断します。 |
+| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | 複数フェーズやスタックド PR にまたがる作業を扱います。 |
+| [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | 安全チェック付きで、マージ済みや放棄された worktree と古い iOS シミュレータを整理し、ディスク容量を回復します。 |
+| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | 整理された小さなコミット列から、Conventional Commits 形式のタイトルとブリーフィング形式の本文を備えたレビュー準備完了の PR を作成します。他のすべてのプレイブックの末尾で呼び出されます。 |
 
 </details>
 
 
 
-when invoked it:
+呼び出されると、`poteto-mode` は次の処理を行います：
 
-1. matches your task to a [playbook](./skills/poteto-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
-2. routes to the other skills as the steps fire.
-3. writes unslopped replies framed for the consumer and the maintainer.
+1. タスクを[プレイブック](./skills/poteto-mode/playbooks/)に当てはめ、そのステップをそのまま最初の項目として並べた ToDo リストを作成します。
+2. ステップの発火に応じて他のスキルへルーティングします。
+3. 利用者とメンテナー向けに組み立てられた、スロップのない回答を出力します。
 
-the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
+完全なルールとプレイブックは [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md) にあります。
 
-to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
+ターンをまたいで [`/poteto-mode`](./skills/poteto-mode/SKILL.md) をオンのままにするには、`/` メニューから選んで Enter ではなく Option+Enter（Mac）または Alt+Enter（Windows）を押します。これにより、Cursor が Agents ウィンドウと CLI で提供する[カスタムモード](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode)として動作し、モードを終了するまで毎ターンコンテキストに保持されます。通常の Enter では1通のメッセージにだけ添付されます。
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) は Cursor の `/loop` コマンドと非常に相性が良く、厳格さを犠牲にすることなく何時間でも作業させられます。
 
-## skills
+## スキル一覧
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
-
-```
-/how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-```
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) は、ステップで必要になったときにこれらのほとんどを自動で実行します（`why`、`architect`、`arena`、`swarm`、`interrogate`、`unslop`、`no-comments`、`technical-writing`、`tdd`、および各原則スキル）。以下の表は、個別のスキルを直接呼び出したいときのためのものです：
 
 ```
-/interrogate review this pr.
+/how 実行（runs）はどうやってキャンセルしている？キャンセル対象をすべて引くときに N+1 が起きていないか？
+```
+
+```
+/interrogate この PR をレビューして。
 ```
 
 <details>
-<summary>all skills</summary>
+<summary>全スキル一覧</summary>
 
-| skill | use it when |
+| スキル | 使う場面 |
 |---|---|
-| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
-| [`/poteto-help`](./skills/poteto-help/SKILL.md) | you're new to pstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/poteto-help`. |
-| [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/in-your-own-words`. |
-| [`/sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/sharpen`. |
-| [`/reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/reframe`. |
-| [`/how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
-| [`/why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
-| [`/recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
-| [`/ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
-| [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `/ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
-| [`/blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
-| [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
-| [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
-| [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
-| [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
-| [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
-| [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
-| [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
-| [`/no-comments`](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
-| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
-| [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
-| [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
-| [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
-| [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
-| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
-| [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
-| [`/statechart`](./skills/statechart/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
-| [`/unslop`](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
-| [`/bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
-| [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
+| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 非自明なタスク全般に対するデフォルトのエントリーポイントです。 |
+| [`/poteto-help`](./skills/poteto-help/SKILL.md) | pstack が初めてで、どのスキル・プレイブック・原則が合うかわからないとき。やりたいことを聞き出し、その部分に答えたうえで、入力すべきプロンプトを返します。`/poteto-help` と入力したときのみ動作します。 |
+| [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | 着手前に、エージェントへあなたのゴールと課題を自分の言葉で言い換えて確認させたいとき。`/in-your-own-words` と入力したときのみ動作します。 |
+| [`/sharpen`](./skills/sharpen/SKILL.md) | 送信前にプロンプトを（長くではなく）深くしたいとき。トッププロなら頼まれなくてもやること、出発点にする一次情報、手法とツール、結果が正しいかを確かめる外部チェックを引き出します。実験で決着できる選択はプロトタイプを要求し、プロダクトや好みの選択はあなたに残す形で書き直したプロンプトを返します（タスク自体は実行しません）。`/sharpen` と入力したときのみ動作します。 |
+| [`/reframe`](./skills/reframe/SKILL.md) | 作っているものに名前を付けられず、エージェントへ明確に依頼できないとき。手元のファイルとあなた自身の言葉から出発し、複数の問題解釈が成り立つ場合は2〜3個の候補を見分けるサインとともに挙げて最有力候補を選びます。続いて構築内容に最も影響する順に8〜12個の専門用語を提示し、それぞれをあなたの説明の該当箇所と実在プロジェクト（リンク確認済み）に紐付けます。さらに同じ問題を別名で解いた2〜3個の隣接分野から用語を借り、各アナロジーが破綻する境界を示したうえで、新しい語彙で説明を書き直します。`/reframe` と入力したときのみ動作します。 |
+| [`/how`](./skills/how/SKILL.md) | サブシステムがどう動いているかの解説（ウォークスルー）が欲しいとき。 |
+| [`/why`](./skills/why/SKILL.md) | なぜこのような作りになっているのか知りたいとき。コードではなく記録（それを導入したコミットや PR の議論、その後の各変更、記録が薄い場合は他の情報源）から答えます。著者が書いた内容を引用し、自身の推論を区別し、記録で答えられない点も明記します。 |
+| [`/recall`](./skills/recall/SKILL.md) | 作業の開始や再開時に、自分のチャット履歴と共有記録から最近のコンテキストを再構築し、簡潔な現状ブリーフとして受け取りたいとき。 |
+| [`/ketchup`](./skills/ketchup/SKILL.md) | 前回の自分のメッセージ以降にこのチャットで変わったことを、平易な言葉と小さな図解で把握したいとき。あなたの判断待ちの項目をすべて挙げ、その返信だけで決められる形にします（返信が長くなる場合でも省略しません）。 |
+| [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | `/ketchup` のキャッチアップを字幕付きスライド動画で受け取り、判断待ち事項をその下のテキストにまとめたいとき。 |
+| [`/blast-radius`](./skills/blast-radius/SKILL.md) | 小さそうに見える変更が他に何を壊し得るか知りたいとき。「安全である理由となる1つの事実」を、主張ではなく実コードを実行して証明します。 |
+| [`/architect`](./skills/architect/SKILL.md) | 関数境界をまたぐコードを書く前に、呼び出し側の使い方・型・モジュール形状を先に固めたいとき。 |
+| [`/arena`](./skills/arena/SKILL.md) | 同じ課題に対して N 個の並列試行を行い、それぞれの最も優れた部分を取り込みたいとき。 |
+| [`/swarm`](./skills/swarm/SKILL.md) | 異なるスライスやレース条件ごとに N 人の並列ワーカーを走らせ、1つの統合レポートを得たいとき。 |
+| [`/interrogate`](./skills/interrogate/SKILL.md) | 差分（diff）に対して複数の異なるモデルに破壊テストを仕掛けさせ、実行で証明された指摘だけを残したいとき。 |
+| [`/automate-me`](./skills/automate-me/SKILL.md) | あなた自身の実際の働き方から、自分専用の `-mode` スキルの下書きを作りたいとき。 |
+| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | Webhook 経由で Grok Bot を起動するボタンを備えたページやダッシュボード（sender-key の受け渡しや Tailscale を含む）を作りたいとき。 |
+| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | pstack が役割ごとに使うモデルを選びたいとき。利用可能なモデルを検出し、設定ルールを書き込みます。 |
+| [`/reflect`](./skills/reflect/SKILL.md) | 長いタスクが完了した後、得られたレシピをスキル編集として定着させたいとき。 |
+| [`/correct`](./skills/correct/SKILL.md) | 同じミスを何度もエージェントに指摘しているとき。履歴からミス分類を掘り起こし、効く中で最も上位の層（アーキテクチャ → 型・lint・CI → テスト → 最後にドキュメント）で修正し、各ルールとそれを強制する仕組みの対応表を維持します。 |
+| [`/teach`](./skills/teach/SKILL.md) | 変更やサブシステムの単なる要約ではなく、本当に理解したいとき。`how` と `why` を実行し、図解を段階的に積み上げたわかりやすい1つの解説へまとめます。 |
+| [`/tdd`](./skills/tdd/SKILL.md) | バグ修正時、ローカルで安価にテストを回せる経路があるとき。失敗するテストを先に書き、その後で修正します。 |
+| [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | ベンチマークを実行した、または高速化・性能劣化を計測したとき。報告や判断材料にする前に、その数値（律速要因、チューニング、誤差、反復実行、E2E との関連性）を精査します。 |
+| [`/no-comments`](./skills/no-comments/SKILL.md) | レビュー前にコメントを整理したいとき。Comment Sicko を起動し、妥当な指摘を修正し、主張された制約には構造上の強制手段を提案します。 |
+| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | TypeScript を読む・編集するとき。`type-system-discipline` 原則を具体的な構文へ落とし込みます。 |
+| [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | 同梱プレイブックのどれも当てはまらないとき。そのタスク向けの厳格で監査可能なプレイブックを設計します。 |
+| [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | レビュー可能な判断履歴を残したいとき。コミット可能な TSV ファイルに判断を記録します。 |
+| [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | プロジェクトにアプリの振る舞いを証明するスクリプト手段がないとき。あらゆる言語・プラットフォーム向けに、機能マップを備えたプロジェクト固有の検証スキルを生成します。 |
+| [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 検証スキルの機能マップがアプリの実態からずれてきたとき。ソース読み込み波＋ライブ検証1パスを行い、証明済みの修正を最大1本の PR にまとめます。 |
+| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 競合状態、リトライ、ステートマシン、パーサー、unsafe コードを壊すケースに通常のテストが届かないとき。適切なツールで1つの性質を検証し、変更のたびに再チェックするプロジェクト固有スキルを生成します。 |
+| [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 前回チェック以降に形式検証の対象コードが変更されたとき。コードに合わせてモデル・ハーネス・性質を更新し再実行して、失敗が検証側のズレかコードのバグかを切り分けます。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 振る舞いのオーナーが仕様書ではなく視覚的に確認する必要があるとき。TLA+ モデルを検証し、ユーザーから見える動きを Mermaid statechart として描き、ルール違反の状態を印付けし、各状態への最短経路を示します。 |
+| [`/unslop`](./skills/unslop/SKILL.md) | 文章をクリーンアップしたいとき。AI特有の言い回しを取り除きます。 |
+| [`/bro`](./skills/bro/SKILL.md) | 直前のメッセージを専門用語なしの平易な人間の言葉で言い直してほしいとき。 |
+| [`/technical-writing`](./skills/technical-writing/SKILL.md) | ドキュメント、RFC、README、PR 説明文、コミットメッセージ向けの多層ドキュメント標準（Diátaxis + Google developer style + STE + Global English）です。 |
 
 </details>
 
 
 
-### examples
+### 使用例
 
-mostly i type [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task and let it route to a playbook. the other skills fire as the steps need them. a few i reach for directly.
+ほとんどの場合、私はタスクの最初に [`/poteto-mode`](./skills/poteto-mode/SKILL.md) と入力してプレイブックへ振り分けさせ、他のスキルはステップに応じて自動で発火させます。いくつかは直接呼び出すこともあります。
 
 
 <details>
-<summary>all the examples</summary>
+<summary>使用例一覧</summary>
 
 ```
-bug fix:           /poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even
-                   when idle. repro first, then fix and verify.
-perf:              /poteto-mode a big list takes a second or two to load even though we virtualize.
-                   run a cpu trace and tell me why.
-feature:           /poteto-mode build a small feature behind a feature flag. verify it really works.
-prototype:         /poteto-mode build two prototypes of the markdown renderer so we can compare.
-                   spawn an agent for each.
-multi-phase:       /poteto-mode open source these skills as a plugin. nothing internal leaks, work
-                   in a temp dir, show me the dependency graph first.
-overnight run:     /poteto-mode i'm going to bed. land the stack even if ci flakes. i want
-                   everything merged by morning.
-babysit:           /poteto-mode check on pr 123. anything outstanding?
-visual parity:     /poteto-mode the row spacing is too tall when this flag is on. the second image
-                   is correct. repro and fix until it matches.
-figure it out:     /poteto-mode i'm stepping away. migrate every caller from the synchronous store
-                   to the new async one, keeping behavior identical. i want to trust it was done
-                   right when i'm back.
-how:               /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-why:               /why is this feature flag not on yet?
-architect:         design this instrumentation to be high signal with no false positives. /architect
-                   this first.
-arena:             /arena take my prompt to the arena verbatim. i want to compare their proposals
-                   with yours.
-swarm:             /swarm check every package under packages/ against its check.sh. one worker per
-                   package. one report.
-interrogate:       /interrogate review this pr.
-tdd:               /tdd implement
-unslop:            can we unslop and tighten the new changes?
-reflect:           /reflect that took too long. capture what we learned so the next run doesn't
-                   repeat it.
+bug fix:           /poteto-mode この PR にはアイドル時でも 750ms ごとにスクロールがずれる微妙なバグがある。まず再現し、修正して検証して。
+perf:              /poteto-mode 仮想化しているのに大きなリストの読み込みに1〜2秒かかる。CPU トレースを取って原因を教えて。
+feature:           /poteto-mode フィーチャーフラグ配下に小さな機能を作って。本当に動くか検証して。
+prototype:         /poteto-mode 比較できるように Markdown レンダラのプロトタイプを2つ作って。それぞれにエージェントを割り当てて。
+multi-phase:       /poteto-mode これらのスキルをプラグインとしてオープンソース化して。社内情報が一切漏れないようにし、一時ディレクトリで作業し、まず依存関係グラフを見せて。
+overnight run:     /poteto-mode これから寝る。CI がフレークしてもこのスタックをマージして。朝までにすべて完了させたい。
+babysit:           /poteto-mode PR 123 の状況を確認して。未対応の項目はある？
+visual parity:     /poteto-mode このフラグがオンのとき行間が広すぎる。2枚目の画像が正しい状態。再現し、一致するまで修正して。
+figure it out:     /poteto-mode 少し席を外す。同期ストアのすべての呼び出し元を新しい非同期ストアへ、振る舞いを完全に保ったまま移行して。戻ったときに正しく完了したと信頼できる形で進めて。
+how:               /how 実行（runs）はどうやってキャンセルしている？キャンセル対象をすべて引くときに N+1 が起きていないか？
+why:               /why このフィーチャーフラグはまだオンになっていないの？
+architect:         誤検知のない高シグナルな計装を設計して。まずこれを /architect して。
+arena:             /arena 私のプロンプトをそのまま arena にかけて。提案同士を比較したい。
+swarm:             /swarm packages/ 配下の全パッケージをそれぞれの check.sh に対してチェックして。1パッケージ1ワーカーで、1つのレポートにまとめて。
+interrogate:       /interrogate この PR をレビューして。
+tdd:               /tdd で実装して
+unslop:            新しい変更箇所の文章を unslop して引き締めてもらえる？
+reflect:           /reflect 今の作業は時間がかかりすぎた。次回同じことを繰り返さないよう、学んだことを記録して。
 correct:           /correct
-show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
+show-me-your-work: /show-me-your-work 後からレビューできるよう判断履歴を残して。
 automate-me:       /automate-me
-help:              /poteto-help which skill should i use to review this branch?
+help:              /poteto-help このブランチをレビューするにはどのスキルを使うべき？
 ```
 
 </details>
 
-## the `poteto-agent` and Comment Sicko subagents
+## `poteto-agent` と Comment Sicko サブエージェント
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) はコマンドを受け取ったチャット内で実行されます。そのチャットがプレイブック、ToDo リスト、およびすべてのサブエージェント起動を管理します。
 
-pstack also ships [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) as the wrapper for delegates spawned during a run. it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts. do not spawn `poteto-agent` to run the playbook itself.
+pstack は、実行中に起動される委譲先用のラッパーとして [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) も同梱しています。これは作業前にインラインの原則インデックスを含む `poteto-mode` 全文を読み込みます。代わりに `generalPurpose` を使うとこの読み込みが飛ばされ、挙動がぶれます。プレイブック自体を実行するために `poteto-agent` を起動してはいけません。
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) route through the same wrapper.
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) と [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) は同じラッパーを経由します。
 
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "comment-sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+pstack はさらに、読み取り専用のコメントレビュアーである [Comment Sicko](./agents/comment-sicko.md) を `subagent_type: "comment-sicko"` として同梱しています。通常は直接ではなく [`/no-comments`](./skills/no-comments/SKILL.md) 経由で呼び出します。
 
-## principles
+## 原則（Principles）
 
-twenty-four short skills, one principle each. `poteto-mode` indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+1原則1ファイルの24個の短いスキルです。`poteto-mode` はこれらをインラインで索引付けしており、タスク開始時にそのインデックスを読み込みます。独立したファイルとして存在するのは、他のスキルが名前で原則を参照できるようにするためと、インデックスから各原則の完全なルールへリンクできるようにするためです。
 
 <details>
-<summary>all twenty-four principles</summary>
+<summary>全24個の原則</summary>
 
-| principle | group | rule |
+| 原則 | グループ | ルール |
 |---|---|---|
-| [laziness-protocol](./skills/principle-laziness-protocol/SKILL.md) | core | Bias toward deletion and the smallest change that solves the problem. |
-| [foundational-thinking](./skills/principle-foundational-thinking/SKILL.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
-| [redesign-from-first-principles](./skills/principle-redesign-from-first-principles/SKILL.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
-| [attack-the-premise](./skills/principle-attack-the-premise/SKILL.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
-| [subtract-before-you-add](./skills/principle-subtract-before-you-add/SKILL.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
-| [minimize-reader-load](./skills/principle-minimize-reader-load/SKILL.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
-| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
-| [experience-first](./skills/principle-experience-first/SKILL.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
-| [exhaust-the-design-space](./skills/principle-exhaust-the-design-space/SKILL.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
-| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
-| [model-the-domain](./skills/principle-model-the-domain/SKILL.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
-| [boundary-discipline](./skills/principle-boundary-discipline/SKILL.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
-| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | architecture | Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas. |
-| [make-operations-idempotent](./skills/principle-make-operations-idempotent/SKILL.md) | architecture | Converge to the same end state regardless of partial prior runs. |
-| [migrate-callers-then-delete-legacy-apis](./skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
-| [separate-before-serializing-shared-state](./skills/principle-separate-before-serializing-shared-state/SKILL.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
-| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
-| [fix-root-causes](./skills/principle-fix-root-causes/SKILL.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
-| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
-| [test-behavior-not-implementation](./skills/principle-test-behavior-not-implementation/SKILL.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
-| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
-| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
-| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
-| [encode-lessons-in-structure](./skills/principle-encode-lessons-in-structure/SKILL.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
+| [laziness-protocol](./skills/principle-laziness-protocol/SKILL.md) | core | 削除と、問題を解決する最小の変更を優先する。 |
+| [foundational-thinking](./skills/principle-foundational-thinking/SKILL.md) | core | ロジックを書く前に適用する：中核となる型とデータ構造の選定、足場（scaffold）と機能実装の順序付け、並行アクター間で共有するものの検討。データ構造を正しく決めれば、下流のコードは自明になる。 |
+| [redesign-from-first-principles](./skills/principle-redesign-from-first-principles/SKILL.md) | core | 新要件を後から継ぎ足すのではなく、初日から基本前提であったかのように再設計する。 |
+| [attack-the-premise](./skills/principle-attack-the-premise/SKILL.md) | core | 1つの前提を共有する2つ以上の修正が同じゲートで失敗したときに適用する。その前提を書き出して直接テストしてから、それを前提とする次の修正を書く。 |
+| [subtract-before-you-add](./skills/principle-subtract-before-you-add/SKILL.md) | core | 不要コード、冗長なバリデータ、スタブ参照を先に取り除いてから、より単純な土台の上に構築する。 |
+| [minimize-reader-load](./skills/principle-minimize-reader-load/SKILL.md) | core | 疑問から答えまでのレイヤー数と読み手の頭の中の隠れた状態を数える。呼び出し元が1つのラッパーを畳み込み、可変スコープを縮小する。 |
+| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | core | 明示的なフェーズ境界を持つ計画的な書き換えや移行で適用する。目標アーキテクチャへ収束させ、使い捨ての互換コードで中途半端な中間状態を温存しない。 |
+| [experience-first](./skills/principle-experience-first/SKILL.md) | core | 実装の都合よりもユーザーの喜びを優先する。荒削りな多くの機能より、洗練された少数の機能を出荷する。 |
+| [exhaust-the-design-space](./skills/principle-exhaust-the-design-space/SKILL.md) | core | 確定前に競合するプロトタイプを2〜3個作り、並べて比較する。 |
+| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | core | バルク作業だけでなく非自明な作業全般（編集、移行、分析、チェック）に適用する。手作業ではなく、それを実行または証明するツール（codemod、スクリプト、ジェネレーター、サブエージェントが従うスキル）を作る。そのツールがレビュアーの再実行可能な成果物になる。 |
+| [model-the-domain](./skills/principle-model-the-domain/SKILL.md) | architecture | 散在した条件分岐の代わりに、ドメインを構造へエンコードする。 |
+| [boundary-discipline](./skills/principle-boundary-discipline/SKILL.md) | architecture | システム境界（CLI、設定、ネットワーク、外部 API）にガードを集約し、内部型を信頼してビジネスロジックを純粋関数に保つ。 |
+| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | architecture | 不正な状態を表現不可能にし、意味的プリミティブにブランド型を与え、境界で外部データをパースし、バリアントを網羅し、権威あるスキーマから導出する。 |
+| [make-operations-idempotent](./skills/principle-make-operations-idempotent/SKILL.md) | architecture | 途中までの先行実行にかかわらず、同一の終了状態へ収束させる。 |
+| [migrate-callers-then-delete-legacy-apis](./skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) | architecture | 互換レイヤーを残さず、呼び出し元の移行と旧 API の削除を同一の波で行う。 |
+| [separate-before-serializing-shared-state](./skills/principle-separate-before-serializing-shared-state/SKILL.md) | architecture | まず共有そのものを解消する。単一の共有ライターが真の不変条件である場合にのみ構造的に直列化する。 |
+| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | verification | タスク完了後、完了を宣言する前に適用する。代理指標や自己申告、「コンパイルできた」ではなく、実際の成果物に対して検証する（機能を動かし、実測値を読み、差分を確認する）。 |
+| [fix-root-causes](./skills/principle-fix-root-causes/SKILL.md) | verification | 各症状をシステムが最初に誤動作した箇所まで遡り、そこで修正する。ガードが修正になるのは、扱う状態が正当なものである場合だけである。 |
+| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | verification | 複数ステップの作業（一括置換、移行、同種編集の連続）およびコミットや PR の積み上げ方に適用する。各々が検証可能な状態で終わる小さな単位へ分割し、次へ進む前に確認し、その順序自体がレビュアーに対して正しさを証明するように届ける。 |
+| [test-behavior-not-implementation](./skills/principle-test-behavior-not-implementation/SKILL.md) | verification | テストを書く、変更する、または残すときに適用する。コードの利用者が観測できる内容をアサートし、その振る舞いが壊れたときに失敗し、内部実装だけの変更では通り続けるようにする。 |
+| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | verification | 計測した数値（高速化、性能劣化、スループット、レイテンシ、eval 結果）を信頼・報告・判断材料にする前に適用する。何が律速しているかを突き止め、意図した処理以外の何かを計測していないことを確かめる。 |
+| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | delegation | 大量処理はサブエージェントへ逃がし、メインスレッドには生のペイロードではなく要約だけを残す。 |
+| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | delegation | 先に進めて結果を提示し、必要なら後から人間が軌道修正できるようにする。確認を取るのは不可逆な操作だけに留める。 |
+| [encode-lessons-in-structure](./skills/principle-encode-lessons-in-structure/SKILL.md) | meta | 文章を増やすのではなく、lint、メタデータフラグ、ランタイムチェック、スクリプトとしてルールを構造に埋め込む。 |
 
 </details>
 
-## not shipped here
+## 同梱されていない機能
 
-a few things `poteto-mode` references but doesn't bundle:
+`poteto-mode` が参照しているものの、このプラグインには同梱されていないものがいくつかあります：
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `poteto-mode`, pr-status requests go to the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) instead.
+- `/deslop` と `deslop` スキルは `cursor-team-kit` プラグインに収録されています。
+- `control-cli`（CLI および TUI 向け）と `control-ui`（ブラウザ、Electron、Web 向け）も `cursor-team-kit` に収録されています。
+- `/create-skill` は Cursor の組み込み機能です。Cursor には PR を監視する組み込みの `/autopilot` も用意されています。`poteto-mode` の中では、PR ステータスに関する依頼は代わりに [babysit プレイブック](./skills/poteto-mode/playbooks/babysit.md) へ送られます。
 
-install `cursor-team-kit` alongside pstack if you want the full set.
+フルセットを使いたい場合は、pstack と合わせて `cursor-team-kit` をインストールしてください。
 
-## why are there no planning skills?
+## なぜ計画作成スキルがないのか？
 
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default. 
+Cursor にはすでに pstack と相性抜群の優れた Plan モードがあるからです。ただ、私個人としては計画作りをあまり信じていません。最良の仕様書はコードです。どうしても計画を作りたい場合は [`/poteto-mode`](./skills/poteto-mode/SKILL.md) でカバーしていますが、デフォルトではありません。
 
-## make it yours
+## 自分向けにカスタマイズする
 
-`poteto-mode` is my style. you may not want exactly that.
+`poteto-mode` は私のスタイルです。まったく同じものがほしいとは限らないでしょう。
 
-type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
+[`/automate-me`](./skills/automate-me/SKILL.md) と入力してみてください。最近のトランスクリプト（会話履歴）を分析し、あなたの実際の働き方から `<your-name>-mode` スキルの下書きを作成し、裏側で pstack を通してルーティングします。pstack を土台として残しつつ、`poteto-mode` と並んで動く自分専用のルーティングスキルが手に入ります。
 
-models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+モデル設定もカスタマイズ可能です。[`/setup-pstack`](./skills/setup-pstack/SKILL.md) と入力すると、アクセス可能なモデルを検出し、各役割（コード、判断、レビューパネル）をモデルに割り当てる小さな常時適用ルールを書き込みます。すべてのスキルはこのルールを読み込み、未設定の役割については妥当なデフォルトへフォールバックするため、変えたい箇所だけを上書きできます。
 
-when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
+デフォルト値が変更された場合、変更前に書かれたルールは `/setup-pstack` を再実行するまで古いデフォルトを固定したままになります。再実行すると、認識された古いデフォルトは置き換えられ、デフォルトと異なるモデルが設定されている他の役割は維持されます。認識されない固定指定を解除したい場合は、先にその役割の行またはファイル自体を削除してください。
 
-## automations
+## オートメーション（Automations）
 
-pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
+pstack には休止状態の [benny オートメーションパック](./automations/benny/) も同梱されています。benny は Slack の不具合報告をトリアージし、実 UI の証拠を伴って確定したバグを再現・修正します。これらのファイルはスラッシュスキルとしては登録されません。
 
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
+セットアップするには、Cursor に [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md) を参照させてください。セットアップ処理によりパックが対象リポジトリの `.cursor/automations/benny/` にコピーされ、共有スキルのためにそこで pstack が有効化され、ユーザー設定はコピーされたパックの外側に保持されます。benny は Cursor Automations 上で動作するため、Cursor 専用です。
 
-## license
+## ライセンス
 
 MIT
