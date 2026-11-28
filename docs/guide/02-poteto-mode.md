@@ -1,23 +1,23 @@
-# Route work through `/poteto-mode`
+# `/poteto-mode` で作業をルーティングする
 
-`/poteto-mode` is the front door. You give it a goal, it matches one of twenty-two playbooks, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+`/poteto-mode` は入り口です。ゴールを伝えると、22 個のプレイブックから適切なものを選び、そのステップを ToDo リストにコピーし、ステップの必要に応じて他のスキルを呼び出します。このページでは、良いプロンプトの書き方と、実際にはどれほど短い指示で十分なのかを学びます。
 
-![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a /poteto-mode departure board listing BUG FIX, FEATURE, and INVESTIGATION.](./images/router.jpg)
+![/poteto-mode の発車案内板に BUG FIX、FEATURE、INVESTIGATION が並ぶ下で、指令係がポイントレバーを引き、レールハンドカーに乗ったロボットたちを点灯したゲートへ振り分けているイラスト。](./images/router.jpg)
 
-## What happens to your prompt
+## プロンプトがたどる流れ
 
 ```mermaid
 flowchart TD
-    A[Your prompt] --> B[poteto-mode]
-    B --> C[Read the Principles section]
-    C --> D{Match the task}
-    D -->|Read-only question| E[Investigation]
-    D -->|Defect| F[Bug fix]
-    D -->|New behavior| G[Feature]
-    D -->|Structure only| H[Refactoring]
-    D -->|Measured slowness| I[Perf issue]
-    D -->|Large work or no match| J[figure-it-out]
-    E --> K[Verify and report]
+    A[あなたのプロンプト] --> B[poteto-mode]
+    B --> C[Principles セクションを読む]
+    C --> D{タスクを分類}
+    D -->|読み取り専用の質問| E[Investigation]
+    D -->|不具合| F[Bug fix]
+    D -->|新しい振る舞い| G[Feature]
+    D -->|構造のみ| H[Refactoring]
+    D -->|実測された遅延| I[Perf issue]
+    D -->|大規模作業または該当なし| J[figure-it-out]
+    E --> K[検証して報告]
     F --> K
     G --> K
     H --> K
@@ -25,123 +25,123 @@ flowchart TD
     J --> K
 ```
 
-The diagram shows the common routes. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, running a PR queue or a stack on autopilot, session pickup, pausing safely, multi-phase plans, and worktree cleanup. The [playbook directory](../../skills/poteto-mode/playbooks/) has the full set.
+上の図は代表的なルートを示しています。このほかにも、指標の継続的改善（hillclimb）、実行時症状やキャプチャ済みトレースの診断、プロトタイプ作成、視覚的等価性（visual parity）、スキルの作成と評価、自律実行、PR 作成、PR やスタックをマージ可能な状態まで面倒を見る作業（babysit）、検証済みスタックの出荷、自動操縦による PR キューやスタックの実行、セッションの引き継ぎ、安全な一時中断、複数フェーズの計画、worktree のクリーンアップなどのプレイブックがあります。全一覧は[プレイブックディレクトリ](../../skills/poteto-mode/playbooks/)にあります。
 
-## Say the goal, not the ceremony
+## 形式ではなくゴールを伝える
 
-You don't write a spec. You say what's wrong or what you want, plus anything you already know that saves the agent time:
+仕様書を書く必要はありません。何が問題か、あるいは何を実現したいかに加え、エージェントの探索時間を省ける既知の情報を伝えるだけです。
 
 ```text
-/poteto-mode users get two notifications after a retry. repro first, then fix and verify.
+/poteto-mode リトライ後にユーザーが通知を 2 回受け取ってしまいます。まず再現し、その後に修正して検証してください。
 ```
 
-That's a Bug fix prompt. "repro first" is a real constraint, not politeness, and the playbook honors it. Watch the todo list fill with the Bug fix steps.
+これは Bug fix のプロンプトです。「まず再現」は単なる丁寧な表現ではなく実際の制約であり、プレイブックはそれに従って動きます。ToDo リストに Bug fix のステップが並ぶのを確認してください。
 
-## What goes in a prompt
+## プロンプトに含めるべき内容
 
-A useful prompt carries up to five things, and each one fits in a sentence:
+実用的なプロンプトには最大 5 つの要素を含めます。それぞれ 1 文で収まります。
 
-- **The goal.** Say what's wrong, or what you want.
-- **The done check.** It must be able to pass or fail. "Make it better" and "work on it for an hour" aren't checks.
-- **The proof you want to see.** Ask for the real command output, a video of the flow, the stored value, or a before-and-after number.
-- **What you already know.** A symptom, a repro step, a log line, or a link saves the agent a search.
-- **The real constraints.** "repro first", "don't change any code yet", "zero behavior change", and "let me review before proceeding" each change what the agent does.
+- **ゴール。** 何が問題か、または何を実現したいかを伝えます。
+- **完了条件。** 合格か不合格かを判定できる必要があります。「もっと良くして」や「1 時間作業して」はチェックになりません。
+- **確認したい証拠。** 実際のコマンド出力、フローの動画、保存された値、あるいは変更前後の数値などを求めます。
+- **すでにわかっていること。** 症状、再現手順、ログ行、リンクなどがあれば、エージェントが探す手間を省けます。
+- **実際の制約。** 「まず再現」「まだコードは変更しないで」「振る舞いは一切変えない」「次に進む前にレビューさせて」などは、それぞれエージェントの行動を変えます。
 
-Here's one prompt with all five:
+5 つすべてを含めたプロンプトの例は次のとおりです。
 
 ```text
-/poteto-mode the csv export drops its last row since yesterday's deploy. failing job id is 4812. repro first, then fix. done means the 60k-row fixture exports every row. show me the row counts before and after.
+/poteto-mode 昨日のデプロイ以降、CSV エクスポートで最終行が欠落しています。失敗したジョブ ID は 4812 です。まず再現し、その後に修正してください。60k 行のフィクスチャですべての行がエクスポートされたら完了とします。変更前後の行数を提示してください。
 ```
 
-Two things are worth leaving out:
+一方で、省いたほうがよいものが 2 つあります。
 
-- **The how.** Say what to achieve, and leave the agent room to find a better path than the one you'd pick. The same goes for a list of skills, covered in the pitfall below.
-- **Your theory of the cause, at first.** A stated guess narrows the search to wherever you pointed. Let the agent restate the problem before you share your hunch.
+- **具体的なやり方（How）。** 何を達成すべきかを伝え、人間が思いつく方法よりも良い道筋をエージェントが見つけられる余地を残してください。スキルを列挙するのも同様で、後述の落とし穴で説明します。
+- **最初から原因の仮説を断定すること。** 推測を伝えると、探索範囲が指摘した箇所に狭まってしまいます。自分の直感を共有する前に、まずエージェントに問題を言い換えさせてください。
 
-For a noisy report, such as a long thread or a vague bug, make the restatement the first step:
+長いスレッドや曖昧なバグ報告のように情報にノイズが多い場合は、最初のステップとして問題を言い換えさせるようにします。
 
 ```text
-/poteto-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
+/poteto-mode このスレッドを読んでください。根本にある問題を自分の言葉で、平易な表現で言い換えてください。まだコードは変更しないでください。
 ```
 
-A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/in-your-own-words`](../../skills/in-your-own-words/SKILL.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
+読み違いがあれば、コードを書く前の言い換えの段階で表面化します。そこで訂正すれば、誤った修正を 1 回作る代わりに 1 通のメッセージで済みます。プレイブックを使わず言い換えだけを行いたい場合は、[`/in-your-own-words`](../../skills/in-your-own-words/SKILL.md) を実行してください。エージェントがあなたのゴールと解決しようとしている問題をどう理解したかを言い換えて返します。
 
-When you're unsure whether a prompt is aimed right, run [`/sharpen`](../../skills/sharpen/SKILL.md) on it before you send it:
+プロンプトの狙いが的確かどうか迷うときは、送信する前に [`/sharpen`](../../skills/sharpen/SKILL.md) をかけてみてください。
 
 ```text
-/sharpen write a migration guide for the v2 config format.
+/sharpen v2 設定フォーマットの移行ガイドを書いてください。
 ```
 
-The agent says what a top professional would do that you didn't ask for, the rawest material they would start from, the methods and tools they would use, and what other than you or the agent would show the result is right. Then it rewrites your prompt to ask for exactly that, deeper but not bigger. The rewrite asks the agent to prototype any choice an experiment can settle and to recommend an option from what it observed, and it leaves product and preference choices to you. It doesn't do the task. Read the rewrite, then send it, for example with `/poteto-mode`.
+エージェントは、一流の専門家ならあなたが頼まなくても行うこと、出発点にする最も生の情報源、使用する手法やツール、そしてあなたやエージェント以外の何が結果の正しさを示すかを指摘します。そのうえで、まさにそれを求める形にプロンプトを書き直します（肥大化させず、深みを増す方向です）。書き直されたプロンプトでは、実験で決着をつけられる選択はプロトタイプを作って実測から推奨案を出すようエージェントに指示し、プロダクトや好みの判断はユーザーに委ねます。その場でタスク自体は実行されません。書き直された内容を読み、問題なければ（たとえば `/poteto-mode` を付けて）送信してください。
 
-When you can't name what you're after, run [`/reframe`](../../skills/reframe/SKILL.md) on your own description and files first:
+自分が何を求めているのか言語化できないときは、まず自分の説明と関連ファイルに対して [`/reframe`](../../skills/reframe/SKILL.md) を実行します。
 
 ```text
-/reframe the settings page saves some fields right away and others only on submit, and people lose edits.
+/reframe 設定ページで、一部のフィールドは即座に保存され、他のフィールドは送信時にしか保存されないため、ユーザーが編集内容を失ってしまいます。
 ```
 
-The agent gives 8 to 12 expert terms, ranked by how much each would change what you build. Each comes with the part of your description it names, a real project that uses it, with the link checked, and what it lets you ask an agent for. It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks. Then it rewrites your description with the new words. Send the rewrite, or run `/sharpen` on it.
+エージェントは 8〜12 個の専門用語を、構築内容に与える影響が大きい順に挙げます。それぞれについて、あなたの説明のどの部分を指すのか、リンクを確認済みの実際のプロジェクトでの採用例、そしてその用語を使うことでエージェントに何を依頼できるようになるのかを説明します。また、同じ問題を別の名前で解決してきた 2〜3 の隣接分野から用語を借りて、それぞれの類推が成り立たなくなる境界も示します。最後に、その新しい語彙を使ってあなたの説明を書き直します。書き直された文章をそのまま送るか、さらに `/sharpen` にかけてください。
 
-## Follow up short
+## 短いフォローアップ
 
-When the conversation already carries the context, the prompt shrinks to almost nothing. All of these are enough:
-
-```text
-/poteto-mode do it
-```
+会話の中にすでにコンテキストが共有されているなら、プロンプトはほとんど何も書かなくて済みます。次のような一言で十分です。
 
 ```text
-continue
+/poteto-mode やってください
 ```
 
 ```text
-keep going until done
+続けて
 ```
-
-Short works because the playbook holds the structure, and a Custom Mode keeps `/poteto-mode` in context on every turn. [Set up pstack](./01-setup.md#run-your-first-task) shows how to start one. Your words carry the intent, and the skill carries the rigor.
-
-## Switch tasks with "new task"
-
-A long chat accumulates context from the last task. When you change subjects, say so:
 
 ```text
-/poteto-mode new task. figure out why the cache entry survives logout. don't change any code yet.
+完了するまで進めて
 ```
 
-"new task" tells `/poteto-mode` to re-match rather than continue the prior playbook. "don't change any code yet" pins this one to Investigation. Without those two phrases, a mode mid-Feature tends to treat your question as the next feature step.
+短くても機能するのは、プレイブックが構造を保持し、カスタムモードが毎ターン `/poteto-mode` をコンテキストに留めているからです。カスタムモードの始め方は [pstack のセットアップ](./01-setup.md#run-your-first-task) を参照してください。あなたの言葉が意図を伝え、スキルが厳格さを担保します。
 
-## Give parallel work its own machine
+## 「new task」でタスクを切り替える
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents). Each one gets its own VM and branch, so it can install dependencies, run your app, and record video of the result without touching your machine. Type `/in-cloud` before the task, or ask the parent chat to hand work to cloud subagents.
-
-When the work has to stay local, ask for a worktree up front:
+長いチャットには前のタスクのコンテキストが蓄積します。話題を切り替えるときは、その旨を明示してください。
 
 ```text
-/poteto-mode new task. branch off <base> in a fresh worktree, then port the parser change there.
+/poteto-mode new task. ログアウト後もキャッシュエントリが残る原因を調べてください。まだコードは変更しないでください。
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
+「new task」と伝えることで、`/poteto-mode` は前のプレイブックを続けるのではなく再マッチングを行います。「まだコードは変更しないでください」（don't change any code yet）はこのタスクを Investigation に固定します。この 2 つのフレーズがないと、Feature 実行中のモードは質問を次の機能実装ステップとして扱ってしまいがちです。
 
-Worktrees accumulate. When disk gets tight, ask:
+## 並列作業に専用のマシンを与える
+
+1 台のコンピュータ上で複数のエージェントを同じリポジトリに対して動かすと、作業ツリー、ポート、ビルド出力を取り合うことになります。最もクリーンな分離方法は[クラウドサブエージェント](https://cursor.com/docs/subagents#cloud-subagents)です。各サブエージェントが専用の VM とブランチを持つため、あなたのマシンに触れることなく依存関係をインストールし、アプリを実行し、結果の動画を録画できます。タスクの前に `/in-cloud` と入力するか、親チャットにクラウドサブエージェントへ作業を任せるよう指示してください。
+
+作業をローカルにとどめる必要がある場合は、最初から worktree を指定します。
 
 ```text
-/poteto-mode what's eating my disk? prune the worktrees that are safe to prune.
+/poteto-mode new task. 新しい worktree で <base> からブランチを切り、そこでパーサーの変更を移植してください。
 ```
 
-The [Worktree cleanup playbook](../../skills/poteto-mode/playbooks/worktree-cleanup.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
+各タスクが専用のブランチと worktree を持てば、エージェント同士がファイルを踏み荒らすことはありません。worktree はディスクとマシン資源を消費するため、ノート PC で同時に動かせるのは数個までです。[Opening a PR プレイブック](../../skills/poteto-mode/playbooks/opening-a-pr.md) はコード変更の時点で worktree を使って作業するため、通常は特定のベースブランチや配置場所が重要なときにだけ指定すれば十分です。
 
-## Leave it running
-
-When you step away, say what done means and go:
+worktree は溜まっていきます。ディスク容量が厳しくなったら次のように依頼してください。
 
 ```text
-/poteto-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
+/poteto-mode ディスクを圧迫しているのは何ですか？安全に削除できる worktree を整理してください。
 ```
 
-Work you'll review later routes through [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases and keeps a [`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+[Worktree cleanup プレイブック](../../skills/poteto-mode/playbooks/worktree-cleanup.md) は、マージ状態、未コミットの作業、どのチャットがまだ触れているかに基づいてすべての worktree を分類します。証拠により安全が確認されたものだけを削除し、未コミットの作業が残っているものについては判断を仰ぐため一時停止します。
 
-**Pitfall:** don't enumerate skills in your prompt ("use /architect, then /arena, then /interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
+## 実行したまま席を離れる
 
-Read [`poteto-mode`](../../skills/poteto-mode/SKILL.md) itself for the full routing rules.
+席を外すときは、完了の定義を伝えてから任せてください。
 
-Next: [Understand the code](./03-understand.md).
+```text
+/poteto-mode これから席を外します。マイグレーションチェックで古い呼び出し元がゼロになるまで進めてください。判断の記録を残してください。
+```
+
+後で人間がレビューする作業は [`/figure-it-out`](../../skills/figure-it-out/SKILL.md) を経由してルーティングされ、実行フェーズの設計と [`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) による判断ログの記録が行われます。夜間実行の契約全体については [夜間・無人実行](./07-overnight.md) を参照してください。
+
+**落とし穴：** プロンプトでスキルを列挙しないでください（「/architect を使って、次に /arena、それから /interrogate...」など）。プレイブック側ですでに適切な順序が組まれており、手書きで順番を指定するとプレイブックが維持するはずのステップが入れ替わったり抜け落ちたりしがちです。特定の選択を上書きしたいときだけスキル名を指定してください。
+
+完全なルーティングルールについては、[`poteto-mode`](../../skills/poteto-mode/SKILL.md) 本体を読んでください。
+
+次へ：[コードの理解](./03-understand.md)

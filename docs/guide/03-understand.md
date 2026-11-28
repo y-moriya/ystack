@@ -1,79 +1,79 @@
-# Understand the code before changing it
+# 変更する前にコードを理解する
 
-Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-poteto-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
+理解していないコードを編集することは、気づきにくいリグレッションを出荷する原因になります。これは人間だけでなくエージェントにとっても同じです。エージェントが失敗するのは、たいてい次の 2 つのうちのどちらかです。ユーザーの意図を読み違えるか、正しく作業するためのコンテキストを持っていないかのどちらかです。1 つ目は [プロンプトに含めるべき内容](./02-poteto-mode.md#what-goes-in-a-prompt) で対処します。このページでは 2 つ目を扱います。
 
-pstack gives you four ways in. `/how` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/teach` blends both into one explanation. `/recall` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+pstack には入り口が 4 つ用意されています。`/how` は現在のコードが何をしているかを説明します。`/why` はなぜその形になっているのか理由を掘り起こします。`/teach` はその両方を 1 つの解説に織り込みます。`/recall` はあるトピックに関するあなた自身の最近のコンテキストを再構築します。また、これらのスキルはすべて、あなたが検証できる言葉でエージェント自身に説明させる役割も果たします。自分よりコードに詳しいかもしれないエージェントを監督するには、このように確認できる形にするのが一番です。
 
-![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues under /how and /why.](./images/understanding.jpg)
+![虫眼鏡で機械の設計図を調べる探偵と、ケースファイルを運ぶロボットたち。背後の証拠ボードでは /how と /why の下で手がかりが結ばれているイラスト。](./images/understanding.jpg)
 
-## Start with a read-only investigation
+## 読み取り専用の調査から始める
 
-When the cause is unclear, ask for findings, not a fix:
-
-```text
-/poteto-mode investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
-```
-
-"don't change any code yet" routes this to the [Investigation playbook](../../skills/poteto-mode/playbooks/investigation.md). It traces the code, adds `/why` for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
-
-## Trace behavior with `/how`
+原因がはっきりしないときは、修正ではなく調査結果を求めてください。
 
 ```text
-/how do we dedupe notifications? is there an n+1 when we look up subscribers?
+/poteto-mode バックグラウンドジョブが数時間ごとにタイムアウトする原因を調査してください。わかっていること、使ったデータ、最も有力な仮説を教えてください。まだコードは変更しないでください。
 ```
 
-Ask the question you actually have. [`/how`](../../skills/how/SKILL.md) reads the code and answers at the level of a senior engineer onboarding you onto the subsystem, with the runtime flow, the key types, and the non-obvious parts. It starts one read-only subagent that explores the code and writes the explanation.
+「まだコードは変更しないでください」により、このタスクは [Investigation プレイブック](../../skills/poteto-mode/playbooks/investigation.md) にルーティングされます。コードをトレースし、動機の疑問には `/why` を組み合わせ、出典付きの解説を返します。選択肢からの判断が求められる場合は、トレードオフ表付きの推奨案を返します。「使ったデータ」を尋ねることで、エージェントは証拠と推測を分けて提示するようになります。調査結果から修正箇所が見えたら、修正は新しいタスクとして開始してください。
 
-## Dig up history with `/why`
+## `/how` で振る舞いを追跡する
 
 ```text
-/why was the retry limit set to five? does the reason still hold?
+/how 通知の重複排除はどのように行っていますか？購読者を引くときに N+1 は起きていませんか？
 ```
 
-[`/why`](../../skills/why/SKILL.md) answers from the record, not the code. It reads the commits and PR discussions that introduced the code and each later change, and looks at other sources when that trail is thin. The answer cites what the authors wrote, marks the agent's own inferences as inferences, and says what the record does not answer, because "nobody wrote down why" is itself an answer.
+実際に抱いている疑問をそのまま尋ねてください。[`/how`](../../skills/how/SKILL.md) はコードを読み、実行フロー、主要な型、自明でない箇所を押さえたうえで、シニアエンジニアがサブシステムへオンボーディングするような水準で回答します。読み取り専用のサブエージェントを 1 つ起動し、コードを探索して解説をまとめます。
 
-The two compose naturally. `do why first then how` is a good prompt when you suspect the history explains the mess.
-
-## Actually understand it with `/teach`
+## `/why` で経緯を掘り起こす
 
 ```text
-/teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
+/why リトライ上限はなぜ 5 に設定されたのですか？その理由は今も成り立っていますか？
 ```
 
-[`/teach`](../../skills/teach/SKILL.md) is for when a summary isn't enough. It runs `/how` and `/why`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
+[`/why`](../../skills/why/SKILL.md) はコードではなく記録から答えます。そのコードを導入したコミットや PR の議論、さらにその後の各変更を読み、履歴が薄い場合は他の情報源も調べます。回答では著者が書いた内容を引用し、エージェント自身の推測は推測として明記し、記録から答えられないことも正直に示します。「誰も理由を書き残していない」こと自体が重要な答えだからです。
 
-It works on the agent's own choices too:
+この 2 つは自然に組み合わせられます。過去の経緯が現在の複雑さを説明していそうなときは、`まず why、次に how をやって` というプロンプトが効果的です。
+
+## `/teach` で本質的に理解する
 
 ```text
-/teach me why you implemented it this way and not with a queue. what did you trade off, and why?
+/teach この PR でリトライがどう変わるか教えてください。対症療法ではなく根本原因を直していると納得させてください。
 ```
 
-Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
+[`/teach`](../../skills/teach/SKILL.md) は、要約だけでは足りないときに使います。`/how` と `/why` を実行し（小さな変更では片方だけのこともあります）、見つかった内容を平易な説明として、図を 1 つずつ積み上げながら織り上げていきます。「納得させてください」（convince me）という切り口は再利用する価値があります。単なる案内ツアーではなく、あなたが検証できる議論へと説明を変えてくれるからです。
 
-## Rebuild your own context with `/recall`
+これはエージェント自身の選択に対しても使えます。
 
 ```text
-/recall catch me up on the export work from last week
+/teach なぜキューではなくこの実装方法を選んだのか教えてください。何をトレードオフにし、なぜそう判断したのですか？
 ```
 
-[`/recall`](../../skills/recall/SKILL.md) mines your own recent chats plus the shared record (issues, prior fixes, errors still firing) and hands back a brief on where things stand and what's next. Your old chats hold context that a fresh agent lacks, so start new work on an old topic by loading it first, then hand over the new input:
+教えることは、あなたと同じくらいエージェント自身の助けにもなります。自分の作業を説明しなければならないエージェントは、自信満々に言い切って次に進むのではなく、コードを読んで各主張を証拠で裏付けなければならなくなるからです。
+
+## `/recall` で自分のコンテキストを再構築する
 
 ```text
-/recall my work on the virtualized list from yesterday, then read this bug report.
+/recall 先週のエクスポート作業の状況を思い出させてください
 ```
 
-If you want to resume one specific chat, that's the Session pickup playbook below, not `/recall`.
-
-## Take over prior work with Session pickup
-
-When another agent (or you, last week) left a branch mid-flight:
+[`/recall`](../../skills/recall/SKILL.md) は、あなた自身の最近のチャットと共有記録（Issue、過去の修正、現在も発生しているエラー）を掘り起こし、現在の状況と次のステップをまとめたブリーフを返します。過去のチャットには新しいエージェントが持っていないコンテキストが残っているため、古いトピックの作業を再開するときはまずそれを読み込んでから、新しい入力を渡してください。
 
 ```text
-/poteto-mode take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
+/recall 昨日の仮想化リストの作業を思い出してから、このバグ報告を読んでください。
 ```
 
-The [Session pickup playbook](../../skills/poteto-mode/playbooks/session-pickup.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
+特定の 1 つのチャットを再開したい場合は、`/recall` ではなく次の Session pickup プレイブックを使います。
 
-**Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. `/how` first is cheaper than the second bug.
+## Session pickup で先行作業を引き継ぐ
 
-Next: [Design the change](./04-design.md).
+別のエージェント（あるいは先週のあなた自身）がブランチを途中のまま残しているときは、次のように指示します。
+
+```text
+/poteto-mode このブランチを引き継いでください。判断ログを読んで完了していることを把握し、そこから続けてください。完了済みの作業はやり直さないでください。
+```
+
+[Session pickup プレイブック](../../skills/poteto-mode/playbooks/session-pickup.md) は先行する履歴を信頼できる情報源として扱います。すべてをゼロから導き直すのではなく、ブランチの状態と判断を再構築して再開地点を特定し、引き継いだ主張を元のゴールに照らして検証します。
+
+**落とし穴：** 「どうせエージェントがコードを読むから」といって、このページのスキルを飛ばさないでください。追跡済みのモデルを持たずに編集を始めたエージェントは、最初に見つけたそれらしい箇所で症状だけを直してしまいがちです。先に `/how` を実行するほうが、2 つ目のバグを生むよりずっと安上がりです。
+
+次へ：[変更の設計](./04-design.md)

@@ -1,127 +1,127 @@
-# Design before you write code
+# コードを書く前に設計する
 
-One attempt at a hard design locks in the first shape the model thought of. `/architect` settles types and boundaries before implementation. `/arena` runs several attempts at the same brief and merges the best parts. `/interrogate` has other models try to break the result. When the job is coverage rather than design synthesis, `/swarm` fans out slices or races and aggregates their results.
+難しい設計に 1 回だけ挑戦すると、モデルが最初に思いついた形に固定されてしまいます。`/architect` は実装前に型と境界を定めます。`/arena` は同じブリーフに対して複数の試行を走らせ、最良の部分を統合します。`/interrogate` は他のモデルに結果を壊させようとします。設計の統合ではなく網羅性が目的のときは、`/swarm` が分割対象や競争（レース）をファンアウトして結果を集約します。
 
-The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
+設計における 2 つの最もよくある失敗は、エージェントの最初の設計をそのまま採用してしまうことと、コードで一度も検証されていない計画を磨き上げることです。このページはその両方を防ぎます。コードを通じて計画するのです。未解決の疑問にはプロトタイプが答え、README やチュートリアルが目標を定め、文章の計画書は最後に作ります。
 
-![Three robots draft competing bridge models at their own tables under /architect, /arena, and /interrogate panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
+![/architect、/arena、/interrogate のパネルの下、3 体のロボットがそれぞれの作業台で競合する橋の模型を設計し、クリップボードを持った評価者ロボットが懐疑的に検分しているイラスト。](./images/design.jpg)
 
-## Settle the shape with `/architect`
-
-```text
-/architect design the import pipeline before writing any code. i care most about how callers use it.
-```
-
-[`/architect`](../../skills/architect/SKILL.md) traces every system the change touches first. Then it sketches two different shapes, each with types, signatures, and module boundaries, and picks the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. For a large or contested design, it runs `/arena` instead of sketching alone. If you want to see the design before any code, say so in the prompt.
-
-The design isn't sacred once code starts. If the same workaround keeps coming back, `/architect` redesigns instead of patching around it.
-
-## Fan out attempts with `/arena`
+## `/architect` で設計の形を固める
 
 ```text
-/arena take my prompt to the arena verbatim. i want to compare their proposals with yours.
+/architect コードを書く前にインポートパイプラインを設計してください。呼び出し側がどう使うかを最も重視します。
 ```
 
-[`/arena`](../../skills/arena/SKILL.md) is the general tool underneath. N subagents attempt the same design or code brief in parallel, each writing to its own worktree or directory. A read-only judge from a different model vendor scores every candidate against a rubric. When no model from another vendor can run, the coordinator skips the judge and picks the base itself. The coordinator reads each candidate end to end, picks a base, grafts in the best ideas from the losers, and verifies the result.
+[`/architect`](../../skills/architect/SKILL.md) は、まず変更が触れるすべてのシステムを追跡します。次に、型・シグネチャ・モジュール境界を含む 2 通りの異なる設計案を描き、各状態の所有者が 1 つに定まり、各タスクのやり方が 1 通りになり、呼び出し側が知るべきことが最小になる案を選びます。大規模な設計や議論が分かれる設計では、単独で案を描く代わりに `/arena` を実行します。コードを書く前に設計を確認したい場合は、プロンプトでその旨を伝えてください。
+
+一度コードを書き始めても、設計が神聖不可侵になるわけではありません。同じワークアラウンドが何度も再発するようなら、その場しのぎのパッチを当てる代わりに `/architect` で再設計します。
+
+## `/arena` で複数の試行をファンアウトする
+
+```text
+/arena 私のプロンプトをそのままアリーナにかけてください。各案とあなたの案を比較したいです。
+```
+
+[`/arena`](../../skills/arena/SKILL.md) はその土台となる汎用ツールです。N 個のサブエージェントが同じ設計またはコードのブリーフに並列で取り組み、それぞれが専用の worktree またはディレクトリに書き出します。別ベンダーのモデルを使った読み取り専用の評価者（ジャッジ）が、評価基準（ルーブリック）に従って各候補を採点します。他ベンダーのモデルが動かせない場合、コーディネーターはジャッジを省略して自らベースを選びます。コーディネーターは各候補を端から端まで読み、ベースを 1 つ選び、敗者の案から最良のアイデアを移植して結果を検証します。
 
 ```mermaid
 flowchart LR
-    A[One task] --> B[Configured panel]
-    B --> C[Candidate 1]
-    B --> D[Candidate 2]
-    B --> E[Candidate N]
-    C --> F[Cross-judge]
+    A[1つのタスク] --> B[設定済みパネル]
+    B --> C[候補 1]
+    B --> D[候補 2]
+    B --> E[候補 N]
+    C --> F[クロスジャッジ]
     D --> F
     E --> F
-    F --> G[Pick a base]
-    G --> H[Graft the best parts]
-    H --> I[Verify]
+    F --> G[ベースを選ぶ]
+    G --> H[最良の部分を移植]
+    H --> I[検証]
 ```
 
-The panel comes from your [`/setup-pstack`](../../skills/setup-pstack/SKILL.md) configuration, and you can adjust it per task. Ask for more candidates when the decision matters, fewer when it doesn't:
+パネルは [`/setup-pstack`](../../skills/setup-pstack/SKILL.md) の設定が使われますが、タスクごとに調整できます。判断が重要なときは候補を増やし、そうでないときは減らしてください。
 
 ```text
-/arena this, 5 candidates. the cache key format is expensive to change later.
+/arena で 5 候補試してください。キャッシュキーの形式は後から変えるコストが高いです。
 ```
 
-## Cover slices and races with `/swarm`
+## `/swarm` で分割対象と競争（レース）を網羅する
 
 ```text
-/swarm check every package under packages/ against its check.sh. one worker per package. one report.
+/swarm packages/ 配下のすべてのパッケージをそれぞれの check.sh に対してチェックしてください。1 パッケージにつき 1 ワーカー、レポートは 1 つにまとめてください。
 ```
 
-[`/swarm`](../../skills/swarm/SKILL.md) fans N workers across independent slices, coverage matrices, gauntlet lanes, exploration partitions, or declared race arms. Each worker gets its own scope and check, then reports `PASS`, `ISSUES`, or `BLOCKED`. The parent waits for the workers and returns one compact report with any gaps or dropouts.
+[`/swarm`](../../skills/swarm/SKILL.md) は、独立した分割対象（スライス）、カバレッジマトリックス、ガントレットレーン、探索パーティション、あるいは明示されたレースのアーム全体へ N 体のワーカーをファンアウトします。各ワーカーは自身のスコープとチェックを受け取り、`PASS`、`ISSUES`、`BLOCKED` のいずれかを報告します。親はワーカーの完了を待ち、抜け漏れや脱落を含めた 1 つの簡潔なレポートを返します。
 
-Reach for it when parallelism buys coverage or lets independent checks race. `/arena` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/swarm` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
+並列化によって網羅性を稼ぎたいときや、独立したチェック同士を競争させたいときに使います。`/arena` はすべてのワーカーに同じ設計・実装ブリーフを与え、そのあとベースを選んで最良の部分を移植します。`/swarm` は分割対象を網羅するか、あらかじめ宣言した選択ルールでレースを実行するものであり、ベース選択と移植の手順は行いません。
 
-## Break it with `/interrogate`
+## `/interrogate` で壊してみる
 
 ```text
-/interrogate the whole branch, but skeptically. no nitpicks unless it's an actual bug or regression.
+/interrogate ブランチ全体を懐疑的に検証してください。実際のバグやリグレッションでない限り、細かい重箱の隅つつきは不要です。
 ```
 
-[`/interrogate`](../../skills/interrogate/SKILL.md) gives the change and its intent to adversaries on the configured models, and each tries to break it with a run against the real code. Adversaries find different failures. A finding survives only when rerunning its command shows a failure that breaks the intent. The report lists every verified finding with the adversaries that found it, then what each adversary dropped and why, and applies nothing.
+[`/interrogate`](../../skills/interrogate/SKILL.md) は、変更内容とその意図を設定済みモデルの攻撃役（アドバーサリー）に渡し、各自が実際のコードを実行して壊そうと試みます。攻撃役ごとに異なる不具合が見つかります。指摘が生き残るのは、そのコマンドを再実行して「意図を壊す失敗」が再現された場合だけです。レポートには、検証済みのすべての指摘（見つけた攻撃役名付き）と、各攻撃役が却下した項目とその理由が並び、コードへの変更は一切適用しません。
 
-Read the Dropped list too. You can override the verdict.
+Dropped（却下）リストにも目を通してください。その判定はあなたが上書きできます。
 
-## Prototype instead of debating
+## 議論する代わりにプロトタイプを作る
 
-Never take the first design. Ask for a few, and pick from evidence you can see:
+最初の設計をそのまま採用しないでください。いくつか案を作らせ、目に見える証拠から選びましょう。
 
 ```text
-/poteto-mode prototype a few options for the new dropdown menu. take screenshots or videos for me to compare.
+/poteto-mode 新しいドロップダウンメニューの選択肢をいくつかプロトタイプしてください。比較できるようにスクリーンショットか動画を撮ってください。
 ```
 
-The [Prototype playbook](../../skills/poteto-mode/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
+[Prototype プレイブック](../../skills/poteto-mode/playbooks/prototype.md) は、スクラッチディレクトリに使い捨てのスケッチを作り、各バリエーションを 1 つの切り替えスイッチの後ろに配置し、実際にそれぞれを動かしてスクリーンショットや計測時間を取得します。これは UI だけでなく、振る舞いやアルゴリズムにも使えます。プロトタイプは「コードを使った計画」です。エージェントはあなたに質問する代わりに実際に動かして未解決の疑問に答えられるようになり、あなた自身も思いつかなかった選択肢に出会う余地が生まれます。
 
-The same idea scales up to a real design. Pair `/architect` with prototypes and keep a review gate:
+同じ考え方は本格的な設計にもスケールします。`/architect` とプロトタイプを組み合わせ、レビューゲートを設けてください。
 
 ```text
-/poteto-mode we need rate limiting for external webhooks. /architect it first, and answer open questions with prototypes. let me review before proceeding.
+/poteto-mode 外部 Webhook 用のレート制限が必要です。まず /architect で設計し、未解決の疑問はプロトタイプで検証してください。次に進む前にレビューさせてください。
 ```
 
-Don't spend adversaries on an abstract plan. `/interrogate` drops every finding a run does not prove, so a plan with no code behind it gives them little to break. Let prototypes settle the questions, then review what got built.
+抽象的な計画書に攻撃役を費やさないでください。`/interrogate` は実行によって証明できない指摘をすべて落とすため、背後にコードがない計画では壊せるものがほとんどありません。まずプロトタイプで疑問に決着をつけ、作られたものをレビューしてください。
 
-## Write the README first for shared code
+## 共有コードはまず README を書く
 
-For a package or API that other code will use, start with the doc a user would read:
+他のコードから使われるパッケージや API の場合は、利用者が読むドキュメントから書き始めます。
 
 ```text
-/poteto-mode write a tutorial for how i would use the new config package first. then /teach me why it beats the current one.
+/poteto-mode 新しい config パッケージの使い方を示すチュートリアルを最初に書いてください。その後、なぜ現行のものより優れているのか /teach で説明してください。
 ```
 
-Writing the tutorial first forces the caller's view. You describe the API to a hypothetical user and work back to the implementation. The doc also becomes a concrete target the agent checks its own work against. Name [`/technical-writing`](../../skills/technical-writing/SKILL.md) when the doc itself matters, so a tutorial stays a tutorial instead of drifting into reference and explanation at once.
+チュートリアルを先に書くことで、呼び出し側の視点が強制されます。架空の利用者に API を説明し、そこから実装へ逆算するのです。また、このドキュメントはエージェントが自身の作業を照らし合わせる具体的なターゲットにもなります。ドキュメント自体の質が重要なときは [`/technical-writing`](../../skills/technical-writing/SKILL.md) を指定してください。チュートリアルがリファレンスや解説を混ぜた内容に流れてしまうのを防げます。
 
-## Plan after the design settles
+## 設計が固まってから計画を立てる
 
-pstack has no planning skill, on purpose. When you do want a written plan, ask for it once the design is settled:
+pstack には計画専用スキルをあえて用意していません。文章の計画書が欲しいときは、設計が固まった段階で依頼してください。
 
 ```text
-/poteto-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.
+/poteto-mode この設計を計画に落とし込んでください。小さな検証可能な PR に分け、それぞれに独自の検証ステップを付けてください。
 ```
 
-The [Multi-phase plan playbook](../../skills/poteto-mode/playbooks/multi-phase-plan.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. The plan is the deliverable. The playbook doesn't implement it, and execution starts only when you say go.
+[Multi-phase plan プレイブック](../../skills/poteto-mode/playbooks/multi-phase-plan.md) は、残った未解決の疑問をプロトタイプで解決したあと、PR ごとに 1 セクションずつ、変更が機能する証拠で締めくくられる計画を書きます。テストスイートが通るだけではその証拠とは認められません。計画書そのものが成果物です。このプレイブックは実装を行わず、あなたが「開始して」と言ったときにのみ実行が始まります。
 
-For a migration, state the bar in the prompt:
+マイグレーションの場合は、プロンプトに達成基準を明記してください。
 
 ```text
-/poteto-mode plan the migration of our ui library to the new styling system. small verifiable PRs, each with visual regression checks. the result must match the original exactly, bugs included.
+/poteto-mode UI ライブラリを新しいスタイリングシステムへ移行する計画を立ててください。小さな検証可能な PR に分け、それぞれにビジュアルリグレッションチェックを付けてください。結果はバグも含めて元の挙動と完全に一致する必要があります。
 ```
 
-"bugs included" keeps the migration from quietly fixing things on the way, which would make the old and new output impossible to compare. For a project that spans many days, you can commit the plan to the repo for a while so other agents see the work in progress. Delete it when the work lands.
+「バグも含めて」（bugs included）と指定することで、移行の途中でこっそりバグを直してしまい、新旧の出力を比較できなくなる事態を防げます。数日にわたるプロジェクトでは、進行中の作業が他のエージェントからも見えるように、しばらくの間リポジトリに計画書をコミットしておくこともできます。作業がマージされたら削除してください。
 
-## How much design work does a task deserve?
+## タスクにどれだけの設計作業が必要か
 
-You might be wondering whether every change needs this. No. Most changes need none of it. A rough ladder:
+すべての変更にこれが必要なのか疑問に思うかもしれません。いいえ、ほとんどの変更には不要です。おおよその目安は次のとおりです。
 
-- A small, finished change you're unsure about needs `/interrogate` alone.
-- A change that crosses function boundaries or moves ownership earns `/architect`, which brings `/arena` with it when the design is large or contested.
-- A standalone decision where independent attempts would help, like naming, formats, or an algorithm, is `/arena` directly.
-- A coverage matrix, set of parallel checks, or race with declared arms is `/swarm`.
-- An open question you could answer by running something, like a layout, a timing, or an approach, gets a prototype, not a debate.
-- A contested design that's expensive to reverse gets `/architect`, then `/interrogate` before shipping.
-- Work that spans several PRs gets a plan, written after the design settles.
+- 小さく完了しているものの少し不安が残る変更には、`/interrogate` だけで十分です。
+- 関数境界を跨いだり所有権を移動したりする変更には `/architect` が適しており、設計が大きい場合や議論が分かれる場合は自動で `/arena` も併用されます。
+- 命名、フォーマット、アルゴリズムなど、独立した試行が役立つ単体の判断には、直接 `/arena` を使います。
+- カバレッジマトリックス、並列チェック群、あるいはアームが宣言されたレースには `/swarm` を使います。
+- レイアウト、タイミング、アプローチなど、動かしてみれば答えが出る未解決の疑問には、議論ではなくプロトタイプを作ります。
+- 後戻りのコストが高く意見が割れる設計には、出荷前に `/architect` を使い、続いて `/interrogate` をかけます。
+- 複数の PR にまたがる作業には、設計が固まった後で計画書を作ります。
 
-`/poteto-mode` already applies this ladder. Boundary-crossing work triggers `/architect` on its own, so you reach for these directly mainly when you want more or less scrutiny than the default.
+`/poteto-mode` はすでにこの基準を適用しています。境界を跨ぐ作業では自動的に `/architect` が起動するため、これらを直接呼び出すのは、主にデフォルトより強い（または弱い）検証をかけたいときだけです。
 
-Next: [Build and clean the change](./05-build-and-clean.md).
+次へ：[変更の実装とクリーンアップ](./05-build-and-clean.md)

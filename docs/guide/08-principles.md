@@ -1,72 +1,72 @@
-# Steer with principle names
+# 原則名で誘導する
 
-pstack ships 24 principles as individual skills. `/poteto-mode` reads their index at the start of every multi-step task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed.
+pstack には24個の原則が個別のスキルとして同梱されています。`/poteto-mode` は複数ステップからなるすべてのタスクの開始時にそれらのインデックスを読み込み、タスクで発火したものを適用し、回答の中で適用した各原則の名前と、それによって変わった判断を明記します。
 
-You don't invoke principles. You use their names to steer. Each name points at a complete rule the agent has already read, so one phrase redirects the work more precisely than a paragraph of instructions.
+原則をコマンドとして直接呼び出すわけではありません。名前を使って誘導するのです。各名前はエージェントがすでに読んでいる完全なルールを指しているため、たった1フレーズで、段落ひとつ分の指示よりも正確に作業を軌道修正できます。
 
-## Steering in practice
+## 実践での誘導例
 
-Say the agent is about to bolt a new adapter onto three existing ones:
-
-```text
-use subtract before you add. delete the obsolete adapters first, then design what's left.
-```
-
-Say it claims success because the build passed:
+エージェントが既存の3つのアダプターに新しいアダプターを継ぎ足そうとしているとします：
 
 ```text
-apply prove it works. run the real import flow and show me the written records.
+subtract before you add を使って。使われていないアダプターを先に削除してから、残りを設計して。
 ```
 
-Say two parallel attempts are about to write to the same branch:
+ビルドが通ったことを理由に成功を主張してきたとします：
 
 ```text
-separate before serializing shared state. give each attempt its own worktree, no locks.
+prove it works を適用して。実際のインポートフローを実行して、書き込まれたレコードを見せて。
 ```
 
-Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
+並列で走らせた2つの試行が同じブランチに書き込もうとしているとします：
 
-## The 24, briefly
+```text
+separate before serializing shared state でいこう。ロックは使わず、各試行に専用の worktree を与えて。
+```
 
-The core principles decide how much to build and when to rethink the design:
+どのフレーズも的確に届くのは、その背後にあるルールが具体的だからです。それでもエージェントは、そのルールによってどの判断が変わったのかを回答で示さなければなりません。裏付けとなる判断を伴わない原則の引用は、適用せずに名前だけ挙げたことを意味します。
 
-- [Laziness Protocol](../../skills/principle-laziness-protocol/SKILL.md) prefers deletion and the smallest change that solves the problem.
-- [Foundational Thinking](../../skills/principle-foundational-thinking/SKILL.md) chooses the core data structures before writing logic.
-- [Redesign from First Principles](../../skills/principle-redesign-from-first-principles/SKILL.md) integrates a new requirement as if it had been there from day one.
-- [Attack the Premise](../../skills/principle-attack-the-premise/SKILL.md) writes down the premise that two or more failed fixes shared and tests it directly before the next fix.
-- [Subtract Before You Add](../../skills/principle-subtract-before-you-add/SKILL.md) removes dead weight before building on top of it.
-- [Minimize Reader Load](../../skills/principle-minimize-reader-load/SKILL.md) collapses layers and hidden state a reader must hold in their head.
-- [Outcome-Oriented Execution](../../skills/principle-outcome-oriented-execution/SKILL.md) converges rewrites on the target design instead of preserving throwaway compatibility states.
-- [Experience First](../../skills/principle-experience-first/SKILL.md) chooses the user's result over implementation convenience.
-- [Exhaust the Design Space](../../skills/principle-exhaust-the-design-space/SKILL.md) builds two or three competing prototypes when there's no precedent.
-- [Build the Lever](../../skills/principle-build-the-lever/SKILL.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
+## 24の原則の概要
 
-The architecture principles decide where state, validation, and compatibility live:
+コア原則は、どれだけ作るべきか、そしていつ設計を見直すべきかを決めます：
 
-- [Model the Domain](../../skills/principle-model-the-domain/SKILL.md) encodes repeated rules in one structure, not scattered conditionals.
-- [Boundary Discipline](../../skills/principle-boundary-discipline/SKILL.md) validates at the boundary and trusts internal types.
-- [Type System Discipline](../../skills/principle-type-system-discipline/SKILL.md) makes illegal states unrepresentable.
-- [Make Operations Idempotent](../../skills/principle-make-operations-idempotent/SKILL.md) converges retries on the same end state.
-- [Migrate Callers Then Delete Legacy APIs](../../skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) migrates and deletes in one wave.
-- [Separate Before Serializing Shared State](../../skills/principle-separate-before-serializing-shared-state/SKILL.md) removes the sharing before adding coordination.
+- [Laziness Protocol](../../skills/principle-laziness-protocol/SKILL.md)：削除と、問題を解決する最小の変更を優先します。
+- [Foundational Thinking](../../skills/principle-foundational-thinking/SKILL.md)：ロジックを書く前に中核となるデータ構造を選びます。
+- [Redesign from First Principles](../../skills/principle-redesign-from-first-principles/SKILL.md)：新しい要件を、初日から前提として存在していたかのように組み込みます。
+- [Attack the Premise](../../skills/principle-attack-the-premise/SKILL.md)：2回以上失敗した修正が共有していた前提を書き出し、次の修正に進む前にそれを直接テストします。
+- [Subtract Before You Add](../../skills/principle-subtract-before-you-add/SKILL.md)：上に積み上げる前に不要コードを取り除きます。
+- [Minimize Reader Load](../../skills/principle-minimize-reader-load/SKILL.md)：読み手が頭の中に保持しなければならないレイヤーや隠れた状態を減らします。
+- [Outcome-Oriented Execution](../../skills/principle-outcome-oriented-execution/SKILL.md)：使い捨ての互換状態を温存せず、書き換えを目標設計へ収束させます。
+- [Experience First](../../skills/principle-experience-first/SKILL.md)：実装の都合よりもユーザーの結果を優先します。
+- [Exhaust the Design Space](../../skills/principle-exhaust-the-design-space/SKILL.md)：前例がないときは、競合する2〜3個のプロトタイプを作ります。
+- [Build the Lever](../../skills/principle-build-the-lever/SKILL.md)：レビュアーが再実行できるよう、作業を実行または証明するスクリプトを作ります。エージェントが同じ作業を手作業で繰り返しているなら、欲しかったツールやスキルを自分で書かせてください。スクリプトで毎回同じようにこなせるステップはスクリプトに任せ、エージェントは判断に温存します。
 
-The verification principles define what counts as proof:
+アーキテクチャ原則は、状態・バリデーション・互換性をどこに置くかを決めます：
 
-- [Prove It Works](../../skills/principle-prove-it-works/SKILL.md) verifies the real artifact, not a proxy.
-- [Fix Root Causes](../../skills/principle-fix-root-causes/SKILL.md) reproduces and traces to the cause before changing code.
-- [Sequence Work into Verifiable Units](../../skills/principle-sequence-verifiable-units/SKILL.md) ends each small unit in a check before starting the next.
-- [Test Behavior, Not Implementation](../../skills/principle-test-behavior-not-implementation/SKILL.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
-- [Explain the Number](../../skills/principle-explain-the-number/SKILL.md) names what limits a measured number and rules out that it measured something else, before anyone trusts or reports it. [`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) turns it into seven questions you answer from real runs.
+- [Model the Domain](../../skills/principle-model-the-domain/SKILL.md)：繰り返されるルールを、散在した条件分岐ではなく1つの構造にエンコードします。
+- [Boundary Discipline](../../skills/principle-boundary-discipline/SKILL.md)：境界でバリデーションを行い、内部の型は信頼します。
+- [Type System Discipline](../../skills/principle-type-system-discipline/SKILL.md)：不正な状態を表現不可能にします。
+- [Make Operations Idempotent](../../skills/principle-make-operations-idempotent/SKILL.md)：リトライを同じ終了状態へ収束させます。
+- [Migrate Callers Then Delete Legacy APIs](../../skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md)：移行と削除を1つの波で完了させます。
+- [Separate Before Serializing Shared State](../../skills/principle-separate-before-serializing-shared-state/SKILL.md)：調整処理を加える前に、共有そのものを解消します。
 
-The delegation principles keep parallel work sane:
+検証原則は、何が証拠として認められるかを定義します：
 
-- [Guard the Context Window](../../skills/principle-guard-the-context-window/SKILL.md) routes bulk reading to subagents and keeps findings in the main chat.
-- [Never Block on the Human](../../skills/principle-never-block-on-the-human/SKILL.md) proceeds on reversible work and presents the result.
+- [Prove It Works](../../skills/principle-prove-it-works/SKILL.md)：代理指標ではなく、実際の成果物を検証します。
+- [Fix Root Causes](../../skills/principle-fix-root-causes/SKILL.md)：コードを変える前に再現させ、原因まで遡ります。
+- [Sequence Work into Verifiable Units](../../skills/principle-sequence-verifiable-units/SKILL.md)：次の単位に進む前に、小さな単位ごとにチェックで締めくくります。
+- [Test Behavior, Not Implementation](../../skills/principle-test-behavior-not-implementation/SKILL.md)：コードの利用者が観測できる内容をアサートし、その振る舞いが壊れたときにテストが失敗し、内部実装の変更では壊れないようにします。
+- [Explain the Number](../../skills/principle-explain-the-number/SKILL.md)：計測値を信頼したり報告したりする前に、数値を律速している要因を特定し、意図した処理以外を計測していないことを確認します。[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) はこれを、実際の実行から答える7つの質問に落とし込んだものです。
 
-And one meta principle:
+委譲原則は、並列作業を破綻させないようにします：
 
-- [Encode Lessons in Structure](../../skills/principle-encode-lessons-in-structure/SKILL.md) turns advice you've repeated twice into a lint, check, or script. [`/correct`](../../skills/correct/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-correct).
+- [Guard the Context Window](../../skills/principle-guard-the-context-window/SKILL.md)：大量の読み込みをサブエージェントへ逃がし、メインチャットには結果だけを保ちます。
+- [Never Block on the Human](../../skills/principle-never-block-on-the-human/SKILL.md)：可逆な作業は止めずに進め、結果を提示します。
 
-Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.
+そしてメタ原則が1つあります：
 
-Next: [Make it yours](./09-make-it-yours.md).
+- [Encode Lessons in Structure](../../skills/principle-encode-lessons-in-structure/SKILL.md)：2回繰り返した助言を、lint、チェック、またはスクリプトへと変えます。[`/correct`](../../skills/correct/SKILL.md) はこれをリポジトリ全体に適用します。詳しくは [自分仕様にする](./09-make-it-yours.md#fix-the-environment-with-correct) を参照してください。
+
+この一覧を暗記する必要はありません。今は流し読みだけしておき、ここの名前があれば防げたはずの動きをエージェントがしているのに気づいたとき、また戻ってきてください。そうやって語彙が定着していきます。
+
+次へ：[自分仕様にする](./09-make-it-yours.md)

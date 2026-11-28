@@ -1,66 +1,66 @@
-# Set up pstack
+# pstack のセットアップ
 
-In this page you install the plugin, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
+このページでは、プラグインのインストール、pstack が使用するモデルの選択、そして最初のタスクの実行までを行います。セットアップはコマンド 1 つと簡単な対話だけで完了します。
 
-## Install the plugin
+## プラグインのインストール
 
-In a Cursor chat, run:
+Cursor のチャットで次を実行します。
 
 ```text
 /add-plugin pstack
 ```
 
-Cursor confirms the plugin is installed.
+Cursor がプラグインのインストール完了を通知します。
 
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+Claude Code の場合は、`/plugin marketplace add cursor/plugins` を実行してから `/plugin install pstack@cursor-plugins` を実行してください。Claude Code ではプラグインのコマンドに `pstack:` プレフィックスが付くため、このガイドで登場する各コマンドも `/pstack:setup-pstack` のようになります。これによりモデルルールが `~/.claude/rules/pstack-models.md` に書き込まれます。その他の違いについては [Claude Code アダプター](../harness/claude-code.md) で解説しています。
 
-## Pick your models
+## モデルの選択
 
-Run:
+次を実行します。
 
 ```text
 /setup-pstack
 ```
 
-[`/setup-pstack`](../../skills/setup-pstack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.cursor/rules/pstack-models.mdc`, a small rule every pstack skill reads.
+[`/setup-pstack`](../../skills/setup-pstack/SKILL.md) は利用可能なモデルを検出し、推論バジェットを尋ねたあと、各役割（コード委譲先、判断、レビューパネル）を提示して希望を確認します。質問に答えると、すべての pstack スキルが読み込む小さなルールファイル `~/.cursor/rules/pstack-models.mdc` が書き出されます。
 
-The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus 5.5 at `xhigh` reasoning, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. Outside a review panel, Fable 5.2 runs only when you name it for a task or after two Opus 5.5 runs of the same brief fail their check. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
+デフォルト設定は `large` バジェットと同じです。コード・文章・判断はすべて Opus 5.5 の `xhigh` 推論で実行され、レビューパネルと swarm ワーカーは `high` で実行されます。どの役割も `xhigh` を超えることはありません。レビューパネル外では、ユーザーがタスクで明示した場合、または同じブリーフで Opus 5.5 の実行が 2 回続けてチェックに失敗した場合にのみ Fable 5.2 が実行されます。`medium` は各役割を 1 段階下げ、`small` は 2 段階下げることで、トークン消費を抑えます。
 
-You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup-pstack` keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.
+変更したい項目だけを上書きできます。ルール内に行がない役割は、スキルのデフォルト設定がそのまま使われます。デフォルトに戻したい場合は、その役割の行を削除してください。`/setup-pstack` を再実行すると、デフォルトと異なるモデルを設定している役割はそのまま保持されます。デフォルト設定自体が変更された場合でも、変更前に書かれたルールは `/setup-pstack` を再実行するまで古いデフォルトを固定したままになります。再実行すると、認識された古いデフォルトが置き換えられ、どれを更新したかが通知され、その他の選択は維持されます。認識されない固定設定を解除したい場合は、あらかじめその役割の行またはファイル自体を削除してください。
 
-You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and pstack omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
+Auto を使うとどうなるか気になる方もいるでしょう。役割に `inherit-parent` または `auto` を設定すると、pstack はサブエージェントの `model` フィールドを省略するため、サブエージェントは親チャットのモデルを継承します。両方の値は同じ意味であり、どちらもモデルスラッグではありません。パネル役割の値はリスト形式になっており、各エントリにつき 1 つのサブエージェントが実行されるため、リストの長さがパネルサイズを決めます。セットアップでは `swarm workers`（競争（レース）でアームごとにモデルを指定しない限り、すべての `/swarm` ワーカーが使用するデフォルトモデル）も設定します。
 
-## Accept the verification offers, or don't
+## 検証スキルの作成提案を受け入れる（または見送る）
 
-At the end of setup, `/setup-pstack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
+セットアップの最後に、`/setup-pstack` はプロジェクト内でアプリの振る舞いを証明する手段（`verify-*` スキルまたは既存のハーネス）がないか探します。どちらも見つからない場合、[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) を使って生成するかどうかを一度だけ提案します。
 
-Say yes and it writes `.cursor/skills/verify-<app>/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
+「はい」と答えると、`.cursor/skills/verify-<app>/` が作成されます。これはユーザーと同じようにアプリを操作する方法をエージェントに教えるプロジェクトローカルなスキルです。引き渡す前に、スキルが機能することを一度証明します。「いいえ」と答えれば、セットアップはそのまま先に進みます。後からいつでも `/create-verification-skill` を自分で実行できます。詳しくは [検証と出荷](./06-verify-and-ship.md#create-a-project-verification-skill) で解説しています。
 
-If you're new to pstack, say yes. An agent that can check its own work keeps going until the check passes. An agent that can't hands every result back to you to check by hand. Of everything in this guide, the verification skill pays off the most.
+pstack が初めてなら、「はい」と答えることをおすすめします。自分の作業を自分でチェックできるエージェントは、チェックに通るまで作業を続けられます。チェックできないエージェントは、すべての結果を人間の手作業による確認に委ねることになります。このガイド全体の中でも、検証スキルは最も投資対効果の高い仕組みです。
 
-Then setup offers once to generate a formal verification skill with [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md), unless the project already has one. Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Say yes when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise say no, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
+続いて、プロジェクトに既存のものがなければ、[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) を使って形式検証スキルを生成するかどうかを一度だけ提案します。通常のテストは、誰かが書こうと思いついたケースしかチェックしません。形式検証スキルは、「1 つのジョブが同時に 2 回実行されることは決してない」といったコードの重要な性質を、明示されたスコープ内のすべてのケースで検証します。並行処理、リトライ、ステートマシン、パーサーなど、バグのコストが高く通常のテストでは壊れるケースに届きにくいコードがある場合は「はい」と答えてください。そうでなければ「いいえ」と答え、必要になったときに後から実行できます。詳細は [検証と出荷](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) を参照してください。
 
-After setup, start a new chat. The model rule applies to new sessions.
+セットアップが完了したら、新しいチャットを開始してください。モデルルールは新しいセッションから適用されます。
 
-## Keep the cost in check
+## コストを抑える
 
-pstack spends extra tokens on subagents and review panels. That's the price of the rigor. To spend fewer:
+pstack はサブエージェントやレビューパネルのために追加のトークンを消費します。それが厳格さのためのコストです。消費を抑えるには次の方法があります。
 
-- Rerun `/setup-pstack` and pick a smaller reasoning budget or cheaper models. A strong model in the main chat with cheaper, faster models in the code roles is a good split.
-- Set a role to `auto` or `inherit-parent` so it runs on the chat's own model.
-- Shorten a panel list. Each entry runs one subagent.
-- Save `/poteto-mode` for work that needs rigor. A small, obvious edit doesn't.
+- `/setup-pstack` を再実行し、より小さい推論バジェットや安価なモデルを選びます。メインチャットに強力なモデルを使い、コード担当の役割に安価で高速なモデルを割り当てるのは良い分担です。
+- 役割を `auto` または `inherit-parent` に設定し、チャット自身のモデルで実行するようにします。
+- パネルのリストを短くします。各エントリごとに 1 つのサブエージェントが実行されます。
+- 厳格さが必要な作業にだけ `/poteto-mode` を使います。小さく明白な編集には不要です。
 
-## Run your first task
+## 最初のタスクを実行する
 
-Pick something real but small, and describe it the way you'd describe it to a colleague:
+小さいながらも実際のタスクを選び、同僚に伝えるように説明してみてください。
 
 ```text
-/poteto-mode add a --json flag to this command. text output stays byte-identical. verify both.
+/poteto-mode このコマンドに --json フラグを追加してください。テキスト出力はバイト単位で完全に同一のままにしてください。両方とも検証してください。
 ```
 
-Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
+ToDo リストを見てみましょう。最初の項目には、このプロンプトに一致したプレイブック（Feature プレイブック）のステップがコピーされています。
 
-From here you can type normal follow-ups. To keep `/poteto-mode` on for the whole chat, pick it from the `/` menu with Option+Enter (Mac) or Alt+Enter (Windows) instead of Enter. That makes it a [Custom Mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which stays in context on every turn until you exit it. Custom Modes are available in the Agents Window and the CLI. Plain Enter attaches the skill to one message, and it fades as the chat moves on.
+ここからは通常のフォローアップを入力できます。チャット全体を通して `/poteto-mode` をオンのままにしておきたい場合は、`/` メニューから選ぶ際に Enter ではなく Option+Enter（Mac）または Alt+Enter（Windows）を押してください。これにより[カスタムモード](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode)として動作し、終了するまで毎ターンコンテキストに保持されます。カスタムモードは Agents ウィンドウと CLI で利用できます。通常の Enter で選択した場合はその 1 通のメッセージにのみスキルが添付され、会話が進むにつれて薄れていきます。
 
-Next: [Route work through `/poteto-mode`](./02-poteto-mode.md).
+次へ：[`/poteto-mode` で作業をルーティングする](./02-poteto-mode.md)

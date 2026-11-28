@@ -1,162 +1,162 @@
-# Verify the result and open a PR
+# 結果を検証して PR を作成する
 
-"It compiles" is not evidence. The [Prove It Works principle](../../skills/principle-prove-it-works/SKILL.md) makes the agent check the real artifact before it reports success, and your job is to make "the real artifact" checkable. This page covers stating a finish condition, vetting a measured number, generating a verification skill for your app, formally verifying a property tests rarely reach, opening the PR, and driving it to merged.
+「コンパイルできた」は証拠になりません。[Prove It Works 原則](../../skills/principle-prove-it-works/SKILL.md)により、エージェントは成功を報告する前に実際の成果物を確認します。あなたの役割は、その「実際の成果物」を確認可能な状態にすることです。このページでは、完了条件を最初に明示する方法、計測値の精査、アプリ専用の検証スキルの生成、テストでは届きにくい性質の形式検証、PR の作成、そしてマージ可能な状態まで進める流れを解説します。
 
-Verification is the slowest step in most agent work, because it's the step that usually waits on a human. Make the agent able to do it, and you stop being the bottleneck. Skip it, and running more agents only gets you more unchecked work to review.
+ほとんどのエージェント作業において、検証は最も時間がかかるステップです。通常、人間の確認待ちが発生するからです。エージェント自身で検証できるようにすれば、あなたがボトルネックになることはなくなります。逆に検証を省略すれば、エージェントを多く動かすほど未確認の作業が積み上がり、レビューの負担が増えるだけです。
 
-![A prototype plane flies a real test course while she times it with a stopwatch and robots film and checklist the run; the terminal reads verify: pass, evidence: captured.](./images/verification.jpg)
+![試作機が実際のテストコースを飛行し、彼女がストップウォッチで計測しながらロボットが記録とチェックリストの確認を行っている。端末には verify: pass、evidence: captured と表示されている。](./images/verification.jpg)
 
-## State the finish condition up front
+## 完了条件を最初に明示する
 
-Put what done means in the first prompt, in whatever words fit:
-
-```text
-/poteto-mode add json output to this command. text output stays byte-identical, the json parses, both run against the sample project. show me the evidence.
-```
-
-Now the agent has three checks it can run, not a mood to satisfy. When the reply comes back, it should carry the exact commands and outputs. If a check couldn't run, a good reply says "inconclusive". A confident reply without evidence is a warning sign.
-
-Match the check to the change:
-
-- A CLI change runs the real command.
-- A UI change walks the changed flow in the running app. When it must match a reference pixel for pixel, the [Visual parity playbook](../../skills/poteto-mode/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye.
-- A parser or migration replays a saved input.
-- A perf change compares before and after profiles.
-- A storage change reads back the written value.
-
-Ask for the proof as an artifact you can inspect yourself: the failing test and then the passing one, a before-and-after video, the trace, the screenshot. If the fix already merged, ask for the same check again on main. An artifact beats a plausible explanation, because you can challenge it without replaying the whole run.
-
-For a small diff you don't fully trust, [`/blast-radius`](../../skills/blast-radius/SKILL.md) finds what it could break elsewhere. It finds the one fact that makes the change safe and proves that fact by running code, not by arguing for it.
-
-## Vet a measured number with `/benchmark-checklist`
-
-A before-and-after number is the easiest evidence to get wrong by accident. A warm cache, a debug build on one side, or work that never ran inside the timed region can each produce a convincing speedup. Before you report or act on a number, type:
+「完了」が何を意味するかを、最初のプロンプトにわかりやすい言葉で書きましょう：
 
 ```text
-/benchmark-checklist vet the export speedup before it goes in the pr
+/poteto-mode このコマンドに json 出力を追加して。テキスト出力はバイト単位で一致させ、json はパースできること。どちらもサンプルプロジェクトに対して実行し、証拠を見せて。
 ```
 
-[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) asks seven questions and wants evidence from a run for each:
+これで、エージェントには曖昧な期待ではなく、実行可能な3つのチェック項目が与えられます。返答には具体的なコマンドとその出力が含まれているはずです。実行できないチェックがあれば、良い返答は「判定不能（inconclusive）」と報告します。証拠のない自信満々な返答は危険信号です。
 
-1. What limits the number, and why isn't it double?
-2. Did every side run tuned the way production runs?
-3. Does the result break a physical limit, like disk bandwidth or core count?
-4. Did anything error or return wrong output?
-5. Does it reproduce over alternating runs, with a median and a range?
-6. Does it matter end to end, on the path a user waits on?
-7. Did the work actually happen inside the timed region?
+変更内容に合わせてチェック方法を選びましょう：
 
-The verdict comes back as faster, slower, no measurable difference, or inconclusive, with the run count, range, and limiter. It says inconclusive when it can't name the limiter or a side ran untuned. `/poteto-mode` already runs the checklist inside the Perf issue and Hillclimb playbooks, so you type it yourself when you measured something outside them, or when someone else's number looks too good. It's the working form of the [Explain the Number principle](../../skills/principle-explain-the-number/SKILL.md).
+- CLI の変更では、実際のコマンドを実行します。
+- UI の変更では、起動中のアプリで変更したフローを操作します。リファレンス画像とピクセル単位で一致させる必要がある場合は、目視ではなく [Visual parity プレイブック](../../skills/poteto-mode/playbooks/visual-parity.md) が凍結されたベースラインとのスクリーンショット差分を取ります。
+- パーサーやマイグレーションでは、保存済みの入力データをリプレイします。
+- パフォーマンスの変更では、変更前後のプロファイルを比較します。
+- ストレージの変更では、書き込んだ値を実際に読み戻して確認します。
 
-## Create a project verification skill
+自分で検査できる成果物として証拠を求めましょう。失敗するテストと通過するテスト、変更前後の動画、トレース、スクリーンショットなどです。すでに修正がマージ済みであれば、main ブランチ上でも同じチェックを再実行させてください。もっともらしい説明よりも成果物の方が優れています。実行全体をやり直さなくても、その証拠自体を検証できるからです。
 
-The UI bullet above hides a real requirement. The agent needs a scripted way to drive your app. If your project has one, great. If not, run:
+完全には信頼しきれない小さな差分（diff）に対しては、[`/blast-radius`](../../skills/blast-radius/SKILL.md) が他の箇所を壊す可能性を調べます。変更を安全たらしめる1つの事実を特定し、言葉で主張するのではなくコードを実行してその事実を証明します。
+
+## `/benchmark-checklist` で計測値を精査する
+
+変更前後の比較数値は、うっかり誤った証拠になりやすい代表例です。ウォームキャッシュ、片側だけデバッグビルド、あるいは計測区間外で動いていた処理など、どれか1つでもあれば見かけ上は説得力のある高速化が出てしまいます。数値を報告したり判断材料にしたりする前に、次のように入力してください：
+
+```text
+/benchmark-checklist PR に載せる前に export の高速化結果を精査して
+```
+
+[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) は7つの質問を投げかけ、それぞれについて実測からの証拠を求めます：
+
+1. 数値を律速している要因は何か。なぜ2倍にならないのか。
+2. 比較の両側とも、本番環境と同じチューニング状態で実行したか。
+3. 結果はディスク帯域幅やコア数などの物理的限界を超えていないか。
+4. エラーや誤った出力を返したケースはないか。
+5. 交互に実行した反復テストで再現し、中央値と範囲が示されているか。
+6. ユーザーが待つ経路において、E2E で意味のある改善になっているか。
+7. 対象の作業は本当に計測区間の中で実行されたか。
+
+判定は実行回数・範囲・律速要因とともに `faster`、`slower`、`no measurable difference`、`inconclusive` のいずれかで返されます。律速要因を特定できない場合や、片側が未チューニング状態で実行されていた場合は `inconclusive` になります。`/poteto-mode` は Perf issue や Hillclimb プレイブックの内部ですでにこのチェックリストを実行しているため、あなたが自分で入力するのは、それらの外で計測したときや、他の誰かが出した数値がうますぎるように見えるときです。これは [Explain the Number 原則](../../skills/principle-explain-the-number/SKILL.md) を実践する仕組みでもあります。
+
+## プロジェクト固有の検証スキルを作成する
+
+先ほどの UI の項目には、1つの重要な前提があります。エージェントがアプリを操作するためのスクリプト手段が必要だという点です。すでにプロジェクトにあるならそれで十分です。ない場合は、次を実行してください：
 
 ```text
 /create-verification-skill
 ```
 
-[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) interviews the repository, not you. It works out what a user touches, how the app launches locally, what can drive it (an existing harness first, otherwise browser and CDP, a PTY, or plain HTTP), what evidence proves behavior, and whether two instances can run side by side. It asks you only what the code can't answer.
+[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) はあなたではなくリポジトリに聞き取りを行います。ユーザーが何を操作するか、ローカルでアプリをどう起動するか、何がアプリを駆動できるか（既存のハーネスを最優先し、なければブラウザと CDP、PTY、またはプレーン HTTP）、どんな証拠が振る舞いを証明するか、2つのインスタンスを並走できるかを調査します。コードから答えが得られない点だけをあなたに質問します。
 
-It writes `.cursor/skills/verify-<app>/`, agent-facing instructions with exact Launch, Doctor, Drive, Evidence, and Cleanup sections, a Helpers section for any script it ships, plus a feature map under `features/` that indexes what the app does and what result proves each feature works. The skill ships a [worked feature-map example](../../skills/create-verification-skill/references/feature-map-example/) with a README index and one file per feature using the four required H2s. Before handing it over, the generator proves the skill once end to end: launch, doctor check, drive one feature, capture evidence, clean up, then confirm the evidence survived the cleanup. If that proof fails, don't use the output.
+出力として `.cursor/skills/verify-<app>/` が生成されます。ここには正確な `Launch`、`Doctor`、`Drive`、`Evidence`、`Cleanup` セクションと、同梱スクリプト用の `Helpers` セクションを備えたエージェント向けの手順書、さらにアプリの機能と各機能の動作確認結果を索引付けした `features/` 配下の機能マップが含まれます。このスキルには、README インデックスと必須の4つの H2 見出しを使った機能別ファイルからなる[機能マップの具体例](../../skills/create-verification-skill/references/feature-map-example/)も同梱されています。引き渡す前に、ジェネレーターはスキルを最初から最後まで1回通して実証します。起動、doctor チェック、1機能の駆動、証拠の取得、クリーンアップを行い、クリーンアップ後も証拠が残っていることを確認します。この実証が失敗した場合、出力結果は使わないでください。
 
-From then on, "verify it in the app" is a step any agent can execute, in this repo, with no setup conversation. Name it in the prompt when you want the proof in a specific form:
+これ以降は、「アプリ上で検証する」というステップを、このリポジトリ内のどのエージェントも事前のセットアップ対話なしで実行できるようになります。特定の形式で証拠が欲しいときは、プロンプトでスキル名を指定してください：
 
 ```text
-/poteto-mode build the bulk-archive action. use /verify-<app> to verify your changes and show me a video and screenshots as proof.
+/poteto-mode 一括アーカイブアクションを実装して。/verify-<app> を使って変更を検証し、証拠として動画とスクリーンショットを見せて。
 ```
 
 ```text
-/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.
+/poteto-mode /verify-<app> でこれを再現して。main で再現したら修正し、証拠として動画を見せて。
 ```
 
-Once the verify skill works, a [`/swarm`](../../skills/swarm/SKILL.md) can split a full pass by feature-map entry and aggregate the results. A swarm of verifiers also confirms a perf win over a big enough sample, or fuzzes the app for regressions before a PR ships.
+検証スキルが動くようになれば、[`/swarm`](../../skills/swarm/SKILL.md) で機能マップのエントリごとにフルパスを分割実行し、結果を集約できます。検証ワーカーの swarm を使えば、十分なサンプル数にわたるパフォーマンス改善の確認や、PR を出荷する前のリグレッション向けファジングも行えます。
 
-Treat the verification skill as infrastructure, not a one-off. Commit it, so every person and every agent on the team drives the app the same way. Then [build the lever](../../skills/principle-build-the-lever/SKILL.md). When agents keep writing throwaway scripts to click through the app, ask for a small control CLI that the skill calls instead. Agents spend fewer tokens, and every run becomes repeatable. A CLI that agents use well has these traits:
+検証スキルは使い捨てではなく、インフラとして扱ってください。コミットしておけば、チームの誰もが、そしてどのエージェントも同じ方法でアプリを操作できます。さらに [レバーを作る（build the lever）](../../skills/principle-build-the-lever/SKILL.md) ことも意識しましょう。エージェントがアプリをクリック操作するための使い捨てスクリプトを何度も書き続けているようなら、代わりにこのスキルから呼び出せる小さな操作用 CLI を作らせてください。エージェントのトークン消費が減り、毎回の実行に再現性が生まれます。エージェントが扱いやすい CLI には次の特徴があります：
 
-- A few composable commands, each doing real work, rather than many thin ones.
-- A `--dry-run` option on anything destructive.
-- Subcommands that reveal features gradually instead of all at once.
-- Error messages that say what to do instead.
-- Rich `--help` text.
-- Machine-readable output, such as JSON.
+- 薄いコマンドを大量に並べるのではなく、それぞれが実質的な仕事をする組み合わせ可能な少数のコマンド。
+- 破壊的な操作に対する `--dry-run` オプション。
+- 機能を一度にすべて見せるのではなく、段階的に開示するサブコマンド。
+- 代わりに何をすべきかを案内するエラーメッセージ。
+- 充実した `--help` テキスト。
+- JSON など機械可読な出力。
 
-While you're there, make the dev setup repeatable too: seeded data, test users, and one command that brings the environment up the same way every time.
+あわせて、開発環境のセットアップにも再現性を持たせましょう。シードデータ、テストユーザー、そして毎回同じ状態で環境を立ち上げる単一のコマンドを用意してください。
 
-## Keep the verification skill honest
+## 検証スキルを最新・正確に保つ
 
-Apps change, and feature maps go out of date. Run this at least once a day, ideally from a scheduled automation so nobody has to remember:
+アプリが変化すれば、機能マップも古くなります。少なくとも1日に1回、できれば誰も覚えておかなくて済むよう定期実行のオートメーションから次を動かしてください：
 
 ```text
 /maintain-verification-skill
 ```
 
-[`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) audits the generated skill: one read-only source reader per feature in parallel, then one live pass that drives every mapped feature. It ends in exactly one of three outcomes. `clean` means full coverage and nothing to ship. `changed` means one PR of proven corrections, confined to the verification skill's own directory. `blocked` names the blocker. It never edits product code. If the live pass catches a product regression, it reports the regression instead of hiding it with a doc edit.
+[`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) は生成されたスキルを監査します。まず機能ごとに並列で読み取り専用のソースリーダーを走らせ、次にマッピングされた全機能を駆動するライブ実行を1パス行います。終了時の結果は必ず次の3つのうちいずれかになります。`clean` は完全なカバレッジが確認され、修正不要であることを意味します。`changed` は検証スキル自身のディレクトリ内に限定された、実証済みの修正を含む1本の PR が作成されたことを意味します。`blocked` は妨げとなっている要因を明示します。このスキルがプロダクトコードを編集することはありません。ライブ実行でプロダクト側のリグレッションを見つけた場合も、ドキュメント編集で隠蔽するのではなく、リグレッションとして報告します。
 
-## Prove a property with a formal verification skill
+## 形式検証スキルで性質を証明する
 
-A verification skill proves the paths you drive. Some bugs live on paths nobody drives: two retries that overlap, a lock that expires mid-write, a state change that arrives out of order. Tests rarely reach those cases. For code where such a bug is costly, run:
+通常の検証スキルが証明するのは、実際に駆動した経路だけです。しかし、誰も踏まない経路に潜むバグもあります。重なり合う2つのリトライ、書き込み途中で期限切れになるロック、順序が入れ替わって届く状態変化などです。通常のテストがこうしたケースに到達することは稀です。そのようなバグの代償が大きいコードには、次を実行してください：
 
 ```text
 /create-formal-verification-skill
 ```
 
-[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) picks the target from the code: a promise the code makes, where a break harms users and tests rarely reach the case that breaks it. It picks the strongest target, not the easiest to verify. Name an area or a bug to start there instead:
+[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) はコードから検証対象を選びます。コードが保証している約束のうち、破られるとユーザーに被害が及び、かつ通常のテストでは壊れるケースに到達しにくいものを狙います。検証しやすい対象ではなく、最も重要な対象を選びます。特定の領域やバグを指定してそこから始めたい場合は、次のように伝えます：
 
 ```text
-/create-formal-verification-skill the job lease and retry logic. a job must never run twice at once.
+/create-formal-verification-skill ジョブのリースとリトライのロジック。1つのジョブが同時に2重実行されてはならない。
 ```
 
-The question picks the tool. Whether events can happen in a bad order suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code behaves for every input suits a verifier that runs on the code. If no verifier runs on your language, the agent says so and tests the real code with generated inputs, not a hand-written model of the function. A property that must hold at every size can need a proof. The agent tells you which tool it chose and why.
+問いの性質によって使うツールが決まります。イベントが悪い順序で起き得るかどうかには設計の小さなモデルに対するモデル検査が適しており、どの言語でもデフォルトは TLA+ です。コードがあらゆる入力に対して正しく振る舞うかどうかには、実コード上で動く検証器が適しています。お使いの言語で動く検証器がない場合、エージェントはその旨を伝え、関数の手書きモデルではなく実際のコードを生成入力でテストします。あらゆるサイズで成り立つ必要がある性質には証明が必要になることもあります。エージェントはどのツールを選んだか、そしてその理由を説明します。
 
-It verifies one property and shows that property failing on a broken variant of the code, because a check you've never seen fail proves nothing. When the current code already breaks the property, you get the counterexample as a short sequence of steps in your code's terms. The property stays as stated, so the finding stays a finding. Product code doesn't change unless you ask.
+このスキルは1つの性質を検証し、わざと壊したコードの変種でその性質が失敗することも示します。一度も失敗するのを見たことがないチェックは何も証明しないからです。現在のコードがすでにその性質を破っている場合は、あなたのコードの用語で表された短いステップ列として反例が得られます。性質の定義はそのまま保たれるため、見つかった問題は問題として維持されます。あなたが求めない限り、プロダクトコードは変更されません。
 
-It writes a project-local skill that tells the next agent whether a change touches the verified code, how to run the check with one command, and how to tell a real bug from a modeling error. Before handing it over, the generator follows that skill once on a scratch change that breaks the property, and the check must catch it. The handoff says what was verified, with which tool and bounds, what the check found, and what it doesn't cover. A pass covers the model or the bound, not the whole system.
+出力としてプロジェクト固有のスキルが書き込まれ、変更が検証済みコードに触れているかどうかの判定方法、1コマンドでのチェック実行方法、そして本物のバグとモデリング上の誤りを見分ける方法を次のエージェントへ伝えます。引き渡す前に、ジェネレーターはその性質を破る一時的な変更に対してスキルを1回実行し、チェックがそれを検知できることを確認します。引き継ぎ報告には、何をどのツールと境界条件で検証したか、何が見つかったか、そして何が対象外なのかが明記されます。パスが保証するのはモデルまたは境界条件の範囲であり、システム全体ではありません。
 
-The skill also records which code each check covers and the commit where the check last matched it. Merges and refactors that skip the skill can leave the check passing on a description of code that's gone. After them, run [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). It updates the verification from the code, reruns it, shows that each updated check can still fail, and tells you whether each failure is drift in the verification or a bug in the code.
+またこのスキルは、各チェックがどのコードをカバーしているかと、最後にコードと一致していたコミットを記録します。スキルを飛ばしたマージやリファクタリングが入ると、すでに存在しないコードの記述に対してチェックが通り続けてしまうことがあります。そうした変更の後には [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md) を実行してください。コードに合わせて検証内容を更新して再実行し、更新後の各チェックが依然として失敗を検知できることを確認したうえで、各失敗が検証側のズレなのかコードのバグなのかを報告します。
 
-## Show the behavior as a statechart
+## 振る舞いをステートチャートとして可視化する
 
-A counterexample in model terms convinces you. The PM or designer who owns the behavior needs to see it in their terms. Run:
+モデル用語での反例は開発者には説得力があります。一方で、その振る舞いに責任を持つ PM やデザイナーには、彼らの言葉で状況を見せる必要があります。次を実行してください：
 
 ```text
-/statechart what the user sees when they edit a note offline
+/statechart オフラインでメモを編集するときにユーザーに見える挙動
 ```
 
-[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
+[`/statechart`](../../skills/statechart/SKILL.md) は TLA+ モデルから生成した、ユーザーから見える挙動の Mermaid ステートチャートを描画します。チェック済みモデルと図解が乖離することはありません。読み手のルール（「オフライン中に Synced と表示されることは決してない」など）が不変条件になります。チャートにはルールに違反する各状態が印付けされ、レポートには読み手の言葉でそこへ至る最短経路が示されます。引き渡しの前に、エージェントは実際のコード上で各バグ経路を再現するため、モデリングの誤りがバグとして読み手に届くことはありません。
 
-## Open the PR
+## PR を作成する
 
 ```text
-/poteto-mode open the pr. small ordered commits, evidence in the description.
+/poteto-mode PR を作成して。順序立てた小さなコミットにして、説明文に証拠を含めて。
 ```
 
-The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Stacked follow-ups beat a growing branch.
+[Opening a PR プレイブック](../../skills/poteto-mode/playbooks/opening-a-pr.md) は worktree 上で作業し、変更をマージ可能な小さなコミット列へリベースして、差分（diff）を整え、1分で読めるブリーフィングとして本文を書き、レビュー可能な状態で PR を作成します。肥大化する1本のブランチよりも、スタックした後続 PR の方が優れています。
 
-## Drive the PR to merge-ready with Babysit
+## Babysit で PR をマージ可能な状態まで進める
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/poteto-mode/playbooks/babysit.md):
+PR を開くと、すぐにブロッカーが集まり始めます。チェックの失敗、レビュアーからのコメント、トランクブランチの更新などです。こうした雑多な対応は [Babysit プレイブック](../../skills/poteto-mode/playbooks/babysit.md) に任せましょう：
 
 ```text
-/poteto-mode babysit this pr. get it green.
+/poteto-mode この PR を babysit して。グリーンにして。
 ```
 
-Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and Babysit answers without starting the loop:
+Babysit は GitHub 上の同梱ウォッチャー（または利用可能な場合は Origin CLI）を使って PR を監視し、コンフリクト、レビュースレッド、CI の順にブロッカーを解消します。リベースや force-push は絶対に行いません。コンフリクトや古いベースブランチの解消が必要な場合は、リベースすべきブランチを示してあなたへ返します。コメントのトリアージは懐疑的に行います。人間もボットも同じ一覧の中に本物の指摘とノイズの両方を書き込むからです。本物の指摘には修正を行い、ノイズに対してはスレッド上に反証を投稿して却下します。ループを回さず現在の状況だけ知りたい場合は、次のように小さく尋ねてください：
 
 ```text
-/poteto-mode check on pr 123. anything outstanding?
+/poteto-mode PR 123 の状況を確認して。未対応の項目はある？
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision.
+Babysit はマージ可能な状態になった時点で停止します。すべてがグリーンになっても自動ではマージしません。マージはまた別の判断だからです。
 
-## Land the stack with Shipping
+## Shipping でスタックをマージする
 
-Green is not the same as safe. When you're ready to land, say so:
+グリーンであることは安全であることと同じではありません。マージする準備ができたら、次のように伝えてください：
 
 ```text
-/poteto-mode land the stack.
+/poteto-mode スタックをマージして。
 ```
 
-The [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) verifies each PR independently before it arms anything. One fresh agent per PR proves the behavior live, and the agent that judges a change is never the one that wrote it. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time through GitHub by default or Origin when its CLI is available, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
+[Shipping プレイブック](../../skills/poteto-mode/playbooks/shipping.md) は何かをマージ対象にセットする前に、各 PR を独立して検証します。PR ごとに1つの新しいエージェントがライブで振る舞いを証明し、変更を判定するエージェントは決してそのコードを書いたエージェントと同じにはなりません。そのうえで Shipping は、下から連続して検証済みの列だけをデフォルトで GitHub 経由（CLI が利用可能なら Origin 経由）で1本ずつマージし、連鎖が途切れた最初の PR を報告します。未検証の PR の上に載っている検証済み PR は待機します。それをマージすると、下の未検証な隙間まで引き込んでしまうからです。
 
-Next: [Run work while you sleep](./07-overnight.md).
+次へ：[寝ている間に作業を走らせる](./07-overnight.md)
