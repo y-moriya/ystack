@@ -1,15 +1,15 @@
 ---
 name: principle-attack-the-premise
-description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+description: "1つの前提を共有する2つ以上の修正が同じゲート（gate）で失敗したときに適用する。その前提を書き出して直接テストしてから、それを前提とする次の修正を書く。"
 disable-model-invocation: true
 ---
 
-# Attack the Premise
+# Attack the Premise（前提を疑う）
 
-When two or more fixes that share one premise have failed the same gate, suspect the premise, not the fixes.
+1つの前提を共有する2つ以上の修正が同じゲートで失敗した場合、疑うべきは修正ではなく前提である。
 
-- Write the premise down: the one sentence every failed fix assumed.
-- Test it before the next fix. Find an observation that would come out differently if the premise were false, and make it. Look at how the failures are distributed, not only at how large they are.
-- If the evidence contradicts the premise, look for what the failures share that it did not predict. If one part always lands on the losing side, change what puts it there instead of adding a mechanism that cleans up after it.
+- その前提を書き出す。失敗したすべての修正が暗黙に置いていた1文を明確にする。
+- 次の修正に進む前にそれをテストする。前提が偽であれば異なる結果になる観測項目を見つけ、実際に観測する。失敗の大きさだけでなく、失敗がどう分布しているかにも着目する。
+- 証拠が前提と矛盾する場合、その前提が予測しなかった失敗の共通点を探す。ある箇所が常に不利な側に回るのであれば、事後処理の仕組みを追加するのではなく、そこへ追い込んでいる原因自体を変える。
 
-Do not start the next fix before the premise is written down and tested.
+前提を書き出してテストするまで、次の修正に着手してはならない。
