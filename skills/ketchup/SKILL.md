@@ -1,43 +1,43 @@
 ---
 name: ketchup
-description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup."
+description: "前回のユーザーメッセージ以降にこのチャットで何が変わったかを、平易な言葉と小さなビジュアルでキャッチアップする。ユーザー待ちのすべての項目を、返信だけで判断できる情報とともに一覧化する。/ketchup に使用する。"
 disable-model-invocation: true
 ---
 
 # Ketchup
 
-Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+`/ketchup` の前にユーザーが書いた最後のメッセージ以降にこのチャットで変わったことをキャッチアップし、現在の状態だけでなく各変更内容を理解できるようにする。そのうえで、返信だけを読んで判断できるよう、ユーザー待ちのすべての判断事項を提示する。通知やサブエージェントの結果はユーザーのメッセージではない。ユーザーは自分の最後のメッセージまでは覚えているが、それ以降のことは何も知らないと仮定する。
 
-Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
+[`/bro`](../bro/SKILL.md) のタスクではなく語り口を使う。専門用語を使わず、平易な言葉と短い文で、人と人が近況を共有するように書く。どう実装したかではなく、ユーザーにとって何が変わったかを述べる。「CI がグリーン」ではなく「テストが通った」と書く。ユーザーが行動するために必要でない限り、ハッシュ、ファイルパス、コマンド、ビルド番号、テスト件数は省く。各 PR、ブランチ、エージェントは自分で作ったラベルではなく、ユーザーが知っている名前で呼ぶ。ある事実を理解するのに文脈が必要なら文脈を添えるか、その事実自体を省く。
 
-## Gather what changed
+## 変更点を集める
 
-Keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Check each number you will show against the facts it comes from, and say so when you correct one.
+このターンは読み取り専用に保つ。ビジュアルはすでに手元にあるものだけから作成し、コードの変更、アプリやジョブの起動、外部への投稿は行わない。そのメッセージ以降の自分の作業、サブエージェントからの報告、このチャット内の他者からのメッセージを集める。このチャットが触れた各 PR、CI 実行、エージェントの現在の状態を確認する。提示する数値はすべて元の事実と照合し、数値を訂正した場合はその旨を伝える。
 
-An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item. Never make up a call to fill the reply. A step the user did not ask for and the work does not need is not an action item, unless it is irreversible and waiting on the user: give it one line and no visual.
+アクションアイテムとは、プロダクト上の選択、承認、不可逆な操作、こちらに権限がない作業など、ユーザーにしか取れない判断や手順である。最後のメッセージより前に挙がっていたものでも、依然としてユーザー待ちであれば含める。自分でまだ進められる作業はアクションアイテムではない。返信を埋めるために判断事項をでっち上げてはならない。ユーザーが求めておらず作業上も不要な手順はアクションアイテムではない。ただしそれが不可逆でユーザー待ちである場合は例外として1行だけ記し、ビジュアルは付けない。
 
-One call can cover many items, such as each PR in a set awaiting merge. For each item, collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs that you do not know. Leave out a link you do not have.
+マージ待ちの PR 群の各 PR のように、1つの判断が複数項目をカバーすることもある。各項目について、リンク、ユーザーにとっての変更点、推奨案の根拠、リスク、推奨案を集める。判断に必要な事実のうち不明なものには「不明」と書く。手元にないリンクは省く。
 
-## Write the reply
+## 返信を書く
 
-Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
+経緯の説明ではなく判断事項に字数を割く。起きた出来事の説明は画像を除き100語相当未満に抑え、変化が少なければさらに短くする。ユーザーにとって何も変わらなかった作業は省く。各項目は30語相当程度でまとめる。返信の長さは項目数に応じて増える。2項目なら画像を除き全体で150語相当を大きく下回る長さにし、30項目ならそれに応じてはるかに長くなる。語数制限に収めるために項目を削ったり縮めたりしてはならない。一覧の代わりに件数だけを書いたり、項目の代わりにリンクだけを置いたりしない。リンクで詳細を補うことはできるが、返信だけで判断できる内容でなければならない。
 
-Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
+冒頭は、ユーザー待ちの事項があるか、あるいは何もないかを述べる短い1文で始める。詳細はアクションアイテムで示す。何も起きておらずユーザー待ちもない場合は、その旨だけを伝えて終える。
 
-Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
+次に起きたことを、画像を先にして示す。作業で生成されたスクリーンショットや動画をインラインで埋め込み、続けて変更を説明する図を載せる。その後、ユーザーが依頼したことごとに短い箇条書き1行で、結果と状態（完了、実行中、失敗、未確認）をまとめる。各行は声に出して話すように書く。「検索レビュー：完了」や「検索遅延：インデックス不足」ではなく、「インデックスが抜けていて検索が遅かった」のように書く。途中で見つかって修正したバグも挙げる。各行は単体で読んでも事実として成り立つようにする。ユーザー待ちのものを完了と記してはならず、アクションアイテムで述べる内容は省く。まとめの下には、ユーザーの認識ややるべきことを変える短い補足行を最大3行まで添える。その後に、自分で進められる残作業を1行で記す。
 
-Then list the action items. Ask the call the user owns, such as merge, approve, or pick, and give your pick. A step you would take first goes in your pick. So does anything that must happen first, and anything that cannot be undone. Give the number or link of each PR, issue, or agent a call is about, also in a call between options.
+次にアクションアイテムを列挙する。マージ、承認、選択などユーザーが下すべき判断を問い、こちらの推奨案を添える。自分が最初に取る手順や、先に実行必須の事項、取り消せない操作は推奨案に含める。選択肢間の判断を含め、判断対象となる各 PR、Issue、エージェントの番号またはリンクを記載する。
 
-Fit the shape to the call. A call about one item is one bullet: the call, your pick, what it changes for users, the evidence behind your pick, and its risk, with the item named once. When items share a call, write the call and your pick once, then give each item its own bullet, riskiest first: its link and name, what it changes for users, the evidence behind your pick, and its risk. Name an item's pick only where it differs from the call's. Give each item's risk even when it is low, such as "Low risk: only the colors change." Say what waiting costs only when it is more than a delay, such as a deadline or lost data.
+判断の種類に合わせて形式を選ぶ。1項目についての判断は1つの箇条書きにし、項目名を1度だけ挙げたうえで、求める判断、推奨案、ユーザーにとっての変更点、推奨案の根拠、リスクを書く。複数項目が同じ判断を共有する場合は、判断と推奨案を1度だけ書き、その下にリスクの高い順で項目ごとの箇条書きを並べる。各項目にはリンクと名前、ユーザーにとっての変更点、推奨案の根拠、リスクを書く。項目ごとの推奨案は、全体の推奨案と異なる場合だけ記す。「低リスク：色のみ変更」のように、リスクが低い場合でも各項目のリスクを明記する。待つことによるコストは、期限切れやデータ損失など単なる遅延以上の影響がある場合だけ記す。
 
-For a call between options, give every option the work weighed, each with what it gets the user and what it costs, and the current state when there is one. Those costs are the call's risk, so add no separate risk line. When the screenshots above show the options, write each option's gain and cost under its screenshot.
+選択肢から選ぶ判断では、検討したすべての選択肢について、ユーザーが得られるものとコスト、および現状がある場合はその状態を挙げる。そのコストが判断のリスクになるため、別途リスク行は付けない。上のスクリーンショットで選択肢を示している場合は、各スクリーンショットの下にその選択肢の利点とコストを書く。
 
-## Visuals
+## ビジュアル
 
-A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart or diagram from `/visualize`, or a generated image. A Markdown table is not a visual, even with before and after columns.
+ビジュアルとは画像や映像のこと（スクリーンショット、動画、Mermaid 図、`/visualize` によるチャートや図、生成画像）を指す。Markdown の表は、変更前・変更後の列があってもビジュアルではない。
 
-When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, a PR stack or dependency chain with each PR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
+文章より図のほうが把握しやすいものは図にする。たとえば設計やシステムの仕組み、各 PR の状態を含むスタックや依存関係、修正前後の比較、選択肢の並列比較などである。ステータス一覧、アクションアイテム一覧、つながりのない箱だけを並べる図は描かない。同じ事実をテキストや複数のビジュアルで重複して示さない。
 
-Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
+各ビジュアルはひと目で読める小ささに保つ。箱は最大6個まで、各箱の文字は最大8語程度に収める。ラベルは「テスト：通過」のようなタグではなく、人が口にするような平易な言葉で書く。1文の説明が必要な事実はテキストに書くか、そもそも載せない。
 
-Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a `/visualize` chart for numbers. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
+視覚的な変化がある場合はリンクだけでなくスクリーンショットや動画をインラインで埋め込む。視覚的な変化があるのに画像がない場合は、まとめの行に「スクリーンショット未取得」と記し、画面上で何が変わったかをそこで述べる。図やチャートは手元にある事実から作成する（つながりには Mermaid 図、数値には `/visualize` チャートを使う）。数値を捏造してはならず、実際にキャプチャしていない画面を描いたり画像生成したりしない。実在する成果物のみをリンクする。
