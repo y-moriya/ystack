@@ -1,20 +1,25 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "pstack-ja",
-  "version": "0.15.48-ja.1",
-  "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+  "name": "ystack",
+  "displayName": "ystack",
+  "version": "0.15.48-ag.1",
+  "description": "速く進みたいなら、まず深く潜ること。Antigravity の Planner/Executor オーケストレーターと並列サブエージェント向けに最適化された日本語スキル集（cursor/plugins pstack フォーク）。",
   "author": {
     "name": "Lauren Tan"
   },
   "homepage": "https://github.com/y-moriya/ystack",
   "repository": "https://github.com/y-moriya/ystack",
   "license": "MIT",
+  "logo": "assets/logo.png",
   "keywords": [
+    "ystack",
     "pstack",
+    "yu-mode",
     "poteto-mode",
+    "antigravity",
+    "planner-executor",
     "workflow",
     "principles",
-    "agent-style",
     "subagents",
     "unslop"
   ]
