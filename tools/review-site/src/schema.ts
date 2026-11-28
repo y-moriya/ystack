@@ -1,4 +1,5 @@
 import type {
+  BranchLink,
   DocCategory,
   DocPairData,
   DocStatus,
@@ -34,6 +35,26 @@ function readNumber(obj: Record<string, unknown>, key: string): number {
     throw new Error(`Expected finite number for field "${key}"`);
   }
   return val;
+}
+
+function readBoolean(obj: Record<string, unknown>, key: string): boolean {
+  const val = obj[key];
+  if (typeof val !== 'boolean') {
+    throw new Error(`Expected boolean for field "${key}"`);
+  }
+  return val;
+}
+
+function parseBranchLink(raw: unknown): BranchLink {
+  if (!isRecord(raw)) {
+    throw new Error('Expected branch link object');
+  }
+  return {
+    id: readString(raw, 'id'),
+    label: readString(raw, 'label'),
+    href: readString(raw, 'href'),
+    active: readBoolean(raw, 'active'),
+  };
 }
 
 function isDocStatus(value: unknown): value is DocStatus {
@@ -95,10 +116,17 @@ export function parseManifestData(raw: unknown): ManifestData {
   if (!Array.isArray(entriesRaw)) {
     throw new Error('Expected manifest entries array');
   }
+  const branchLinksRaw = raw['branchLinks'];
+  if (!Array.isArray(branchLinksRaw)) {
+    throw new Error('Expected manifest branchLinks array');
+  }
   return {
     generatedAt: readString(raw, 'generatedAt'),
     upstreamRef: readString(raw, 'upstreamRef'),
     upstreamCommit: readString(raw, 'upstreamCommit'),
+    targetRef: readString(raw, 'targetRef'),
+    targetCommit: readNullableString(raw, 'targetCommit'),
+    branchLinks: branchLinksRaw.map(parseBranchLink),
     counts: parseCounts(raw['counts']),
     entries: entriesRaw.map(parseEntry),
   };

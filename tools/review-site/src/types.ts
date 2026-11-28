@@ -30,10 +30,20 @@ export interface ManifestCounts {
   skillsTranslated: number;
 }
 
+export interface BranchLink {
+  id: string;
+  label: string;
+  href: string;
+  active: boolean;
+}
+
 export interface ManifestData {
   generatedAt: string;
   upstreamRef: string;
   upstreamCommit: string;
+  targetRef: string;
+  targetCommit: string | null;
+  branchLinks: BranchLink[];
   counts: ManifestCounts;
   entries: ManifestEntry[];
 }
