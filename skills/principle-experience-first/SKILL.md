@@ -1,19 +1,19 @@
 ---
 name: principle-experience-first
-description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
+description: "プロダクト、UX、機能スコープのトレードオフが生じたときに適用する。実装の都合よりもユーザーの使い心地を優先し、粗い機能を多く出すより、磨き上げた少数の機能を届ける。"
 disable-model-invocation: true
 ---
 
-# Experience First
+# Experience First（体験最優先）
 
-When implementation convenience conflicts with user delight, choose delight.
+実装の都合とユーザーの使い心地が対立するときは、使い心地を選ぶ。
 
-- Every feature, control, and option must be justified
-- Ship less, ship better (polished experience with three features beats rough one with ten)
-- Prototype before committing (design decisions are cheaper in throwaway HTML than production code)
-- Get the details right (transitions, alignment, spacing, feedback, error states)
-- Tighten the core loop (every feature should serve the central workflow or get out of the way)
+- すべての機能、コントロール、オプションには明確な根拠を持たせる
+- 少なく出し、質を高める（磨き上げた3つの機能の体験は、粗い10の機能に勝る）
+- 本実装の前にプロトタイプを作る（設計判断は本番コードより使い捨ての HTML で試す方が低コストである）
+- 細部を仕上げる（トランジション、整列、余白、フィードバック、エラー状態）
+- コアループを引き締める（すべての機能は中心的なワークフローに奉仕するか、邪魔をしないように外す）
 
-The user is whoever consumes the work. For a UI that is the end user. For a library or an internal API it is the colleague who imports it. The engineer who maintains the code next is a user too. Weigh their experience the same way, and explain impact from their perspective.
+ユーザーとは、その成果物を利用するすべての人を指す。UI であればエンドユーザーであり、ライブラリや内部 API であればそれをインポートする同僚である。次にそのコードを保守するエンジニアもまたユーザーである。彼らの体験も同じ重みで評価し、影響を彼らの視点から説明する。
 
-Foundations should serve the experience. Foundational thinking governs the *sequence* of work. This principle governs the *target*.
+土台は体験のためにある。Foundational Thinking は作業の*順序*を規定し、この原則は作業の*目標*を規定する。
