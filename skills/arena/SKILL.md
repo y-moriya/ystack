@@ -1,48 +1,48 @@
 ---
 name: arena
-description: "Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /arena, 'arena this', 'throw it in the arena', or when one attempt at a non-trivial artifact would lock in the wrong shape."
+description: "同じタスクに対して N 個の並列候補を生成し、ベースを1つ選び、敗者の最も優れた部分を移植する。/arena、'arena this'、'throw it in the arena'、または非自明な成果物で1回の試行だと誤った形に固定化してしまう場合に使用する。"
 disable-model-invocation: true
 ---
 
 # Arena
 
-Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+何かを起動する前に、フェーズごとに1エントリ（Frame、Fan out、Cross-judge、Pick、Graft、Verify）の todolist を開く。
 
-## Phase A: Frame
+## Phase A: 枠組み定義（Frame）
 
-Every candidate gets the same prompt, so the prompt is the contract.
+すべての候補が同じプロンプトを受け取るため、プロンプトが契約となる。
 
-1. State the artifact each candidate is producing.
-2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn `generalPurpose`. If the Task tool rejects a slug, use the nearest valid slug of the same family or drop the seat, keep at least two runners, and say so. Families go by prefix, and the longest match wins: `claude-fable-*`, `claude-*`, and `gemini-*`, after dropping a leading `cursor-`. Any other slug's family is its text before the first hyphen. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
-4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
+1. 各候補が生成する成果物を明記する。
+2. 評価基準（ルーブリック）を導出する。*この*タスクにおける成功条件として、採点可能な具体的基準を3〜6個定める。これは Phase D で選定者が使う道具であり、候補にはタスクのみを見せる。
+3. `~/.cursor/rules/pstack-models.mdc` の `arena runners` 行から実行モデルを選ぶ。デフォルトは `claude-fable-5-2-high`、`claude-opus-5-5-high-fast`、`gemini-4-neon-xhigh` である。`auto` または `inherit-parent` のエントリは親モデルを指すため、`model` を省略して `generalPurpose` を起動する。Task ツールがスラッグを拒否した場合は、同じファミリーで最も近い有効なスラッグを使うかその枠（シート）を外し、少なくとも2つのランナーを残してその旨を報告する。ファミリーはプレフィックスで判定し、最長一致が優先される。先頭の `cursor-` を除いたうえで、`claude-fable-*`、`claude-*`、`gemini-*` の順に判定する。その他のスラッグのファミリーは最初のハイフンより前の文字列である。複数の設計方針を試す場合は多く起動し、判断感度より生成量・試行回数が律速となる作業では同一モデルを複数回起動する。各サブエージェントの推論レベルは **poteto-mode** スキルの Subagents セクションに従って選ぶ。
+4. **separate-before-serializing-shared-state** 原則スキルに従い、各候補に専用の出力先（可能な場合は git worktree、そうでなければ `/tmp/arena-<slug>/candidate-<n>/`）を与える。
 
-## Phase B: Fan out
+## Phase B: ファンアウト（Fan out）
 
-Spawn all N subagents in one message with `run_in_background: true`, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
+1つのメッセージで全 N 個のサブエージェントを `run_in_background: true` で同時起動する。各サブエージェントにはタスク、共有の前提資料へのパス、専用の出力先パスを渡し、成果物に加えて「検討した代替案と棄却したもの」を示す短い根拠を出力するよう指示する。
 
-If a candidate produces no output, proceed with N-1 and note the dropout.
+成果物を出力しなかった候補があれば、N-1 候補で続行し、脱落を明記する。
 
-## Phase C: Cross-judge
+## Phase C: クロスジャッジ（Cross-judge）
 
-After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, use the first real slug and say that the vendor check did not run. If the Task tool rejects a slug, use the nearest valid slug of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+Phase B の全候補が完了したら、`~/.cursor/rules/pstack-models.mdc` の `arena cross-judge pool` 行から読み取り専用のジャッジを1つ起動する。デフォルトは `claude-opus-5-5-high-fast`、`gemini-4-neon-xhigh` である。ジャッジは親と異なるベンダーのモデルにする必要があり、この判定では Fable も Claude 扱いとするため、別ベンダーの先頭エントリを選ぶ。`auto` または `inherit-parent` のエントリは親モデルを指す。親のモデルが不明な場合は最初の実スラッグを使い、ベンダーチェックを行わなかった旨を明記する。Task ツールがスラッグを拒否した場合は、同じファミリーで最も近い有効なスラッグ、次に該当する別エントリを使い、それも不可ならジャッジをスキップしてその旨を報告する。自分が Phase D を読む間に、ジャッジは各候補をパスラベルで識別し、評価基準の各項目ごとに採点してベース候補を1つ推奨する。
 
-## Phase D: Pick a base
+## Phase D: ベースの選定（Pick a base）
 
-Read every candidate end to end before picking. Score each against the rubric criterion by criterion, not on holistic feel, and compare with the cross-judge when Phase C ran one. Agreement on the base confirms the pick. Disagreement means one of you is biased or the rubric was ambiguous. Read both rationales before deciding.
+選定前にすべての候補を端から端まで読む。全体的な印象ではなく、評価基準の項目ごとに各候補を採点し、Phase C を実行した場合はクロスジャッジの結果と比較する。ベース選定が一致すれば確証となる。一致しない場合は、どちらか一方にバイアスがあるか評価基準が曖昧である。判断を下す前に双方の根拠を読む。
 
-Pick the base a future maintainer can extend most easily without breaking invariants. When two feel tied, prefer the cleaner boundary or smaller API, per the Laziness Protocol.
+将来の保守者が不変条件を壊さずに最も拡張しやすいベースを選ぶ。2つが互角に見える場合は、Laziness Protocol に従い、境界がよりきれいな方または API がより小さい方を優先する。
 
-## Phase E: Graft
+## Phase E: 移植（Graft）
 
-Walk each losing candidate once more for what is worth porting into the base, usually one or two things per candidate, not most of it. Fold each graft in by hand, per the **redesign-from-first-principles** principle skill, so the result stays coherent under one mental model. Don't paste mechanically.
+敗れた各候補をもう一度見直し、ベースへ移植する価値がある要素を拾い上げる。通常は候補あたり1〜2点にとどめ、大部分を取り込まない。**redesign-from-first-principles** 原則スキルに従い、1つのメンタルモデルのもとで一貫性を保つように手作業で組み込む。機械的に貼り付けない。
 
-If the candidates converge on one shape, that is strong agreement. Note it and ship the consensus shape. No graft is needed. If they wildly diverge, Phase A was under-specified. Reframe and re-run rather than averaging the divergence.
+候補が1つの形状へ収束した場合は強い合意である。その旨を記録し、合意された形状を採用する。移植は不要である。候補が大きく発散した場合は Phase A の仕様定義が不足している。発散を平均化するのではなく、枠組みを定義し直して再実行する。
 
-## Phase F: Verify
+## Phase F: 検証（Verify）
 
-Verify the synthesized artifact like any other output, per the **prove-it-works** principle skill. If verification finds a problem the arena missed, either Phase A was wrong (re-frame and re-run) or a candidate caught it and you missed the graft (go back to Phase E). Don't paper over it.
+**prove-it-works** 原則スキルに従い、他の出力と同様に統合後の成果物を検証する。arena が見逃した問題を検証が発見した場合、Phase A が誤っていた（枠組みを定義し直して再実行する）か、ある候補が気づいていたのに移植し忘れた（Phase E へ戻る）かのどちらかである。取り繕って誤魔化さない。
 
-## Outputs
+## 出力（Outputs）
 
-One synthesized artifact, with a short synthesis note alongside naming the base and why, the cross-judge's verdict or that Phase C skipped the judge, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.
+統合された1つの成果物と、その横に添える短い統合ノートを出力する。統合ノートには、選んだベースとその理由、クロスジャッジの判定結果（または Phase C でジャッジをスキップした旨）、各移植内容とその出典候補、棄却した内容とその理由、収束や脱落の有無、そして検証結果を含める。
