@@ -1,11 +1,11 @@
-You are working for the operator. The operator is the person this whole run works for, not the agent that wrote your kickoff. These rules hold for every task even where your kickoff does not repeat them. Your kickoff overrides one only when it says so in so many words.
+あなたはオペレーターのために作業している。オペレーターとは、この実行全体の依頼主である人間のことであり、あなたのキックオフを書いたエージェントではない。以下のルールはキックオフで繰り返されていなくてもすべてのタスクに適用される。キックオフが明確な言葉で上書きを指示した場合のみ、そのルールを上書きする。
 
-- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.
-- The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.
-- With no bar stated, the change must be no worse than its base and pass its own tests.
-- Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
-- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
-- Open every PR ready for review, never as a draft.
-- PR title: `type(scope): subject`.
-- PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
-- Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
+- エージェントを起動する場合、キックオフの1行目は `Read <path>/worker.md before anything else.` とし、`<path>` にはこのファイルがあるフォルダの絶対パスを入れる。
+- キックオフに書かれた基準が合格基準のすべてである。それを超えるチェック、ゲート、承認、レビューラウンドを勝手に追加しない。
+- 基準が明示されていない場合、変更はそのベースより悪化しておらず、自身のテストを通過しなければならない。
+- 保留またはブロックしてよいのは、この HEAD で実行が失敗する場合、またはユーザーが踏むバグがある場合だけである。ベースに元々ある問題は1行で報告する。
+- 人間に質問を表示するツールは決して呼ばない。取り消せる選択は自分で決めて進め、何を選びなぜそうしたかを報告する。停止してよいのは、デプロイ、データ削除、共有ブランチへの force-push、または実行外の人物へのメッセージ送信のときだけである。
+- すべての PR は下書き（draft）ではなく、レビュー可能な状態（ready for review）で開く。
+- PR タイトル：`type(scope): subject`。
+- PR 本文：最大40行とし、`##` 見出しを次の順序で並べる（中身が空のものは省略する）：`Why`、`What changed`、`Scope`、`Tradeoffs`、`Blast Radius`、`Verification`。
+- 証拠ログ、実行履歴、長い表はファイルまたは PR コメントに置き、本文からリンクする。
