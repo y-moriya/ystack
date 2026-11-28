@@ -1,21 +1,21 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: "\"how does X work\"、変更前のコードウォークスルー、および配置・所有権・レイヤー分けに関する質問（\"where should this live\"、\"which package owns this\"、\"is this the right layer\"）に使用する。サブシステムのアーキテクチャ、実行時フロー、オンボーディング向けのメンタルモデルを説明する。設計動機には why を使用する。"
 disable-model-invocation: true
 ---
 
 # How
 
-Explore the codebase to answer "how does X work?" questions.
+コードベースを探索し、「X はどう動作するか（how does X work?）」という質問に答える。
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+スコープが曖昧な場合は、自分の解釈を述べてから探索する。ユーザーは後から軌道修正できる。
 
-## 1. Explain
+## 1. 説明
 
-Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
+`subagent_type: generalPurpose` と `readonly: true` を指定した Task サブエージェントを1つ起動し、1パスで探索と説明を行わせる。ユーザーの質問と以下のブリーフを渡す。
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
+> あなたはシニアエンジニア向けにアーキテクチャの説明を書いている。コードベースを探索し、この領域に不慣れなシニアエンジニアが読んで確かなメンタルモデルを得られる説明を書くこと。読み手が自信を持って作業を始められる程度にアーキテクチャを理解できる内容にする。コードベースへのアクセスは読み取り専用である。
 
-## 2. Present
+## 2. 提示
 
-Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+サブエージェントの出力を提示する。明確さや会話の文脈を補うための軽い編集は構わない。大幅な書き直しはしない。
