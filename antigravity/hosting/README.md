@@ -25,9 +25,12 @@ pnpm --dir tools/review-site build
 npx wrangler pages deploy tools/review-site/dist --project-name ystack-docs
 ```
 
-### 選択肢 C: GitHub Pages
+### 選択肢 C: GitHub Pages（自動デプロイ設定済み）
 
-公開リポジトリのため、GitHub Pages（GitHub Actions 経由）で `tools/review-site/dist/` をそのままホスティングすることも可能です。
+[`.github/workflows/deploy-review-site.yml`](../../.github/workflows/deploy-review-site.yml) により、`ja` または `antigravity` ブランチへのプッシュ時（および手動実行時）に両ブランチを自動ビルドし、GitHub Pages へ公開します。
+
+- `upstream` 対 `ja`: https://y-moriya.github.io/ystack/
+- `upstream` 対 `antigravity`: https://y-moriya.github.io/ystack/antigravity/
 
 ---
 

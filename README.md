@@ -200,6 +200,11 @@ pnpm --dir tools/review-site build   # 静的サイト出力 (tools/review-site/
 
 外部ホスティング（Cloudflare Pages、GitHub Pages、Tailscale Serve 等）の手順は [antigravity/hosting/README.md](./antigravity/hosting/README.md) にまとめています。
 
+GitHub Pages 公開版（`.github/workflows/deploy-review-site.yml` により `ja` / `antigravity` ブランチ更新時に自動デプロイ）：
+
+- `upstream` 対 `ja`（純粋な日本語訳）: https://y-moriya.github.io/ystack/
+- `upstream` 対 `antigravity`（Antigravity 最適化版）: https://y-moriya.github.io/ystack/antigravity/
+
 ---
 
 ## 3層ブランチ構成と Upstream 同期
