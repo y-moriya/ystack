@@ -28,6 +28,21 @@ pnpm preview  # ビルド済み静的サイトをプレビュー
 pnpm --dir tools/review-site dev
 ```
 
+## GitHub Pages 自動公開（常に最新ブランチを反映）
+
+`.github/workflows/deploy-review-site.yml` により、`ja` または `antigravity` ブランチへのプッシュ時（および手動実行時）に両ブランチを比較ビルドして GitHub Pages へ自動公開します。
+
+- `https://y-moriya.github.io/ystack/`（`upstream` vs `ja`）
+- `https://y-moriya.github.io/ystack/antigravity/`（`upstream` vs `antigravity`）
+
+ビルド時に以下の環境変数で比較対象とサイトバリアントを切り替えられます：
+
+- `REVIEW_UPSTREAM_REF`: 原文側の Git ref（既定: `upstream`）
+- `REVIEW_TARGET_REF`: 比較対象側の Git ref（未指定時は現在の作業ツリー）
+- `REVIEW_TARGET_LABEL`: 画面表示用のターゲット名（既定: `REVIEW_TARGET_REF` または `working tree`）
+- `REVIEW_SITE_VARIANT`: サイドバーのブランチ切替リンク生成モード（`ja` または `antigravity`）
+- `REVIEW_SITE_BASE`: Vite の `base` パス（既定: `./`）
+
 ## 今後の順次翻訳での使い方
 
 1. ブラウザで `http://localhost:5173/` を開き、左ペインの進捗メーターや「未翻訳」フィルタから次に翻訳するファイルを選びます。

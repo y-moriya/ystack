@@ -3,7 +3,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite-plus';
 import { extractFrontmatter, normalizeNewlines } from './aligner.ts';
-import type { DocCategory, DocPairData, DocStatus, ManifestData, ManifestEntry } from './types.ts';
+import type {
+  BranchLink,
+  DocCategory,
+  DocPairData,
+  DocStatus,
+  ManifestData,
+  ManifestEntry,
+} from './types.ts';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'tools', 'dist', '.vite-plus']);
 const OVERVIEW_ORDER = new Map<string, number>([
@@ -53,6 +60,14 @@ function extractTitle(relPath: string, content: string): string {
   return relPath;
 }
 
+function isIncludedMarkdownPath(relPath: string): boolean {
+  if (!relPath.endsWith('.md') || relPath.includes('/scripts/test/')) {
+    return false;
+  }
+  const segments = relPath.split('/');
+  return !segments.slice(0, -1).some((segment) => SKIP_DIRS.has(segment));
+}
+
 function listWorkingTreeMarkdown(repoRoot: string): string[] {
   const results: string[] = [];
 
@@ -65,7 +80,7 @@ function listWorkingTreeMarkdown(repoRoot: string): string[] {
         }
       } else if (entry.isFile() && entry.name.endsWith('.md')) {
         const rel = relative(repoRoot, join(dir, entry.name)).replaceAll('\\', '/');
-        if (!rel.includes('/scripts/test/')) {
+        if (isIncludedMarkdownPath(rel)) {
           results.push(rel);
         }
       }
@@ -84,11 +99,19 @@ function runGit(repoRoot: string, args: string[]): string {
   });
 }
 
-function readUpstreamFilesBatch(repoRoot: string, paths: string[]): Map<string, string> {
+function listGitTreeMarkdown(repoRoot: string, ref: string): string[] {
+  const filesRaw = runGit(repoRoot, ['ls-tree', '-r', '--name-only', ref]);
+  return filesRaw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && isIncludedMarkdownPath(line));
+}
+
+function readGitFilesBatch(repoRoot: string, ref: string, paths: string[]): Map<string, string> {
   const result = new Map<string, string>();
   if (paths.length === 0) return result;
 
-  const stdinPayload = paths.map((p) => `upstream:${p}`).join('\n') + '\n';
+  const stdinPayload = paths.map((p) => `${ref}:${p}`).join('\n') + '\n';
   const stdout = execFileSync('git', ['cat-file', '--batch'], {
     cwd: repoRoot,
     input: stdinPayload,
@@ -139,26 +162,105 @@ function categorySortWeight(cat: DocCategory): number {
   }
 }
 
+export type TargetSource =
+  | { kind: 'working-tree'; label: string }
+  | { kind: 'git-ref'; ref: string; label: string };
+
+export type SiteVariant = 'ja' | 'antigravity';
+
+export interface CatalogOptions {
+  upstreamRef?: string;
+  target?: TargetSource;
+  siteVariant?: SiteVariant;
+}
+
 export interface DocsCatalog {
   manifest: ManifestData;
   docsById: Map<string, DocPairData>;
 }
 
-export function buildCatalog(repoRoot: string): DocsCatalog {
-  const upstreamCommit = runGit(repoRoot, ['rev-parse', 'upstream']).trim();
-  const upstreamFilesRaw = runGit(repoRoot, ['ls-tree', '-r', '--name-only', 'upstream']);
-  const upstreamSet = new Set(
-    upstreamFilesRaw
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.endsWith('.md') && !line.includes('/scripts/test/')),
-  );
+function buildBranchLinks(variant: SiteVariant | undefined): BranchLink[] {
+  if (variant === 'ja') {
+    return [
+      { id: 'ja', label: 'ja (翻訳)', href: './', active: true },
+      { id: 'antigravity', label: 'antigravity', href: './antigravity/', active: false },
+    ];
+  }
+  if (variant === 'antigravity') {
+    return [
+      { id: 'ja', label: 'ja (翻訳)', href: '../', active: false },
+      { id: 'antigravity', label: 'antigravity', href: './', active: true },
+    ];
+  }
+  return [];
+}
 
-  const upstreamPaths = Array.from(upstreamSet);
-  const upstreamContents = readUpstreamFilesBatch(repoRoot, upstreamPaths);
+export function resolveCatalogOptionsFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): CatalogOptions {
+  const upstreamEnv = env['REVIEW_UPSTREAM_REF']?.trim();
+  const targetRefEnv = env['REVIEW_TARGET_REF']?.trim();
+  const targetLabelEnv = env['REVIEW_TARGET_LABEL']?.trim();
+  const siteVariantEnv = env['REVIEW_SITE_VARIANT']?.trim();
 
-  const workingSet = new Set(listWorkingTreeMarkdown(repoRoot));
-  const allPaths = new Set<string>([...upstreamSet, ...workingSet]);
+  let siteVariant: SiteVariant | undefined;
+  if (siteVariantEnv !== undefined && siteVariantEnv.length > 0) {
+    if (siteVariantEnv !== 'ja' && siteVariantEnv !== 'antigravity') {
+      throw new Error(
+        `Invalid REVIEW_SITE_VARIANT "${siteVariantEnv}": expected "ja" or "antigravity"`,
+      );
+    }
+    siteVariant = siteVariantEnv;
+  }
+
+  const target: TargetSource =
+    targetRefEnv !== undefined && targetRefEnv.length > 0
+      ? {
+          kind: 'git-ref',
+          ref: targetRefEnv,
+          label:
+            targetLabelEnv !== undefined && targetLabelEnv.length > 0
+              ? targetLabelEnv
+              : targetRefEnv,
+        }
+      : {
+          kind: 'working-tree',
+          label:
+            targetLabelEnv !== undefined && targetLabelEnv.length > 0
+              ? targetLabelEnv
+              : 'working tree',
+        };
+
+  return {
+    upstreamRef: upstreamEnv !== undefined && upstreamEnv.length > 0 ? upstreamEnv : 'upstream',
+    target,
+    siteVariant,
+  };
+}
+
+export function buildCatalog(repoRoot: string, options: CatalogOptions = {}): DocsCatalog {
+  const upstreamRef = options.upstreamRef ?? 'upstream';
+  const target = options.target ?? { kind: 'working-tree', label: 'working tree' };
+
+  const upstreamCommit = runGit(repoRoot, ['rev-parse', upstreamRef]).trim();
+  const upstreamPaths = listGitTreeMarkdown(repoRoot, upstreamRef);
+  const upstreamSet = new Set(upstreamPaths);
+  const upstreamContents = readGitFilesBatch(repoRoot, upstreamRef, upstreamPaths);
+
+  let targetCommit: string | null = null;
+  let targetSet: Set<string>;
+  let targetContents: Map<string, string> | null = null;
+
+  if (target.kind === 'git-ref') {
+    targetCommit = runGit(repoRoot, ['rev-parse', target.ref]).trim();
+    const targetPaths = listGitTreeMarkdown(repoRoot, target.ref);
+    targetSet = new Set(targetPaths);
+    targetContents = readGitFilesBatch(repoRoot, target.ref, targetPaths);
+  } else {
+    targetSet = new Set(listWorkingTreeMarkdown(repoRoot));
+  }
+
+  const allPaths = new Set<string>([...upstreamSet, ...targetSet]);
 
   const docsById = new Map<string, DocPairData>();
   const entries: ManifestEntry[] = [];
@@ -170,11 +272,18 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
   let skillsTranslated = 0;
 
   for (const relPath of allPaths) {
-    const absPath = resolve(repoRoot, relPath);
-    const inWorking = workingSet.has(relPath) && existsSync(absPath);
-
     const enRaw = upstreamContents.get(relPath) ?? null;
-    const jaRaw = inWorking ? normalizeNewlines(readFileSync(absPath, 'utf8')) : null;
+
+    let jaRaw: string | null = null;
+    if (targetContents !== null) {
+      jaRaw = targetContents.get(relPath) ?? null;
+    } else if (targetSet.has(relPath)) {
+      const absPath = resolve(repoRoot, relPath);
+      if (existsSync(absPath)) {
+        jaRaw = normalizeNewlines(readFileSync(absPath, 'utf8'));
+      }
+    }
+
     if (jaRaw === null) {
       continue;
     }
@@ -235,8 +344,11 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
   return {
     manifest: {
       generatedAt: new Date().toISOString(),
-      upstreamRef: 'upstream',
+      upstreamRef,
       upstreamCommit,
+      targetRef: target.label,
+      targetCommit,
+      branchLinks: buildBranchLinks(options.siteVariant),
       counts: {
         total: entries.length,
         translated,
@@ -251,11 +363,14 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
   };
 }
 
-export function ystackDocsPlugin(repoRoot: string): Plugin {
+export function ystackDocsPlugin(
+  repoRoot: string,
+  options: CatalogOptions = resolveCatalogOptionsFromEnv(),
+): Plugin {
   let cachedCatalog: DocsCatalog | null = null;
 
   const getCatalog = (): DocsCatalog => {
-    cachedCatalog ??= buildCatalog(repoRoot);
+    cachedCatalog ??= buildCatalog(repoRoot, options);
     return cachedCatalog;
   };
 
@@ -332,7 +447,7 @@ export function ystackDocsPlugin(repoRoot: string): Plugin {
     },
 
     generateBundle() {
-      const { manifest, docsById } = buildCatalog(repoRoot);
+      const { manifest, docsById } = buildCatalog(repoRoot, options);
       this.emitFile({
         type: 'asset',
         fileName: 'data/manifest.json',

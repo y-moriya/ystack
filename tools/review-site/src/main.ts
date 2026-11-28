@@ -58,6 +58,7 @@ function requireElement<T extends Element>(selector: string): T {
 }
 
 const upstreamMetaEl = requireElement<HTMLElement>('#upstream-meta');
+const branchSwitcherEl = requireElement<HTMLElement>('#branch-switcher');
 const progressTotalEl = requireElement<HTMLElement>('#progress-total');
 const progressSkillsEl = requireElement<HTMLElement>('#progress-skills');
 const progressBarTotalEl = requireElement<HTMLElement>('#progress-bar-total');
@@ -95,15 +96,50 @@ function getFilteredEntries(manifest: ManifestData): ManifestEntry[] {
   });
 }
 
+function getTargetLabel(): string {
+  return state.manifest?.targetRef ?? 'working tree';
+}
+
 function renderProgress(manifest: ManifestData): void {
   const { counts } = manifest;
   const translatableTotal = counts.translated + counts.untranslated;
   const pct = translatableTotal > 0 ? Math.round((counts.translated / translatableTotal) * 100) : 0;
 
-  upstreamMetaEl.textContent = `upstream: ${counts.total}件 (commit ${manifest.upstreamCommit.slice(0, 7)})`;
+  upstreamMetaEl.textContent =
+    manifest.targetCommit !== null
+      ? `upstream (${manifest.upstreamCommit.slice(0, 7)}) vs ${manifest.targetRef} (${manifest.targetCommit.slice(0, 7)})`
+      : `upstream (${manifest.upstreamCommit.slice(0, 7)}) vs ${manifest.targetRef} (${counts.total}件)`;
   progressTotalEl.textContent = `${counts.translated} / ${translatableTotal} (${pct}%)`;
   progressSkillsEl.textContent = `${counts.skillsTranslated} / ${counts.skillsTotal}`;
   progressBarTotalEl.style.inlineSize = `${pct}%`;
+}
+
+function renderBranchSwitcher(manifest: ManifestData): void {
+  if (manifest.branchLinks.length === 0) {
+    branchSwitcherEl.hidden = true;
+    branchSwitcherEl.replaceChildren();
+    return;
+  }
+
+  branchSwitcherEl.hidden = false;
+  branchSwitcherEl.replaceChildren();
+
+  for (const link of manifest.branchLinks) {
+    const anchor = document.createElement('a');
+    anchor.className = 'branch-link';
+    if (link.active) {
+      anchor.classList.add('is-active');
+      anchor.setAttribute('aria-current', 'page');
+      anchor.href = link.href;
+    } else if (state.activeDoc !== null) {
+      const sep = link.href.includes('?') ? '&' : '?';
+      anchor.href = `${link.href}${sep}doc=${encodeURIComponent(state.activeDoc.path)}`;
+    } else {
+      anchor.href = link.href;
+    }
+    anchor.textContent = link.label;
+    branchSwitcherEl.append(anchor);
+  }
 }
 
 function renderSidebar(manifest: ManifestData): void {
@@ -221,7 +257,7 @@ function buildFrontmatterCard(
 
   const thead = document.createElement('thead');
   const htr = document.createElement('tr');
-  for (const label of ['Key', '原文 (EN / upstream)', '訳文 (JA / working tree)']) {
+  for (const label of ['Key', '原文 (EN / upstream)', `訳文 (JA / ${getTargetLabel()})`]) {
     const th = document.createElement('th');
     th.textContent = label;
     htr.append(th);
@@ -265,7 +301,7 @@ function buildColumnHeaders(doc: DocPairData): HTMLElement {
 
   const right = document.createElement('div');
   right.className = 'col-label';
-  right.textContent = '訳文 (JA / 現在の作業ツリー)';
+  right.textContent = `訳文 (JA / ${getTargetLabel()})`;
 
   row.append(left, right);
   return row;
@@ -345,7 +381,7 @@ async function renderActiveDoc(): Promise<void> {
     rightPane.className = 'split-pane';
     const rightHeader = document.createElement('div');
     rightHeader.className = 'panel-card-header';
-    rightHeader.textContent = '訳文 (JA / working tree)';
+    rightHeader.textContent = `訳文 (JA / ${getTargetLabel()})`;
     const rightBody = document.createElement('div');
     rightBody.className = 'split-pane-body scrollable markdown-body';
     if (doc.jaRaw !== null) {
@@ -440,7 +476,7 @@ async function renderActiveDoc(): Promise<void> {
 }
 
 async function fetchManifest(): Promise<ManifestData> {
-  const res = await fetch('/data/manifest.json', { cache: 'no-store' });
+  const res = await fetch(`${import.meta.env.BASE_URL}data/manifest.json`, { cache: 'no-store' });
   if (!res.ok) {
     throw new Error(`Failed to fetch manifest: HTTP ${res.status}`);
   }
@@ -449,7 +485,9 @@ async function fetchManifest(): Promise<ManifestData> {
 }
 
 async function fetchDocPair(id: string): Promise<DocPairData> {
-  const res = await fetch(`/data/docs/${encodeURIComponent(id)}.json`, { cache: 'no-store' });
+  const res = await fetch(`${import.meta.env.BASE_URL}data/docs/${encodeURIComponent(id)}.json`, {
+    cache: 'no-store',
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch document ${id}: HTTP ${res.status}`);
   }
@@ -466,6 +504,7 @@ async function selectDocument(id: string, updateUrl: boolean): Promise<void> {
     window.history.replaceState({}, '', nextUrl);
   }
   if (state.manifest !== null) {
+    renderBranchSwitcher(state.manifest);
     renderSidebar(state.manifest);
   }
   await renderActiveDoc();
@@ -600,6 +639,7 @@ async function init(): Promise<void> {
   const manifest = await fetchManifest();
   state.manifest = manifest;
   renderProgress(manifest);
+  renderBranchSwitcher(manifest);
   renderSidebar(manifest);
 
   const initial = chooseInitialEntry(manifest);
@@ -620,6 +660,7 @@ async function init(): Promise<void> {
         const refreshed = await fetchManifest();
         state.manifest = refreshed;
         renderProgress(refreshed);
+        renderBranchSwitcher(refreshed);
         renderSidebar(refreshed);
         if (state.activeDoc !== null) {
           await selectDocument(state.activeDoc.id, false);

@@ -1,0 +1,95 @@
+name: Deploy translation review site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - ja
+      - antigravity
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch latest upstream, ja, and antigravity branches
+        run: |
+          git fetch --no-tags --depth=1 origin \
+            +refs/heads/upstream:refs/remotes/origin/upstream \
+            +refs/heads/ja:refs/remotes/origin/ja \
+            +refs/heads/antigravity:refs/remotes/origin/antigravity
+          git update-ref refs/heads/upstream refs/remotes/origin/upstream
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: tools/review-site/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm --dir tools/review-site install --frozen-lockfile
+
+      - name: Check and test review site
+        run: |
+          pnpm --dir tools/review-site check
+          pnpm --dir tools/review-site test
+
+      - name: Build ja review site (root)
+        env:
+          REVIEW_UPSTREAM_REF: origin/upstream
+          REVIEW_TARGET_REF: origin/ja
+          REVIEW_TARGET_LABEL: ja
+          REVIEW_SITE_VARIANT: ja
+        run: |
+          pnpm --dir tools/review-site build
+          rm -rf _site
+          cp -R tools/review-site/dist _site
+
+      - name: Build antigravity review site (/antigravity/)
+        env:
+          REVIEW_UPSTREAM_REF: origin/upstream
+          REVIEW_TARGET_REF: origin/antigravity
+          REVIEW_TARGET_LABEL: antigravity
+          REVIEW_SITE_VARIANT: antigravity
+        run: |
+          pnpm --dir tools/review-site build
+          cp -R tools/review-site/dist _site/antigravity
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

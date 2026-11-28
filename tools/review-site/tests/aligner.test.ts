@@ -8,7 +8,7 @@ import {
   splitSections,
 } from '../src/aligner.ts';
 import { parseDocPairData, parseManifestData } from '../src/schema.ts';
-import { buildCatalog } from '../src/vite-plugin-docs.ts';
+import { buildCatalog, resolveCatalogOptionsFromEnv } from '../src/vite-plugin-docs.ts';
 
 describe('aligner', () => {
   it('normalizes CRLF and CR line endings to LF', () => {
@@ -86,6 +86,16 @@ describe('schema boundary parsers', () => {
       generatedAt: '2026-11-28T00:00:00Z',
       upstreamRef: 'upstream',
       upstreamCommit: '3431628d879a42e1234c54b7d6b111fec9b729b9',
+      targetRef: 'working tree',
+      targetCommit: null,
+      branchLinks: [
+        {
+          id: 'ja',
+          label: 'ja (翻訳)',
+          href: './',
+          active: true,
+        },
+      ],
       counts: {
         total: 1,
         translated: 1,
@@ -106,6 +116,7 @@ describe('schema boundary parsers', () => {
       ],
     });
     expect(manifest.entries).toHaveLength(1);
+    expect(manifest.branchLinks).toHaveLength(1);
 
     const doc = parseDocPairData({
       id: 'skills__poteto-mode__SKILL.md',
@@ -121,7 +132,47 @@ describe('schema boundary parsers', () => {
 
   it('rejects malformed payloads', () => {
     expect(() => parseManifestData({ invalid: true })).toThrow();
+    expect(() =>
+      parseManifestData({
+        generatedAt: '2026-11-28T00:00:00Z',
+        upstreamRef: 'upstream',
+        upstreamCommit: '3431628d879a42e1234c54b7d6b111fec9b729b9',
+        targetRef: 'ja',
+        targetCommit: null,
+        branchLinks: [{ id: 'ja' }],
+        counts: {
+          total: 0,
+          translated: 0,
+          untranslated: 0,
+          jaOnly: 0,
+          skillsTotal: 0,
+          skillsTranslated: 0,
+        },
+        entries: [],
+      }),
+    ).toThrow();
     expect(() => parseDocPairData(null)).toThrow();
+  });
+});
+
+describe('catalog environment options', () => {
+  it('resolves working-tree defaults and git-ref overrides', () => {
+    const defaults = resolveCatalogOptionsFromEnv({});
+    expect(defaults.upstreamRef).toBe('upstream');
+    expect(defaults.target).toEqual({ kind: 'working-tree', label: 'working tree' });
+    expect(defaults.siteVariant).toBeUndefined();
+
+    const ciOpts = resolveCatalogOptionsFromEnv({
+      REVIEW_UPSTREAM_REF: 'origin/upstream',
+      REVIEW_TARGET_REF: 'origin/ja',
+      REVIEW_TARGET_LABEL: 'ja',
+      REVIEW_SITE_VARIANT: 'ja',
+    });
+    expect(ciOpts.upstreamRef).toBe('origin/upstream');
+    expect(ciOpts.target).toEqual({ kind: 'git-ref', ref: 'origin/ja', label: 'ja' });
+    expect(ciOpts.siteVariant).toBe('ja');
+
+    expect(() => resolveCatalogOptionsFromEnv({ REVIEW_SITE_VARIANT: 'invalid' })).toThrow();
   });
 });
 
@@ -130,6 +181,9 @@ describe('git catalog integration', () => {
     const repoRoot = resolve(import.meta.dirname, '..', '..', '..');
     const catalog = buildCatalog(repoRoot);
 
+    expect(catalog.manifest.targetRef).toBe('working tree');
+    expect(catalog.manifest.targetCommit).toBeNull();
+    expect(catalog.manifest.branchLinks).toEqual([]);
     expect(catalog.manifest.counts.translated).toBeGreaterThanOrEqual(3);
     expect(catalog.manifest.counts.jaOnly).toBeGreaterThanOrEqual(2);
     expect(catalog.manifest.counts.skillsTotal).toBe(59);
@@ -145,5 +199,25 @@ describe('git catalog integration', () => {
     expect(
       catalog.docsById.has('skills__statechart__scripts__test__corpus__Counter__report.md'),
     ).toBe(false);
+  });
+
+  it('builds a git-ref catalog with branch switcher metadata', () => {
+    const repoRoot = resolve(import.meta.dirname, '..', '..', '..');
+    const catalog = buildCatalog(repoRoot, {
+      upstreamRef: 'upstream',
+      target: { kind: 'git-ref', ref: 'HEAD', label: 'ja' },
+      siteVariant: 'ja',
+    });
+
+    expect(catalog.manifest.targetRef).toBe('ja');
+    expect(catalog.manifest.targetCommit).toMatch(/^[0-9a-f]{40}$/);
+    expect(catalog.manifest.branchLinks).toEqual([
+      { id: 'ja', label: 'ja (翻訳)', href: './', active: true },
+      { id: 'antigravity', label: 'antigravity', href: './antigravity/', active: false },
+    ]);
+    expect(catalog.manifest.counts.skillsTotal).toBe(59);
+    expect(catalog.manifest.counts.skillsTranslated).toBe(59);
+    expect(catalog.manifest.counts.untranslated).toBe(0);
+    expect(catalog.docsById.has('tools__review-site__README.md')).toBe(false);
   });
 });
