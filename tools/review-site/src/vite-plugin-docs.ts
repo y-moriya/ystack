@@ -65,7 +65,9 @@ function listWorkingTreeMarkdown(repoRoot: string): string[] {
         }
       } else if (entry.isFile() && entry.name.endsWith('.md')) {
         const rel = relative(repoRoot, join(dir, entry.name)).replaceAll('\\', '/');
-        results.push(rel);
+        if (!rel.includes('/scripts/test/')) {
+          results.push(rel);
+        }
       }
     }
   };
@@ -149,7 +151,7 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
     upstreamFilesRaw
       .split(/\r?\n/)
       .map((line) => line.trim())
-      .filter((line) => line.endsWith('.md')),
+      .filter((line) => line.endsWith('.md') && !line.includes('/scripts/test/')),
   );
 
   const upstreamPaths = Array.from(upstreamSet);
