@@ -1,8 +1,8 @@
-# Routing map example
+# ルーティングマップの例
 
-Copy this file outside `.cursor/automations/benny/`, for example to `.cursor/benny/routing.md`, and replace every placeholder. Point `routing.map_path` at the copy. Pack refreshes must not overwrite it.
+このファイルを `.cursor/automations/benny/` の外部（例: `.cursor/benny/routing.md`）にコピーし、すべてのプレースホルダーを置き換える。`routing.map_path` をそのコピーに向ける。パックの更新によって上書きされないようにする必要がある。
 
-The triage skill treats this as data. A route needs evidence from the report or cause trace. A keyword match alone is not enough.
+トリアージスキルはこれをデータとして扱う。ルート選択には報告または原因追跡からの証拠が必要である。キーワードの一致だけでは不十分である。
 
 ```yaml
 routes:
@@ -51,11 +51,11 @@ ping_policy:
     - "unverified-owner"
 ```
 
-## Rules
+## ルール
 
-- Leave `fallback.destination` empty unless one team accepts all unmatched reports.
-- Use stable product areas, code paths, and error signatures.
-- Do not include private data in a public copy.
-- Do not paste raw user or channel IDs into an example that will be published.
-- Keep feature-owner pings off until the target team agrees to them.
-- A reroute tells the reporter where to go. The automation never cross-posts.
+- 1つのチームが未一致のすべての報告を受け入れる場合を除き、`fallback.destination` は空のままにする。
+- 安定した製品領域、コードパス、エラーシグネチャを使用する。
+- 公開用のコピーにプライベートデータを含めない。
+- 公開予定の例に生のユーザー ID やチャンネル ID を貼り付けない。
+- 対象チームが同意するまで機能オーナーへのメンション（ping）はオフのままにする。
+- 再ルーティングは報告者に行き先を伝えるものである。自動化がクロスポストすることは決してない。
