@@ -1,14 +1,14 @@
-# Render a chart
+# チャートのレンダリング
 
-Render each `.mmd` file that you show with the npm package `pele@1.9.0`, and give the user the SVG. Install Pele once, outside the repo. Write each SVG next to its `.mmd` file, with the same name. The API is at https://pele.run/api. Pass `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` as the options of `render`. Pele's defaults are smaller than a chart of 500 states can be. When Pele throws a `PeleError`, show the user the Mermaid text and the error.
+表示する各 `.mmd` ファイルを npm パッケージ `pele@1.9.0` でレンダリングし、SVG をユーザーに渡す。Pele はリポジトリ外に 1 度だけインストールする。各 SVG は対応する `.mmd` ファイルと同じディレクトリに同じ名前で書き出す。API は https://pele.run/api にある。`render` のオプションには `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }` を渡す。Pele のデフォルト値は 500 状態のチャートに対して小さすぎる場合があるためである。Pele が `PeleError` を投げた場合は、Mermaid テキストとエラー内容をユーザーに示す。
 
-## Colors
+## 色設定
 
-Pele ignores Mermaid `theme` and `themeVariables`. Set its `--pele-*` CSS variables on `.pele`. https://pele.run/theming lists them. The command gives each state the color class of its group, such as `class sN teal`. It marks each bad state with `class sN breaks` or `class sN mayBreak`, each state on the shortest path to a bug with `class sN bugPath`, and each state that a PROPERTY counterexample repeats forever with `class sN repeats`. Pele puts these classes on the state's node. Color the classes with CSS.
+Pele は Mermaid の `theme` と `themeVariables` を無視する。`.pele` 上に `--pele-*` CSS 変数を設定する。変数の一覧は https://pele.run/theming にある。コマンドは各状態に `class sN teal` のようにグループの色クラスを付与する。また、問題のある状態には `class sN breaks` または `class sN mayBreak`、バグへの最短パス上の状態には `class sN bugPath`、PROPERTY の反例が無限に繰り返す状態には `class sN repeats` を付与する。Pele はこれらのクラスを状態のノードに出力する。CSS でこれらのクラスに色を付ける。
 
-The `.mmd` file has a `classDef` line for `breaks` and for `mayBreak`, so that any Mermaid viewer shows the bug marks. It has no `classDef` for the group colors, `bugPath`, or `repeats`. Pele writes each `classDef` color as a `style` attribute on the node, and a `style` attribute wins over a normal CSS rule. So the rules for the marks below use `!important`. Without it, a dark theme keeps the light mark colors. A bug mark sets the fill and the text, and `bugPath` and `repeats` set the border. Put the mark rules after the group colors, so that a mark shows over the group color.
+`.mmd` ファイルには、任意の Mermaid ビューアでもバグのマークが表示されるよう `breaks` と `mayBreak` の `classDef` 行が含まれている。グループの色、`bugPath`、`repeats` に対する `classDef` は含まれていない。Pele は各 `classDef` の色をノードの `style` 属性として書き出し、`style` 属性は通常の CSS ルールより優先される。そのため、以下のマーク用ルールでは `!important` を使用している。これがないと、ダークテーマでもライトテーマ用のマーク色が残ってしまう。バグマークは塗りつぶし（fill）とテキストを設定し、`bugPath` と `repeats` は枠線（border）を設定する。グループの色の上にマークが表示されるよう、マーク用ルールはグループ色の後ろに配置する。
 
-These colors are suggestions. They are the colors of the old skill. Put them in a `<style>` element at the start of each SVG. Each SVG then follows the light or dark setting of the viewer.
+以下の色は推奨設定であり、旧スキルで使われていた色である。各 SVG の先頭にある `<style>` 要素に入れる。これにより、各 SVG はビューアのライト設定またはダーク設定に追従する。
 
 ```css
 .pele {
