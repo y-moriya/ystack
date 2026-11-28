@@ -1,169 +1,169 @@
-# Control-adapter contract
+# 制御アダプターの契約
 
-Benny does not know how to start or drive every app. The user must configure one control skill or adapter that implements this contract for the target app.
+Benny はすべてのアプリの起動方法や操作方法を知っているわけではない。ユーザーは対象アプリ向けにこの契約を実装する1つの制御スキルまたはアダプターを設定する必要がある。
 
-Set its skill name in `control.skill_name`.
+そのスキル名を `control.skill_name` に設定する。
 
-Set the completed user-facing feature map path in `control.feature_map_path`. Copy and fill [`feature-map.example.md`](./feature-map.example.md) outside `.cursor/automations/benny/` instead of editing the copied example.
+完了済みのユーザー向け機能マップのパスを `control.feature_map_path` に設定する。コピーした例を直接編集するのではなく、[`feature-map.example.md`](./feature-map.example.md) を `.cursor/automations/benny/` の外部にコピーして記入する。
 
-If the skill, feature map, or a required capability is absent, ambiguous, or incomplete, repro and fix work must fail closed.
+スキル、機能マップ、または必須機能が欠如している、曖昧である、または不完全である場合、再現および修正作業はフェイルクローズしなければならない。
 
-## Required capabilities
+## 必須機能
 
-### Bring up
+### 起動（Bring up）
 
-Start the requested app revision in the requested test environment.
+要求されたテスト環境で、要求されたアプリのリビジョンを起動する。
 
-Input:
+入力:
 
-- Repository and revision
-- Build or start mode
-- Workspace, account, fixture, and feature-state requirements
-- Artifact directory
-- Completed feature-map path
+- リポジトリとリビジョン
+- ビルドまたは起動モード
+- ワークスペース、アカウント、フィクスチャ、機能状態の要件
+- アーティファクトディレクトリ
+- 完了済み機能マップのパス
 
-Return:
+戻り値:
 
-- Session identifier
-- How the adapter confirmed the correct app and environment
-- Stable app markers
-- Running process or target details needed by later calls
-- Any missing capability
+- セッション識別子
+- アダプターが正しいアプリと環境をどのように確認したか
+- 安定したアプリマーカー
+- 後続の呼び出しで必要となる実行中プロセスまたはターゲットの詳細
+- 不足している機能（ある場合）
 
-The adapter must distinguish the target app from a similar window, shell, or production instance.
+アダプターは、対象アプリを類似のウィンドウ、シェル、または本番インスタンスと区別できなければならない。
 
-### Drive UI
+### UI 操作（Drive UI）
 
-Perform real user actions:
+本物のユーザー操作を実行する。
 
-- Click
-- Type
-- Press keys
-- Scroll
-- Drag
-- Resize
-- Navigate through app controls
+- クリック
+- 入力
+- キー押下
+- スクロール
+- ドラッグ
+- リサイズ
+- アプリコントロールを通じた画面遷移
 
-Prefer roles, labels, and stable selectors. Use coordinates only after a fresh screenshot.
+ロール、ラベル、安定したセレクターを優先する。座標を使用するのは最新のスクリーンショットを取得した後に限る。
 
-Return each action and the observed state change.
+各アクションと観測された状態変化を返す。
 
-Do not set internal state, call hidden app methods, write directly to storage, or inject DOM changes to create the symptom.
+症状を作り出すために、内部状態の設定、隠しアプリメソッドの呼び出し、ストレージへの直接書き込み、または DOM 変更の注入を行わない。
 
-### Drive mapped features and states
+### マップ済み機能と状態の操作
 
-Read the relevant feature-map section before driving the app.
+アプリを操作する前に、関連する機能マップのセクションを読む。
 
-The adapter must expose ways to:
+アダプターは以下の手段を公開しなければならない。
 
-- Navigate every mapped feature through the user-visible path.
-- Invoke the adapter action names listed for that feature.
-- Interact with default, hover, focus-visible, active, disabled, loading, empty, error, selected, open, expanded, and feature-specific states when they apply.
-- Arrange a state through safe fixture data, permissions, flags, service responses, or supported test controls.
-- Reset the feature for a second independent repro attempt.
-- Capture the screenshot, video, and read-only cross-check named by the feature map.
+- ユーザーから見えるパスを通じて、マップされたすべての機能へ移動する。
+- その機能に記載されたアダプターアクション名を呼び出す。
+- 該当する場合に、default、hover、focus-visible、active、disabled、loading、empty、error、selected、open、expanded、および機能固有の状態と対話する。
+- 安全なフィクスチャデータ、権限、フラグ、サービスレスポンス、またはサポートされたテスト制御を通じて状態を準備する。
+- 2回目の独立した再現試行のために機能をリセットする。
+- 機能マップで指定されたスクリーンショット、動画、読み取り専用のクロスチェックを取得する。
 
-Use roles, accessible names, ARIA relationships, stable component markers, and purpose-named data attributes. Never use generated CSS or StyleX classes, dynamic hashes, child indexes, or brittle DOM position.
+ロール、アクセシブルネーム、ARIA 関係、安定したコンポーネントマーカー、および用途別のデータ属性を使用する。生成された CSS クラスや StyleX クラス、動的ハッシュ、子インデックス、または脆弱な DOM 位置は絶対に使用しない。
 
-Arranging a precondition is not permission to inject the reported symptom. The repro itself must still come from real user interaction.
+事前条件を準備することは、報告された症状を注入する許可ではない。再現そのものは依然として本物のユーザー操作から生じなければならない。
 
-### Inspect state
+### 状態の検査
 
-Read state to confirm what the UI shows.
+UI が何を表示しているかを確認するために状態を読み取る。
 
-Examples:
+例:
 
-- Accessibility tree
-- DOM or view hierarchy
-- Process state
-- Local logs
-- Network request status
-- App-exposed debug state
+- アクセシビリティツリー
+- DOM またはビュー階層
+- プロセス状態
+- ローカルログ
+- ネットワークリクエストのステータス
+- アプリが公開するデバッグ状態
 
-Inspection is read-only. If a query changes state, it belongs in `drive UI` and must represent a real user action.
+検査は読み取り専用である。クエリが状態を変更する場合、それは `drive UI` に属し、本物のユーザー操作を表さなければならない。
 
-### Screenshot
+### スクリーンショット
 
-Capture the current app state to a requested path.
+現在のアプリ状態を要求されたパスへキャプチャする。
 
-Return:
+戻り値:
 
-- File path
-- Capture time
-- App marker or window title
-- Short description of what should be visible
+- ファイルパス
+- 取得時刻
+- アプリマーカーまたはウィンドウタイトル
+- 表示されているべき内容の短い説明
 
-The screenshot must show enough app chrome to prove that the correct app is under test.
+スクリーンショットは、正しいアプリがテスト対象であることを証明するのに十分なアプリクロームを示さなければならない。
 
-### Recording
+### 録画
 
-Start and stop a screen recording around the full repro path.
+再現パス全体を通じた画面録画を開始および停止する。
 
-Return:
+戻り値:
 
-- File path
-- Start and stop times
-- Captured window or region
-- Whether audio or sensitive overlays were omitted
+- ファイルパス
+- 開始時刻と終了時刻
+- キャプチャ対象のウィンドウまたは領域
+- 音声や機密オーバーレイが除外されたかどうか
 
-The recording must show the discriminating final state, not only setup or a loading screen.
+録画は、セットアップやローディング画面だけでなく、判別可能な最終状態を示さなければならない。
 
-### Cleanup
+### クリーンアップ
 
-Stop processes and sessions created by the adapter.
+アダプターが作成したプロセスとセッションを停止する。
 
-Remove disposable:
+以下の一時リソースを削除する。
 
-- Browser or app profiles
-- Temporary workspaces
-- Test accounts or fixtures when the adapter created them
-- Debug ports and tunnels
-- Captures past their retention window
+- ブラウザまたはアプリのプロファイル
+- 一時ワークスペース
+- アダプターが作成したテストアカウントまたはフィクスチャ
+- デバッグポートとトンネル
+- 保持ウィンドウを過ぎたキャプチャ
 
-Return what was stopped, removed, retained, or left for a person.
+停止、削除、保持、または人手による対応のために残した内容を返す。
 
-Cleanup must not delete user work.
+クリーンアップはユーザーの作業を削除してはならない。
 
-## Adapter behavior
+## アダプターの振る舞い
 
-The adapter must:
+アダプターは以下を満たさなければならない。
 
-- Report capabilities before the repro starts.
-- Report which feature-map sections it can drive and which are blocked.
-- Use the same environment inputs for baseline and patched builds.
-- Surface startup failures as failures.
-- Bound retries.
-- Keep secrets out of logs and artifacts.
-- Keep captures outside the repository.
-- Support a fresh or reset state between the two repro attempts.
-- Avoid production changes unless the user explicitly configured a safe test action.
+- 再現開始前に対応機能を報告する。
+- 操作可能な機能マップセクションとブロックされているセクションを報告する。
+- ベースラインビルドとパッチ適用済みビルドで同じ環境入力を使用する。
+- 起動失敗を失敗として表面化する。
+- 再試行回数を制限する。
+- ログやアーティファクトからシークレットを除外する。
+- キャプチャをリポジトリの外に保存する。
+- 2回の再現試行の間でフレッシュな状態またはリセット状態をサポートする。
+- ユーザーが安全なテストアクションを明示的に設定しない限り、本番環境への変更を避ける。
 
-## Environment translation
+## 環境の変換
 
-Before declaring an environment block, restate the defect without platform-specific nouns and ask whether the same behavior can be tested safely in the available environment.
+環境によるブロックを宣言する前に、プラットフォーム固有の名詞を除いて欠陥を言い換え、利用可能な環境で同じ挙動を安全にテストできるかを確認する。
 
-Examples:
+例:
 
-- A named browser may mean any external browser.
-- A named key may mean the configured shortcut.
-- A named remote host may mean a delayed or disconnected remote target.
+- 特定のブラウザ名は、任意の外部ブラウザを意味する場合がある。
+- 特定のキー名は、設定済みのショートカットを意味する場合がある。
+- 特定のリモートホスト名は、遅延または切断されたリモートターゲットを意味する場合がある。
 
-Use a translated attempt only when it tests the same underlying behavior. Label it as translated evidence. Do not call it an exact repro when the missing environment is part of the defect.
+変換後の試行は、同じ根本的挙動をテストする場合にのみ使用する。変換済み証拠としてラベル付けする。欠落している環境自体が欠陥の一部である場合は、正確な再現と呼んではならない。
 
-Hardware prompts, operating-system permission dialogs, device-only APIs, and unavailable account states may be real blocks.
+ハードウェアプロンプト、OS の権限ダイアログ、デバイス専用 API、および利用できないアカウント状態は、実際のブロックになり得る。
 
-## Setup check
+## セットアップチェック
 
-Before enabling the repro automation, run one harmless adapter check:
+再現自動化を有効化する前に、無害なアダプターチェックを1回実行する。
 
-1. Bring up the app.
-2. Confirm the stable app marker.
-3. Load one completed feature-map section.
-4. Navigate to that feature through its user path.
-5. Exercise one disposable state through mapped adapter actions.
-6. Inspect the resulting state.
-7. Capture a screenshot.
-8. Record a short clip.
-9. Clean up.
+1. アプリを起動する。
+2. 安定したアプリマーカーを確認する。
+3. 完了済みの機能マップセクションを1つ読み込む。
+4. ユーザーパスを通じてその機能へ移動する。
+5. マップされたアダプターアクションを通じて1つの使い捨て状態を実行する。
+6. 結果の状態を検査する。
+7. スクリーンショットを取得する。
+8. 短いクリップを録画する。
+9. クリーンアップする。
 
-Enable repro work only when all nine steps succeed and no source-channel Slack post is involved.
+これら9ステップすべてが成功し、かつソースチャンネルへの Slack 投稿が一切関与しない場合にのみ、再現作業を有効化する。

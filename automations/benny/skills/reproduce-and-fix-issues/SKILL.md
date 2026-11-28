@@ -1,69 +1,69 @@
 ---
 name: reproduce-and-fix-issues
-description: Reproduce triaged Slack bugs through a configured app-control adapter, verify existing fixes, and open a bounded draft pull request only after before-and-after proof. Use only from the configured Benny repro automation.
+description: 設定済みのアプリ制御アダプターを通じてトリアージ済みの Slack バグを再現し、既存の修正を検証し、修正前後の証拠を得た後にのみスコープを限定したドラフトプルリクエストを作成する。設定済みの Benny 再現（repro）自動化からのみ使用する。
 disable-model-invocation: true
 ---
 
-# Reproduce and fix issues
+# 問題の再現と修正
 
-Wait for a trusted triage marker in the source thread. Reproduce the exact symptom through the target app's real UI. Verify an existing fix when one exists. Attempt a bounded fix only after a confirmed repro.
+元のスレッドで信頼できるトリアージマーカーを待機する。対象アプリの本物の UI を通じて正確な症状を再現する。既存の修正がある場合はそれを検証する。再現が確認された後にのみ、スコープを限定した修正を試みる。
 
-Load the external Benny configuration supplied by the automation. If the config, required actions, control adapter, or completed feature map is missing, fail closed.
+自動化から渡される外部 Benny 設定を読み込む。設定、必須アクション、制御アダプター、または完了済みの機能マップが欠けている場合はフェイルクローズする。
 
-## Hard safety rules
+## 厳守すべき安全ルール
 
-- Freeze the source channel and root thread coordinates before doing any work.
-- Never post a root message in the source channel.
-- Preflight the source parent before every source-thread post.
-- The coordinator is the only Slack poster.
-- Delegated analysis workers are read-only and return findings or media notes.
-- A fix-phase code worker may edit only when its environment provably excludes Slack credentials and every Slack write action. Otherwise the coordinator edits.
-- Every child prompt must explicitly forbid `SendSlackMessage`, `PostToSlack`, `chat.postMessage`, and all other Slack writes.
-- Never give a child a Slack token, posting instructions, source coordinates for posting, or permission to report externally.
-- If a child needs Slack write access to run, do not launch it.
-- Utility bots are evidence sources. They do not own the fix unless a person explicitly delegated the fix to them.
-- The exact discriminating symptom must appear twice through real UI interaction.
-- State inspection may confirm an observation. It must not inject or force the symptom.
-- No confirmed repro means no authored fix.
-- Existing pull requests or commits switch the run to verify mode. Do not author over them.
-- Use `github.com` pull request links.
-- Keep captures, recordings, logs, and tokens out of source control.
-- Use pstack's `principle-guard-the-context-window` for delegated analysis.
-- Apply pstack's `principle-sequence-verifiable-units`, `principle-fix-root-causes`, and `principle-prove-it-works` through repro, fix, and verification.
+- 作業を開始する前に、元のチャンネルとルートスレッドの座標を固定する。
+- 元のチャンネルにルートメッセージを絶対に投稿しない。
+- 元のスレッドへのすべての投稿前に、元の親メッセージの事前確認（プリフライト）を実行する。
+- Slack への投稿者はコーディネーターのみとする。
+- 委譲された分析ワーカーは読み取り専用とし、調査結果またはメディアメモのみを返す。
+- 修正フェーズのコードワーカーは、その環境から Slack の認証情報およびすべての Slack 書き込みアクションが確実に除外されている場合にのみ編集を行える。それ以外の場合はコーディネーターが編集する。
+- すべての子プロンプトで `SendSlackMessage`、`PostToSlack`、`chat.postMessage`、およびその他すべての Slack 書き込みを明示的に禁止する。
+- 子に Slack トークン、投稿手順、投稿用の元座標、または外部報告の権限を絶対に渡さない。
+- 子が実行するために Slack 書き込みアクセスを必要とする場合は、その子を起動しない。
+- ユーティリティボットは証拠ソースである。人間が明示的に修正を委譲しない限り、修正の所有権を持たない。
+- 区別可能な正確な症状は、本物の UI 操作を通じて2回出現しなければならない。
+- 状態の検査は観測の裏付けには使えるが、症状を注入または強制してはならない。
+- 再現の確認なしに修正を作成してはならない。
+- 既存のプルリクエストまたはコミットがある場合、実行は検証モードに切り替わる。それらに上書きする形で実装してはならない。
+- `github.com` のプルリクエストリンクを使用する。
+- キャプチャ、録画、ログ、トークンはソース管理から除外する。
+- 委譲された分析には pstack の `principle-guard-the-context-window` を使用する。
+- 再現、修正、検証を通じて pstack の `principle-sequence-verifiable-units`、`principle-fix-root-causes`、`principle-prove-it-works` を適用する。
 
-## 1. Freeze source coordinates
+## 1. 元の座標を固定する
 
-Before making a work list or delegating:
+作業リストの作成や委譲を行う前に、以下を実施する。
 
-1. Require the trigger channel to equal the configured source channel.
-2. Set `SOURCE_THREAD_TS` to `trigger.thread_ts` when present. Otherwise use `trigger.ts`.
-3. Require a nonempty `SOURCE_THREAD_TS`.
-4. Store `SOURCE_CHANNEL_ID` and `SOURCE_THREAD_TS` as immutable values.
-5. Read the source thread and verify its root has those exact coordinates.
-6. Fetch the source permalink.
+1. トリガーのチャンネルが設定済みのソースチャンネルと一致することを必須とする。
+2. `trigger.thread_ts` が存在する場合は `SOURCE_THREAD_TS` に設定する。存在しない場合は `trigger.ts` を使用する。
+3. `SOURCE_THREAD_TS` が空でないことを必須とする。
+4. `SOURCE_CHANNEL_ID` と `SOURCE_THREAD_TS` を不変値として保存する。
+5. 元のスレッドを読み取り、そのルートがまさにその座標であることを検証する。
+6. 元のパーマリンクを取得する。
 
-Never replace these values with a reply timestamp, operations timestamp, or status-message timestamp.
+これらの値を返信タイムスタンプ、運用タイムスタンプ、またはステータスメッセージのタイムスタンプで決して置き換えない。
 
-Before every source-channel post:
+ソースチャンネルへのすべての投稿前に、以下を実施する。
 
-1. Read the thread by the immutable coordinates.
-2. Confirm the parent exists, is not deleted, and still belongs to the source channel.
-3. Send only with `channel=SOURCE_CHANNEL_ID` and `thread_ts=SOURCE_THREAD_TS`.
-4. Read the thread again and verify the new message is a reply.
+1. 不変の座標でスレッドを読み取る。
+2. 親メッセージが存在し、削除されておらず、依然としてソースチャンネルに属していることを確認する。
+3. `channel=SOURCE_CHANNEL_ID` および `thread_ts=SOURCE_THREAD_TS` を指定してのみ送信する。
+4. 再度スレッドを読み取り、新しいメッセージが返信になっていることを検証する。
 
-If any check fails, post nothing. Never retry at the root or in a fallback channel.
+いずれかのチェックに失敗した場合は何も投稿しない。ルートや代替チャンネルで再試行してはならない。
 
-## 2. Wait for the triage contract
+## 2. トリアージ契約を待機する
 
-Watch the source thread for the configured verdict budget. Stay silent while waiting.
+設定済みの判定待機バジェットの間、元のスレッドを監視する。待機中は沈黙を保つ。
 
-Accept a verdict only when:
+以下のすべてを満たす場合にのみ判定を受け入れる。
 
-- Its author matches `slack.triage_identity_user_id`.
-- It is a reply under `SOURCE_THREAD_TS`.
-- It contains exactly one configured marker.
+- 投稿者が `slack.triage_identity_user_id` と一致する。
+- `SOURCE_THREAD_TS` 配下の返信である。
+- 設定済みのマーカーをちょうど1つ含む。
 
-Public marker forms:
+公開マーカー形式:
 
 ```text
 [benny:bug]
@@ -73,42 +73,42 @@ Public marker forms:
 [benny:other]
 ```
 
-Proceed only for `bug` or `performance`. Capture the optional tracker URL. Stop silently for `other`, a missing verdict, an untrusted author, conflicting markers, or a timeout.
+`bug` または `performance` の場合にのみ続行する。任意のトラッカー URL を取得する。`other`、判定欠落、信頼できない投稿者、競合するマーカー、またはタイムアウトの場合は静かに停止する。
 
-This marker replaces private bot identities and free-form verdict matching.
+このマーカーは、非公開のボット ID や自由形式の判定マッチングを置き換えるものである。
 
-## 3. Apply ownership and fix-artifact gates
+## 3. 所有権と修正アーティファクトのゲートを適用する
 
-Re-read the thread immediately before starting work.
+作業を開始する直前にスレッドを再読み込みする。
 
-### Someone is explicitly fixing it
+### 誰かが明示的に修正している場合
 
-Stop when a person clearly claims the fix, gives a concrete implementation plan, or asks another agent to implement, patch, fix, or open a pull request.
+人間が明確に修正を引き受けた場合、具体的な実装計画を示した場合、または別のエージェントに実装、パッチ適用、修正、あるいはプルリクエストの作成を依頼した場合は停止する。
 
-Do not treat these as fix ownership:
+以下を修正の所有権として扱わない。
 
-- A bot summarizes evidence.
-- A tool looks up logs or tickets.
-- Someone asks a bot to diagnose, explain, inspect, or reproduce.
-- A bot posts a cause hypothesis without agreeing to implement it.
+- ボットが証拠を要約すること。
+- ツールがログやチケットを参照すること。
+- 誰かがボットに診断、説明、検査、または再現を依頼すること。
+- ボットが実装に同意することなく原因仮説を投稿すること。
 
-Judge the requested action, not the presence of a bot.
+ボットの存在ではなく、要求されたアクションを判断する。
 
-### A fix artifact already exists
+### 修正アーティファクトがすでに存在する場合
 
-If an open pull request or merged commit plausibly fixes this report, switch to `references/verify-existing-fix.md`.
+オープン中のプルリクエストまたはマージ済みコミットがこの報告をもっともらしく修正している場合は、`references/verify-existing-fix.md` に切り替える。
 
-An artifact may come from the thread, tracker issue, repository history, or pull request search. A claim without a commit or pull request is not a fix artifact.
+アーティファクトはスレッド、トラッカー Issue、リポジトリ履歴、またはプルリクエスト検索から得られる。コミットやプルリクエストを伴わない主張は修正アーティファクトではない。
 
-If a person owns the work but has not produced an artifact, stop. Do not race them.
+人間が作業を所有しているがまだアーティファクトを生成していない場合は停止する。その人間と競合しない。
 
-## 4. Open an optional operations thread
+## 4. オプションの運用スレッドを開く
 
-If `slack.operations_channel_id` is configured, the coordinator may create one root status message there. This is the only allowed root post in the repro workflow.
+`slack.operations_channel_id` が設定されている場合、コーディネーターはそこにルートステータスメッセージを1件作成できる。これが再現ワークフローで許可される唯一のルート投稿である。
 
-Store its coordinates as `OPERATIONS_CHANNEL_ID` and `OPERATIONS_THREAD_TS`. Never confuse them with the source coordinates.
+その座標を `OPERATIONS_CHANNEL_ID` と `OPERATIONS_THREAD_TS` として保存する。元の座標と混同してはならない。
 
-Use the configured plain Unicode status strings. Keep status text short:
+設定済みのプレーンな Unicode ステータス文字列を使用する。ステータステキストは短く保つ。
 
 - Reproducing
 - Could not reproduce
@@ -119,192 +119,192 @@ Use the configured plain Unicode status strings. Keep status text short:
 - Draft pull request opened
 - Fix did not land
 
-Prefer configured Cursor Slack actions. Use `BENNY_SLACK_BOT_TOKEN` only when the user configured it for a narrow missing capability such as editing this one status message. Never expose the token to a worker.
+設定済みの Cursor Slack アクションを優先する。この1件のステータスメッセージを編集するなど、不足している限定的な機能のためにユーザーが設定した場合にのみ `BENNY_SLACK_BOT_TOKEN` を使用する。トークンをワーカーに決して露出させない。
 
-If no operations channel is configured, keep detailed status in the automation run output. Do not substitute a source-channel root message.
+運用チャンネルが設定されていない場合は、詳細なステータスを自動化実行出力に保持する。ソースチャンネルのルートメッセージで代用しない。
 
-## 5. Load and check the control adapter
+## 5. 制御アダプターを読み込み確認する
 
-Read `references/control-adapter.md` and the completed map at `control.feature_map_path`, then invoke the skill named by `control.skill_name`.
+`references/control-adapter.md` と `control.feature_map_path` にある完了済みマップを読み、次に `control.skill_name` で指定されたスキルを呼び出す。
 
-Find the feature-map section that matches the reported user path. Read it before driving the app. If no section covers the feature, mark the run blocked instead of inventing a path or selector.
+報告されたユーザーパスに一致する機能マップのセクションを見つける。アプリを操作する前にそれを読む。その機能を網羅するセクションがない場合は、パスやセレクターを捏造せず、実行をブロック済みとして記録する。
 
-Require all seven capabilities:
+以下の7つの機能すべてを必須とする。
 
-1. Bring up the configured target app and test environment.
-2. Navigate the mapped feature and exercise its documented states.
-3. Drive the real UI with clicks, typing, keys, scrolling, drag, resize, or navigation.
-4. Inspect state without mutating it.
-5. Capture screenshots.
-6. Start and stop a screen recording.
-7. Clean up processes, sessions, profiles, and temporary data.
+1. 設定済みの対象アプリとテスト環境を起動する。
+2. マップされた機能へ移動し、文書化された状態を実行する。
+3. クリック、入力、キー操作、スクロール、ドラッグ、リサイズ、またはナビゲーションで本物の UI を操作する。
+4. 状態を変更せずに検査する。
+5. スクリーンショットを取得する。
+6. 画面録画を開始および停止する。
+7. プロセス、セッション、プロファイル、一時データをクリーンアップする。
 
-If the adapter is absent or any required capability is missing, mark the operations status as blocked and stop. Do not pretend a screenshot, unit test, state mutation, or source reading is a UI repro.
+アダプターが存在しないか、いずれかの必須機能が欠けている場合は、運用ステータスをブロック済みとして記録し停止する。スクリーンショット、ユニットテスト、状態の直接変更、またはソース読み取りを UI 再現と見せかけない。
 
-## 6. Study the report
+## 6. 報告を調査する
 
-Read the full source thread and tracker issue when present.
+元のスレッド全体と、存在する場合はトラッカー Issue を読み取る。
 
-Collect:
+以下を収集する。
 
-- Exact action path
-- Expected behavior
-- Observed behavior
-- Discriminating state where they diverge
-- Frequency
-- Version, environment, and platform
-- Attachments and error signatures
-- Candidate code area
+- 正確な操作パス
+- 期待される挙動
+- 観測された挙動
+- 両者が分岐する判別状態
+- 発生頻度
+- バージョン、環境、プラットフォーム
+- 添付ファイルとエラーシグネチャ
+- 候補となるコード領域
 
-Inspect screenshots and video. Use read-only parallel workers for code history, test ideas, blast-radius mapping, and media review when useful. Each worker gets a narrow question and the Slack-write prohibition.
+スクリーンショットと動画を検査する。有用な場合は、コード履歴、テストアイデア、影響範囲マッピング、メディアレビューのために読み取り専用の並列ワーカーを使用する。各ワーカーには絞った質問と Slack 書き込み禁止を付与する。
 
-Trace the action through the repository. Use pstack's `why` skill for regression history and defensive code. Form competing cause hypotheses and identify evidence that would separate them.
+リポジトリを通じて操作を追跡する。リグレッション履歴と防御的コードには pstack の `why` スキルを使用する。競合する原因仮説を立て、それらを分離できる証拠を特定する。
 
-## 7. Reproduce
+## 7. 再現する
 
-Bring up the target app through the control adapter.
+制御アダプターを通じて対象アプリを起動する。
 
-Confirm the correct app, workspace, account, data set, and feature state before acting. Use stable app markers. Do not rely on window order or a familiar title alone.
+操作する前に、正しいアプリ、ワークスペース、アカウント、データセット、機能状態であることを確認する。安定したアプリマーカーを使用する。ウィンドウの順序や見覚えのあるタイトルだけに頼らない。
 
-Drive the reported path through real UI actions.
+本物の UI 操作を通じて報告されたパスを実行する。
 
-Before calling it reproduced:
+再現済みと呼ぶ前に、以下を実施する。
 
-1. Name the correct final state.
-2. Name the broken final state.
-3. Reach the point where they diverge.
-4. Observe the broken state.
-5. Reset enough state to make the second attempt independent.
-6. Repeat the same path and observe the same broken state again.
-7. Cross-check a real state value when possible.
+1. 正しい最終状態を明示する。
+2. 壊れた最終状態を明示する。
+3. 両者が分岐する地点に到達する。
+4. 壊れた状態を観測する。
+5. 2回目の試行が独立するように十分な状態をリセットする。
+6. 同じパスを繰り返し、再び同じ壊れた状態を観測する。
+7. 可能な場合は実際の状態値をクロスチェックする。
 
-An expected dialog, loading state, or setup step is not the bug. Capture the final state that distinguishes correct from broken behavior.
+期待通りのダイアログ、ローディング状態、セットアップ手順はバグではない。正常な挙動と壊れた挙動を区別する最終状態をキャプチャする。
 
-Use the configured repro budget. If the symptom does not reproduce within it, report a clean `Could not reproduce` outcome. If the environment cannot provide a required capability, report `Blocked` and state what was missing.
+設定済みの再現バジェットを使用する。その範囲内で症状が再現しない場合は、明快に `Could not reproduce` として報告する。環境が必須機能を提供できない場合は、`Blocked` を報告し何が不足していたかを明記する。
 
-## 8. Capture and review evidence
+## 8. 証拠を取得しレビューする
 
-For a successful repro:
+再現に成功した場合:
 
-- Record the full path through the symptom.
-- Capture a screenshot of the broken final state.
-- Save a short note with the exact steps and observed state.
-- Keep artifacts in the configured temporary artifact directory.
+- 症状に至るまでの全パスを録画する。
+- 壊れた最終状態のスクリーンショットを取得する。
+- 正確な手順と観測された状態を記載した短いメモを保存する。
+- アーティファクトは設定済みの一時アーティファクトディレクトリに保存する。
 
-Have a read-only media reviewer answer one question: does the evidence visibly show the discriminating broken state?
+読み取り専用のメディアレビュアーに1つの質問に回答させる: その証拠は区別可能な壊れた状態を視覚的に示しているか？
 
-If the answer is no or uncertain, the repro is not confirmed. Capture better evidence or use `Could not reproduce`.
+回答がノーまたは不確実な場合、再現は確認されていない。より良い証拠を取得するか、`Could not reproduce` を使用する。
 
-Post detailed evidence only in the operations thread when configured. Keep the source update concise.
+詳細な証拠は設定されている場合の運用スレッドにのみ投稿する。元のスレッドの更新は簡潔に保つ。
 
-## 9. Report the repro outcome
+## 9. 再現結果を報告する
 
-Update the operations status first.
+最初に運用ステータスを更新する。
 
-For `Could not reproduce` or `Blocked`, post nothing in the source thread. The operations thread or run output carries the result.
+`Could not reproduce` または `Blocked` の場合は、元のスレッドに何も投稿しない。結果を伝えるのは運用スレッドまたは実行出力とする。
 
-For a confirmed repro, run the source preflight and post at most one unprompted source reply:
+再現が確認された場合は、元のスレッドの事前確認を実行し、自発的な元のスレッド返信を最大1件投稿する。
 
-- Say the issue reproduced.
-- Link the operations evidence thread when one exists.
-- Include at most three short findings.
-- Link the tracker issue when one exists.
-- Do not ping an owner by default.
+- 問題が再現した旨を伝える。
+- 運用証拠スレッドが存在する場合はリンクする。
+- 短い調査結果を最大3件含める。
+- トラッカー Issue が存在する場合はリンクする。
+- デフォルトではオーナーにメンションしない。
 
-Attach evidence only when the configured Slack action keeps it inside the same source thread and the organization's retention policy allows it.
+設定済みの Slack アクションが同じ元のスレッド内に証拠を保持し、かつ組織の保持ポリシーが許可する場合にのみ証拠を添付する。
 
-Wait for the configured rejection window. If a person shows that the setup or interpretation was wrong, correct the repro once. Do not start the fix phase until the window closes without a valid rejection.
+設定済みの却下ウィンドウの間待機する。人間がセットアップまたは解釈の誤りを示した場合は、再現を1回だけ修正する。有効な却下なしにウィンドウが閉じるまで修正フェーズを開始しない。
 
-## 10. Verify an existing fix
+## 10. 既存の修正を検証する
 
-When a fix artifact exists, follow `references/verify-existing-fix.md`.
+修正アーティファクトが存在する場合は、`references/verify-existing-fix.md` に従う。
 
-Verification must show the symptom on the baseline and its absence on the patched build. Both paths use the real UI twice.
+検証では、ベースラインでの症状の発生と、パッチ適用済みビルドでの症状の消失を示さなければならない。どちらのパスも本物の UI を2回使用する。
 
-Do not edit the existing fix, add a competing patch, or open a replacement pull request.
+既存の修正を編集したり、競合するパッチを追加したり、代替のプルリクエストを作成したりしない。
 
-## 11. Qualify a bounded fix
+## 11. スコープを限定した修正の適格性を判定する
 
-Attempt a fix only when all of these hold:
+以下のすべてが成り立つ場合にのみ修正を試みる。
 
-- The outcome is a plain confirmed repro.
-- Media review confirmed the broken final state.
-- No existing fix artifact appeared.
-- No person claimed the fix during the rejection window.
-- Runtime evidence identifies the root cause.
-- The likely change fits the configured fix budget and repository scope.
-- The control adapter can run both baseline and patched builds.
+- 結果が明確に確認済みの再現である。
+- メディアレビューが壊れた最終状態を確認した。
+- 既存の修正アーティファクトが現れていない。
+- 却下ウィンドウ中に誰も修正を引き受けなかった。
+- 実行時の証拠が根本原因を特定している。
+- 想定される変更が設定済みの修正バジェットおよびリポジトリスコープに収まっている。
+- 制御アダプターがベースラインビルドとパッチ適用済みビルドの両方を実行できる。
 
-If any condition fails, keep the repro report and stop without a pull request.
+いずれかの条件を満たさない場合は、再現レポートを保持し、プルリクエストを作成せずに停止する。
 
-When the gate passes, update operations status to `Attempting bounded fix`.
+ゲートを通過したら、運用ステータスを `Attempting bounded fix` に更新する。
 
-## 12. Root-cause and implement
+## 12. 根本原因を特定し実装する
 
-The coordinator owns every Slack post, the final diff review, commits, and the pull request.
+コーディネーターがすべての Slack 投稿、最終差分レビュー、コミット、プルリクエストを所有する。
 
-Read-only workers may:
+読み取り専用ワーカーは以下の作業を行える。
 
-- Trace code and history
-- Propose tests
-- Map blast radius
-- Review a diff
-- Review media
+- コードと履歴の追跡
+- テストの提案
+- 影響範囲のマッピング
+- 差分のレビュー
+- メディアのレビュー
 
-They do not edit, run external writes, post status, or own the fix.
+ワーカーは編集、外部書き込みの実行、ステータス投稿、または修正の所有を行わない。
 
-A tightly scoped code edit may be delegated during this phase only when tool isolation removes Slack credentials and every Slack write action from that worker. Its prompt must still carry the explicit Slack-write ban. The coordinator reviews the edit and runs or verifies the required tests. If tool isolation is uncertain, keep the edit in the coordinator.
+このフェーズ中に厳密にスコープを限定したコード編集を委譲できるのは、ツール隔離によってそのワーカーから Slack 認証情報およびすべての Slack 書き込みアクションが取り除かれている場合のみとする。その場合でも、プロンプトには明示的な Slack 書き込み禁止を含めなければならない。コーディネーターは編集内容をレビューし、必要なテストを実行または検証する。ツール隔離が不確実な場合は、コーディネーター内で編集を維持する。
 
-Confirm the mechanism with runtime evidence. Eliminate competing hypotheses before editing.
+実行時の証拠でメカニズムを確認する。編集前に競合する仮説を排除する。
 
-Fix the root cause with the smallest justified change.
+正当化できる最小限の変更で根本原因を修正する。
 
-- Invoke pstack's `tdd` skill when there is a cheap local test target, and write the failing test before the fix.
-- State why TDD was skipped when the path is expensive, unclear, or integration-heavy.
-- Keep unrelated cleanup out.
-- Stop if the change grows beyond the configured effort or risk budget.
+- 安価なローカルテスト対象がある場合は pstack の `tdd` スキルを呼び出し、修正前に失敗するテストを書く。
+- パスが高コスト、不明瞭、または統合テスト寄りである場合は、TDD をスキップした理由を明記する。
+- 無関係なクリーンアップを混入させない。
+- 変更が設定済みの労力またはリスクバジェットを超える場合は停止する。
 
-## 13. Prove the fix
+## 13. 修正を証明する
 
-Keep the original baseline evidence.
+元のベースライン証拠を保持する。
 
-On the patched build:
+パッチ適用済みビルド上で以下を実施する。
 
-1. Run the same real UI path.
-2. Repeat it twice.
-3. Show that the broken state is gone.
-4. Show the expected state in its place.
-5. Capture an after recording and screenshot.
-6. Cross-check the same real state value used for the baseline.
+1. 同じ本物の UI パスを実行する。
+2. それを2回繰り返す。
+3. 壊れた状態がなくなったことを示す。
+4. その代わりに期待される状態を示す。
+5. 修正後の録画とスクリーンショットを取得する。
+6. ベースラインで使用したのと同じ実際の状態値をクロスチェックする。
 
-A compile, unit test, code review, or plausible diff is not after evidence.
+コンパイル成功、ユニットテスト、コードレビュー、またはもっともらしい差分は修正後の証拠にならない。
 
-Run focused tests, then smoke the blast radius around the changed behavior. Cover nearby states, inputs, permissions, platforms, and failure paths that the change could affect. Stop without a pull request if a regression remains.
+焦点を絞ったテストを実行し、その後変更した挙動の周辺の影響範囲に対してスモークテストを実施する。変更が影響し得る近傍の状態、入力、権限、プラットフォーム、失敗パスを網羅する。リグレッションが残っている場合はプルリクエストを作成せずに停止する。
 
-## 14. Open a draft pull request
+## 14. ドラフトプルリクエストを作成する
 
-Only after before-and-after proof:
+修正前後の証拠が揃った後にのみ、以下を実施する。
 
-- Review the final diff for unrelated changes and secrets.
-- Run the repository's required checks.
-- Create small ordered commits when the repository workflow allows it.
-- Open a draft pull request. Never merge or deploy from this workflow.
-- Link the configured tracker issue using the tracker's supported pull request syntax.
-- Use the configured public URL form, normally `https://github.com/{owner}/{repo}/pull/{number}`.
-- Include the repro steps, root cause, test result, before and after evidence, and blast-radius checks.
-- Run the pull request text and all Slack updates through pstack's `unslop` skill.
+- 無関係な変更やシークレットがないか最終差分をレビューする。
+- リポジトリの必須チェックを実行する。
+- リポジトリのワークフローが許す場合は、小さく順序立てたコミットを作成する。
+- ドラフトプルリクエストを作成する。このワークフローからマージやデプロイは絶対に行わない。
+- トラッカーがサポートするプルリクエスト構文を用いて、設定済みのトラッカー Issue をリンクする。
+- 設定済みの公開 URL 形式（通常は `https://github.com/{owner}/{repo}/pull/{number}`）を使用する。
+- 再現手順、根本原因、テスト結果、修正前後の証拠、影響範囲チェックを含める。
+- プルリクエスト本文とすべての Slack 更新を pstack の `unslop` スキルに通す。
 
-If pull request creation fails, do not claim success. Keep the commit or branch state in the run output and mark operations status `Fix did not land`.
+プルリクエストの作成に失敗した場合は成功と主張しない。コミットまたはブランチの状態を実行出力に保持し、運用ステータスを `Fix did not land` に設定する。
 
-On success, mark operations status `Draft pull request opened` and post one concise reply in the operations thread with the linked pull request. Do not create a second source-channel root or unprompted source reply.
+成功した場合は、運用ステータスを `Draft pull request opened` に設定し、リンクしたプルリクエストを添えて運用スレッドに簡潔な返信を1件投稿する。ソースチャンネルに2つ目のルートや自発的な返信を作成しない。
 
-## 15. Follow-ups and cleanup
+## 15. フォローアップとクリーンアップ
 
-Watch the configured operations thread for one follow-up window.
+設定済みのフォローアップウィンドウの間、設定済みの運用スレッドを監視する。
 
-- Answer a direct question from evidence already gathered.
-- Apply one concrete correction and rerun the repro once when it invalidates the setup.
-- Stay out of human coordination and side chatter.
-- Stop when asked.
+- すでに収集済みの証拠から直接の質問に回答する。
+- セットアップを無効化する指摘があった場合は、具体的な訂正を1つ適用して再現を1回だけ再実行する。
+- 人間同士の調整や雑談には関与しない。
+- 停止を求められたら停止する。
 
-Always call the control adapter's cleanup capability. Keep artifacts only as long as the configured retention policy allows.
+必ず制御アダプターのクリーンアップ機能を呼び出す。アーティファクトは設定済みの保持ポリシーが許す期間のみ保持する。
