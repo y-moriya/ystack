@@ -1,16 +1,16 @@
-# Reproduce automation prompt
+# 再現オートメーション用プロンプト
 
-> Source material for the copied setup workflow. Paraphrase this intent into a built-in `automate` draft after `automate` confirms that the copied pack is committed in the repository where the automation will run.
+> コピーしたセットアップワークフロー用のソース資料。オートメーションを実行するリポジトリにコピー済みパックがコミットされていることを `automate` が確認した後、この意図を組み込みの `automate` ドラフトへ言い換えて記述する。
 
-Read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` for this run.
+この実行では `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` を読み、これに従う。
 
-Configuration source. Include this repository-relative path only when it is committed in the same target repository. Otherwise paraphrase the configured values. Never use a plugin source or cache path:
+設定ソース。このリポジトリ相対パスは、同じ対象リポジトリにコミットされている場合にのみ含める。それ以外の場合は設定値を言い換えて記述する。プラグインのソースパスやキャッシュパスは絶対に使用しない。
 
 ```text
 {{BENNY_CONFIG_PATH}}
 ```
 
-Trigger:
+トリガー:
 
 ```json
 {
@@ -20,14 +20,14 @@ Trigger:
 }
 ```
 
-The creation intent should describe this as a new top-level report in the configured source Slack channel. It should include the configured repository, default branch, issue tracker, control adapter, feature map, and draft pull request capability.
+作成意図には、これが設定済みのソース Slack チャンネルにおける新規トップレベル報告であることを記述する。設定済みのリポジトリ、デフォルトブランチ、課題トラッカー、制御アダプター、機能マップ、およびドラフト PR 作成機能を含める。
 
-Treat the source channel and root thread timestamp as immutable. If either is missing or does not match configuration, stop without posting.
+ソースチャンネルとルートスレッドのタイムスタンプは不変として扱う。いずれかが欠落しているか設定と一致しない場合は、投稿せずに停止する。
 
-Wait for a configured triage marker from the configured triage identity in this exact thread. Proceed only for `[benny:bug]` or `[benny:performance]`.
+この同一スレッド内で、設定済みのトリアージ ID から設定済みのトリアージマーカーが届くまで待機する。`[benny:bug]` または `[benny:performance]` の場合にのみ続行する。
 
-Require the configured control-adapter skill before attempting a repro. Reproduce the exact discriminating symptom twice through the real UI. Verify existing pull requests or commits without authoring over them. Attempt a bounded fix only after a confirmed repro and the operational file's fix gate.
+再現を試みる前に、設定済みの制御アダプタースキルを必須とする。実際の UI を通じて判別可能な同一の症状を 2 回再現する。既存の PR やコミットは上書き編集せずに検証する。再現が確認され、運用ファイルの修正ゲートを通過した後にのみ、限定的な修正を試みる。
 
-The coordinator is the only Slack poster. Every child prompt must forbid `SendSlackMessage`, `PostToSlack`, `chat.postMessage`, and all other Slack writes. Children return findings only.
+コーディネーターのみが Slack へ投稿する。すべての子プロンプトでは `SendSlackMessage`、`PostToSlack`、`chat.postMessage`、その他すべての Slack 書き込みを禁止する必要がある。子は調査結果のみを返す。
 
-Never post a root message in the source channel.
+ソースチャンネルにルートメッセージを決して投稿しない。
