@@ -1,104 +1,103 @@
 ---
 name: automate-me
-description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via create-skill + unslop, optionally pulling fresh evidence from recent transcripts."
+description: "\"automate me\"、\"create/update/refresh my -mode skill\"、\"turn/capture my preferences or working style into a skill\"、またはエージェントにユーザーの作業スタイルへ従わせたい場合に使用する。create-skill と unslop を用いて個人用 -mode スキルを下書きまたは改訂し、必要に応じて最近のトランスクリプトから新たな証拠を取得する。"
 disable-model-invocation: true
 ---
 
 # Automate me
 
-A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
+ユーザーの作業慣習を、エージェントが従うスキルへと変換するガイド付きフローである。出力は、ユーザーに合わせて調整された1つの `-mode` スキル（例: `jay-mode`、`priya-mode`）である。
 
-This skill orchestrates three others: an inline mining pass (see step 1), Cursor's built-in `create-skill` (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
+このスキルは、インラインのマイニングパス（ステップ1参照）、Cursor 組み込みの `create-skill`（作成）、**unslop** スキル（文章規律）の3つを統括する。これらを順序立てて実行するものであり、置き換えるものではない。
 
-## Flow
+## フロー（Flow）
 
-### 0. Check for an existing skill
+### 0. 既存スキルの確認
 
-Look recursively for `.cursor/skills/**/*-mode/SKILL.md` and `~/.cursor/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.cursor/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `AskQuestion` (unless they already said "update my skill" or similar):
+ユーザーのハンドルに一致する `.cursor/skills/**/*-mode/SKILL.md` と `~/.cursor/skills/*-mode/SKILL.md` を再帰的に探す。モードスキルは最上位階層だけでなく、個人用カテゴリディレクトリ（`.cursor/skills/<handle>/`）に置かれることもある。既存スキルが見つかった場合は（ユーザーがすでに「スキルを更新して（"update my skill"）」等と指示している場合を除き）、`AskQuestion` で意図を確認する。
 
-- Update the existing skill (default for repeat runs)
-- Start fresh (rare, ask why before doing it)
+- 既存スキルを更新する（再実行時のデフォルト）
+- 新規に作り直す（稀なケースであり、実行前に理由を尋ねる）
 
-Update mode changes the rest of the flow:
-- Step 1 mines only history since the skill was last edited (`git log -1 --format=%cI <path>`).
-- Step 2 asks what's changed or missing, not what to capture from zero.
-- Step 4 edits the existing file in place. Preserve sections the user hasn't contradicted. Revise ones with new evidence. Add new sections only for genuinely new rules.
+更新モードでは以降のフローが次のように変わる。
+- ステップ1では、そのスキルが最後に編集されて以降の履歴のみをマイニングする（`git log -1 --format=%cI <path>`）。
+- ステップ2では、ゼロから聞き出すのではなく、何が変化したか・何が不足しているかを尋ねる。
+- ステップ4では、既存ファイルを直接編集する。ユーザーが否定していないセクションは保持し、新たな証拠があるセクションを改訂し、真に新しいルールがある場合のみ新規セクションを追加する。
 
-### 1. Mine their history
+### 1. 履歴のマイニング
 
-Locate the active workspace's transcripts before fanning out. The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
+ファンアウトする前に、アクティブなワークスペースのトランスクリプトの場所を特定する。システムプロンプトがワークスペースの `agent-transcripts/` ディレクトリを指定している。そのパスのみを使う。`~/.cursor/projects/*/` を横断して glob 検索してはならない。ワークスペース境界を越えて無関係なプロジェクトのプライベートチャットを読むことになるためである。
 
-Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
+そのスコープ内の最近のエージェント会話を調査し、反復するパターンを探す。履歴のスライス（例: 直近2〜4週間を、十分な材料が含まれるように3つのスライスに分割）ごとに複数のサブエージェントを並列実行する。各サブエージェントの推論レベルは **poteto-mode** スキルの Subagents セクションに従って選定する。各スライス担当のマイニングサブエージェントは、親から渡されたワークスペース固有パスのトランスクリプトを読み、以下のシグナルを探し、見つけたパターンの短い構造化リストを証拠ポインタ付きで返す。探索対象となるデフォルトのシグナルは次の通りである。
 
-- Response preferences (length, tone, format, "dumb it down" corrections)
-- Delegation habits (subagents, models, specialized workflows, parallelism)
-- Verification posture (what "done" means, unit tests vs live repro, reviewers)
-- Code and prose discipline (style, principles cited, lint/format tools)
-- Process conventions (worktrees, commits, PRs, review/merge tooling)
-- Meta preferences (fixing skills mid-task, proposing new ones)
+- 応答の好み（長さ、トーン、形式、「わかりやすく噛み砕いて」といった修正指示）
+- 委譲の習慣（サブエージェント、モデル、専用ワークフロー、並列実行）
+- 検証姿勢（「完了」の定義、ユニットテスト対ライブ再現、レビュアー）
+- コードと文章の規律（スタイル、参照する原則、lint/format ツール）
+- プロセス慣習（worktree、コミット、PR、レビュー・マージツール）
+- メタな好み（作業途中でのスキル修正、新スキルの提案）
 
-Cross-check across slices before elevating a signal. Patterns seen in 2+ slices are high-confidence. Lone signals are weak and usually get dropped.
+シグナルを昇格させる前にスライス間で照合する。2つ以上のスライスで観測されたパターンは信頼度が高い。単独のシグナルは弱く、通常は除外する。
 
-### 2. Ask the user directly
+### 2. ユーザーへ直接質問する
 
-Mining misses intent that hasn't come up yet. Use the `AskQuestion` tool (structured multi-choice) rather than asking the user to type from scratch.
+マイニングだけでは、まだ会話に出ていない意図を取りこぼす。ユーザーに一から文章を入力させるのではなく、`AskQuestion` ツール（構造化複数選択）を使う。
 
-Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
+形式は、各4〜6個の選択肢を持つ質問を1〜2問とし、カテゴリ質問には `allow_multiple: true` を設定する。まず広い質問（「どの領域が最も重要ですか？」）から始め、選択された領域について具体的な選択肢で掘り下げる。構造化質問のラウンドの後、選択肢から漏れた内容を拾うために自由記述のチャット質問を1回行う。
 
-Don't dump 20 questions.
+20個も質問を浴びせないこと。
 
-### 3. Cluster findings
+### 3. 発見事項のクラスタリング
 
-Group the combined signals into sections. Common ones (use only what applies):
+統合したシグナルをセクションごとにグループ化する。一般的なセクションは次の通りである（該当するものだけを使う）。
 
-- **Response style**: length, tone, format.
-- **Autonomy**: how much to do without asking, MCP tool use.
-- **Understand first**: which skills to reach for when scoping or investigating a change.
-- **Subagents**: default, parallelism, model-to-task, specialized workflows.
-- **Prose / code discipline**: principles, lint tools, style guides.
-- **Review and verify**: repro posture, verification skills, live-testing tools.
-- **Process**: git worktrees, commits, PRs, review/merge tooling.
-- **Skills**: skill-authoring habits, fix-the-skill-first, proposing new skills.
+- **Response style**: 長さ、トーン、形式。
+- **Autonomy**: 確認なしでどこまで進めるか、MCP ツールの使用。
+- **Understand first**: 変更のスコープ把握や調査でどのスキルを使うか。
+- **Subagents**: デフォルト設定、並列実行、タスクごとのモデル選定、専用ワークフロー。
+- **Prose / code discipline**: 原則、lint ツール、スタイルガイド。
+- **Review and verify**: 再現姿勢、検証スキル、ライブテストツール。
+- **Process**: git worktree、コミット、PR、レビュー・マージツール。
+- **Skills**: スキル作成習慣、まずスキルを直す姿勢、新スキル提案。
 
-The **poteto-mode** skill shows the shape. Read it for granularity. Don't copy its content. The user's rules are not the same as poteto-mode's.
+**poteto-mode** スキルがその型を示している。粒度の参考として読むこと。ただし内容はコピーしない。ユーザーのルールは poteto-mode のルールとは異なる。
 
-### 4. Draft the skill
+### 4. スキルの下書き
 
-Use Cursor's built-in `create-skill` skill to author the skill. Placement:
+Cursor 組み込みの `create-skill` スキルを使ってスキルを作成する。配置と記述は次の通りにする。
 
-- Path: preserve an existing mode skill's category. For a new mode, use `.cursor/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.cursor/skills/<handle>-mode/SKILL.md` in the project (or `~/.cursor/skills/<handle>-mode/` if the user prefers a personal skill).
-- Handle: the user's first name or chosen identifier.
-- Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
-- Frontmatter formatting: follow `create-skill`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
+- パス: 既存のモードスキルのカテゴリを維持する。新しいモードの場合は、リポジトリにそのハンドル用の個人カテゴリが確立されていれば `.cursor/skills/<handle>/<handle>-mode/SKILL.md` を使う。そうでなければ、プロジェクト内の `.cursor/skills/<handle>-mode/SKILL.md` をデフォルトとする（ユーザーが個人用スキルを望む場合は `~/.cursor/skills/<handle>-mode/`）。
+- ハンドル: ユーザーの名（ファーストネーム）または指定した識別子。
+- Frontmatter の `description`: 「コードを書く」「PR をレビューする」といった汎用キーワードではなく、ユーザーの名前 + `/<handle>-mode` + 「その人のスタイルで作業する」といった語でトリガーさせる。
+- Frontmatter の書式: `create-skill` の YAML ルールに従う。`description` は1つの YAML スカラーに保つ。句読点や折り返しが必要な場合はクォートするか、`description: >-` とインデントされた継続行を使う。
+- Frontmatter の `disable-model-invocation: true` をデフォルトにする。ユーザーが毎ターン自分のモードを自動適用したいと明示した場合のみ外す。
 
-### 5. Iterate on prose
+### 5. 文章の推敲
 
-Apply the **unslop** skill and `create-skill`'s writing guidelines to every line.
+**unslop** スキルと `create-skill` の執筆ガイドラインをすべての行に適用する。
 
-Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
+下書きをユーザーに提示し、フィードバックを受ける。複数回の反復を前提とする。容赦なく削る。モードスキルはマニュアルではない。
 
-### 6. Land it
+### 6. マージする
 
-Work in a worktree off main. Commit and open a PR. Don't push to main directly.
+`main` から分岐した worktree で作業する。コミットして PR を開く。`main` へ直接プッシュしない。
 
-## Guardrails
+## ガードレール（Guardrails）
 
-- **Don't overfit to one conversation.** A preference stated once and contradicted another time is noise. Require multiple instances before codifying it.
-- **Don't be clever.** Restating other skills' contents, inventing metaphors, or writing "poetic" prose for an agent reader is cost without benefit. Keep it operational.
-- **Reference, don't inline.** Other skills the user relies on should appear as path references, not pasted excerpts. Same for any principle docs they maintain elsewhere.
-- **Keep sections minimal.** Only add a section if the user has a specific, non-default rule there. "Communicate clearly" is not a section. "Short paragraphs. Tables when comparing options. Bullets only when items are genuinely parallel." is.
-- **Name conventions generic.** Use "the user" or "the human" in imperatives, not the author's first name.
-- **Don't force symmetry.** If a user has no process rules worth writing down, skip the Process section entirely.
+- **1つの会話に過剰適合させない。** 1度だけ述べられ、別の機会に否定された好みはノイズである。成文化する前に複数回の出現を要求する。
+- **気の利いた表現を狙わない。** 他スキルの内容の言い換え、比喩の創作、エージェント読者向けの「詩的な」文章は利益のないコストである。実務的に保つ。
+- **インライン展開せず参照する。** ユーザーが頼りにしている他スキルは抜粋を貼り付けずパス参照として記載する。外部で管理している原則ドキュメントも同様である。
+- **セクションを最小限に保つ。** ユーザーがその領域で明確かつデフォルト以外のルールを持っている場合のみセクションを追加する。「明確に伝える」はセクションにならない。「段落は短く。選択肢を比較するときは表。項目が真に並列なときのみ箇条書き。」はセクションになる。
+- **呼称を汎用化する。** 命令文では作成者のファーストネームではなく、「ユーザー」または「人間」を使う。
+- **対称性を強制しない。** ユーザーに書き留めるべきプロセスルールがないなら、Process セクションごと省く。
 
-## Evaluation
+## 評価（Evaluation）
 
-A `-mode` skill is subjective output. A `create-skill`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
+`-mode` スキルは主観的な成果物である。`create-skill` 流のテスト・反復ベンチマークループはここでは有用でない。ユーザーと感覚合わせをする。「自分らしさが出ているか」「抜け漏れはないか」を確認し、問題なければ出荷する。
 
-Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
+実運用でスキルのトリガー精度が問題になった場合のみ、description 最適化ループを実行する。
 
-## When not to use
+## 使わない場合（When not to use）
 
-- User wants a task-specific skill (not working conventions): `create-skill` alone, no mining required.
-- User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
-
+- ユーザーが作業慣習ではなくタスク特化スキルを求めている場合: マイニング不要で `create-skill` のみを使う。
+- ユーザーが1つの狭いワークフロー（例: 「私のコミットメッセージの書き方」）を保存したい場合: それは通常のスキルであり、モードスキルではない。
