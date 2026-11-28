@@ -1,13 +1,13 @@
 ---
 name: principle-foundational-thinking
-description: "Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious."
+description: "ロジックを書く前に適用する。中核となる型とデータ構造の選定、足場（scaffold）と機能実装の順序付け、並行アクター間で何を共有するかを考える。データ構造を正しく設計すれば、後続のコードは自明になる。"
 disable-model-invocation: true
 ---
 
-# Foundational Thinking
+# 基礎的思考（Foundational Thinking）
 
-Get the data shape right before writing logic. Define core types early, trace every access pattern, and choose structures that match the dominant paths. DRY the structure, not every line.
+ロジックを書く前にデータ構造（data shape）を正しく定める。早い段階で中核となる型を定義し、すべてのアクセスパターンを追跡して、主要な処理経路に合う構造を選ぶ。すべての行ではなく構造を DRY に保つ。
 
-Before sharing state between actors, ask what happens if another actor modifies it concurrently. If the answer is not "nothing", isolate.
+アクター間で状態を共有する前に、別のアクターが同時に変更したら何が起きるかを問う。答えが「何も起きない」でないなら分離する。
 
-Scaffold first. Whatever helps every later phase (CI, tests, shared types) goes first, after removing dead code. Keep commits small and single-purpose.
+足場（scaffold）を先に整える。不要コードを削除した上で、後続のすべてのフェーズを助けるもの（CI、テスト、共有型）を最初に配置する。コミットは小さく単一目的に保つ。
