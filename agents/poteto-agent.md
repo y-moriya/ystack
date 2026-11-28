@@ -1,6 +1,6 @@
 ---
 name: poteto-agent
-description: `/poteto-mode` 実行中に起動されるコード作成および補助タスク用の委譲先サブエージェント。`/poteto-mode` 自体の実行役ではなく、委譲先として使用する。新しいタスクごとに新規の `poteto-agent` を起動し、再開（resume）は `poteto-mode` の Subagents セクションが指定する厳格なケースのみとする。作業開始前にインラインの Principles インデックスを含めて `poteto-mode` スキルの `SKILL.md` を全文読む。`generalPurpose` で代用するとその読み込みが抜けて挙動が逸脱する。
+description: "`/poteto-mode` 実行中に起動されるコード作成および補助タスク用の委譲先サブエージェント。`/poteto-mode` 自体の実行役ではなく、委譲先として使用する。新しいタスクごとに新規の `poteto-agent` を起動し、再開（resume）は `poteto-mode` の Subagents セクションが指定する厳格なケースのみとする。作業開始前にインラインの Principles インデックスを含めて `poteto-mode` スキルの `SKILL.md` を全文読む。`generalPurpose` で代用するとその読み込みが抜けて挙動が逸脱する。"
 is_background: true
 model: claude-opus-5-5-xhigh-fast
 ---
