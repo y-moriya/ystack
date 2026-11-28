@@ -1,47 +1,47 @@
-# Notes verification map
+# Notes 検証マップ（Notes verification map）
 
-This directory is the maintained source for verifying the user-facing behavior of Notes. Read the index before driving the app, then use the matching feature file as the recipe.
+このディレクトリは Notes のユーザー向け挙動を検証するための保守対象ソースである。アプリを駆動する前にこの索引を読み、該当する機能ファイルをレシピとして使う。
 
-## Baseline preconditions
+## ベースライン前提条件
 
-- Launch Notes at `http://127.0.0.1:4173` with a disposable data directory.
-- Set `NOTES_DATA_DIR=/tmp/notes-verify-$RUN_ID` so concurrent runs do not share state.
-- Seed notes titled `Quarterly plan` and `Grocery list`.
-- Put `control-notes` and the `notes` CLI on `PATH`.
-- Run `control-notes doctor` and require the expected URL, data directory, and build revision.
-- Never drive an instance that was not started by this verification run.
+- 使い捨てのデータディレクトリを用いて `http://127.0.0.1:4173` で Notes を起動する。
+- 並列実行間で状態を共有しないよう `NOTES_DATA_DIR=/tmp/notes-verify-$RUN_ID` を設定する。
+- `Quarterly plan` と `Grocery list` というタイトルのノートをシード投入する。
+- `control-notes` と `notes` CLI に `PATH` を通す。
+- `control-notes doctor` を実行し、期待する URL、データディレクトリ、ビルドレビジョンであることを要求する。
+- この検証実行で起動したものではないインスタンスを駆動してはならない。
 
-## Driving conventions
+## 駆動規約
 
-- Start every recipe from the baseline state unless its preconditions say otherwise.
-- Prefer ARIA roles and accessible names over CSS selectors or DOM position.
-- Treat every command as literal. Keep quoted names and flags unchanged.
-- Run browser actions through `control-notes browser`.
-- Run terminal actions through `control-notes cli -- <command>`.
-- Restore seeded data after a mutation. Do not remove proof artifacts during cleanup.
+- 前提条件に別段の記載がない限り、すべてのレシピはベースライン状態から開始する。
+- CSS セレクタや DOM 位置よりも ARIA ロールとアクセシブルネームを優先する。
+- すべてのコマンドは文字通りに扱う。クォートされた名前やフラグを変更しない。
+- ブラウザ操作は `control-notes browser` を通して実行する。
+- 端末操作は `control-notes cli -- <command>` を通して実行する。
+- 変更操作の後はシードデータを復元する。クリーンアップ中に証明アーティファクトを削除してはならない。
 
-## Proof and skip reporting
+## 証明とスキップ報告
 
-- Capture the user action and the resulting state, not only the final screen.
-- UI proof includes an ARIA snapshot and a screenshot with the app identity visible.
-- CLI proof includes the command, stdout, stderr, and exit code.
-- Mutation proof includes a read-only second view of the stored value.
-- Record the feature ID and entry point used with every artifact.
-- Report an unreachable path with the attempted command and the unmet precondition.
-- Do not report a skipped entry point as verified through a different path.
+- 最終画面だけでなく、ユーザー操作と結果状態の両方を採取する。
+- UI 証明には、ARIA スナップショットとアプリの識別表示が見えるスクリーンショットを含める。
+- CLI 証明には、コマンド、stdout、stderr、終了コードを含める。
+- 変更操作の証明には、保存された値を別の読み取り専用ビューで確認した記録を含める。
+- すべてのアーティファクトに使用した機能 ID と入り口を記録する。
+- 到達不能な経路は、試行したコマンドと満たされなかった前提条件を添えて報告する。
+- スキップした入り口を、別の経路を通じた検証済みとして報告してはならない。
 
-## Feature entry contract
+## 機能エントリ契約
 
-Each feature file starts with an H1 title and one paragraph describing the user-visible behavior. It then uses exactly four H2 sections in this order.
+各機能ファイルは、H1 タイトルとユーザーに見える挙動を説明する1つの段落で始まる。続いて、厳密に次の順序で4つの H2 セクションを使う。
 
-1. `Sub-features` lists short IDs with one line for each behavior.
-2. `How to get to it (user POV)` lists every user entry point.
-3. `Driving it with <harness>` starts with `Preconditions:` and uses labeled bullets that pair each user action with an exact command and observable result.
-4. `Gotchas` lists traps that can waste or invalidate a verification run.
+1. `Sub-features` は短い ID と各挙動の1行説明を列挙する。
+2. `How to get to it (user POV)` はすべてのユーザー入り口を列挙する。
+3. `Driving it with <harness>` は `Preconditions:` で始まり、各ユーザー操作と正確なコマンドおよび観測結果を対にしたラベル付き箇条書きを使う。
+4. `Gotchas` は検証実行を浪費または無効化しうる落とし穴を列挙する。
 
-Keep implementation details out of the map. Name only user paths, stable handles, required state, commands, and observable proof.
+マップに実装詳細を持ち込まない。ユーザー経路、安定したハンドル、必要な状態、コマンド、観測可能な証明のみを記載する。
 
-## Features
+## 機能一覧
 
-- [Create a note](./create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
-- [Search notes](./search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
+- [Create a note](./create-note.md) はブラウザと CLI での作成、キャンセル、永続化、クリーンアップを扱う。
+- [Search notes](./search.md) は一致・空・クリア状態を含むツールバー、キーボード、CLI 検索を扱う。

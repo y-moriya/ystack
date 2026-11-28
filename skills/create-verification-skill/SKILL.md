@@ -1,44 +1,44 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+description: "任意の言語、フレームワーク、プラットフォームで、ユーザーと同じようにアプリを駆動するプロジェクトローカルの検証スキルを生成する。/create-verification-skill、\"make a control skill for this repo\"、またはプロジェクトに UI/CLI/サービス挙動を証明するスクリプト手段がない場合に使用する。"
 disable-model-invocation: true
 ---
 
-# Create a verification skill
+# 検証スキルを作成する（Create a verification skill）
 
-Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`.cursor/skills/verify-<app>/`) tailored to the repo. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
+まともなプロジェクトには、実際のアプリを駆動して挙動を証明するスクリプト化された手段（起動し、ユーザーと同じ方法で機能を動かし、証拠を採取する仕組み）が不可欠である。このスキルは、それをリポジトリに合わせたプロジェクトローカルスキル（`.cursor/skills/verify-<app>/`）として生成する。生成物の読み手は人間ではなく次のエージェントである。そのアプリを一度も見たことがないエージェントが、タスクの途中で予備知識なしに読む前提で書く。
 
-## 1. Interview the repo, not the user
+## 1. ユーザーではなくリポジトリに聞き取る
 
-Answer these from the codebase and only ask the user what you cannot observe:
+以下の項目はコードベースから答えを導き出し、観測できないことだけをユーザーに尋ねる。
 
-- **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
-- **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
-- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
-- **Observe:** what evidence can be captured? Screenshots, terminal transcripts, response bodies, logs, exit codes, DB state.
-- **Isolate:** can two instances run side by side (ports, data dirs, profiles)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session.
+- **接点（Surface）:** ユーザーが実際に触れるのは何か。Web UI、CLI/TUI、デスクトップアプリ、API、モバイルアプリ、ライブラリのどれか。リポジトリに複数ある場合は主要なものを1つ選び、残りを併記する。
+- **起動（Run）:** ローカルでアプリはどう起動するか。リポジトリ自身に文書化された開発コマンド（package scripts、Makefile、README のクイックスタート）を優先する。ポート、環境変数、シードデータ、認証情報も把握する。
+- **駆動（Drive）:** エージェントがプログラムからどう操作できるか。既存のハーネス（Playwright/Cypress スペック、expect スクリプト、PTY ヘルパー、curl 可能なエンドポイント、デバッグポート）を最優先する。それがない場合のみ汎用レシピ（Web と Electron ならブラウザ/CDP、CLI/TUI なら tmux/PTY ハーネス、サービスなら素の HTTP）を選ぶ。
+- **観測（Observe）:** どんな証拠を採取できるか。スクリーンショット、端末トランスクリプト、レスポンスボディ、ログ、終了コード、DB 状態などを確認する。
+- **分離（Isolate）:** ポート、データディレクトリ、プロファイルを分けて2つのインスタンスを並走できるか。できない場合は生成するスキルにその旨を明記する。共有インスタンスを二重駆動してユーザーのセッションを壊すより、拒否するほうがよい。
 
-If the checkout doesn't build or start as-is, fix that first (or report it precisely) before generating; a skill written against a broken base teaches wrong steps. When an irrelevant missing asset blocks startup (a static dir the API never serves, a sample config), the generated skill may create it, clearly marked as verification scaffolding, and remove it in cleanup.
+チェックアウト状態のままではビルドや起動ができない場合、生成前にまずそれを直す（または正確に報告する）。壊れた土台に向けて書かれたスキルは誤った手順を教えてしまう。起動を阻むのが無関係なアセット欠損（API が提供しない静的ディレクトリやサンプル設定など）である場合は、生成するスキル内で検証用の足場（scaffolding）として一時作成し、クリーンアップで削除する旨を明記してよい。
 
-## 2. Generate the skill
+## 2. スキルを生成する
 
-Write `.cursor/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it — without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
+YAML frontmatter（`name: verify-<app>` と、アプリ名・接点・使用タイミングを明記した `description`。frontmatter がないとスキルとして登録されない）と以下のセクションを備えた `.cursor/skills/verify-<app>/SKILL.md` を作成する。各セクションは調査で実際に確認した事実のみに基づき、プレースホルダを残さない。
 
-- **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Launch must reach a usable state from an empty data dir, including any migrations and seed data. Ready means usable, not just that a process answers. A database health check can pass while its init scripts are still running. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary (or install deps) once, then start each drive in its own isolated PTY or tmux session.
-- **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
-- **Drive:** the harness recipe with real selectors/commands from this repo, not examples. Prefer stable handles (ARIA labels, data attributes, prompt strings, route paths) over coordinates and tab order.
-- **Evidence:** what to capture for a proof and where it goes. State the proof standards: exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state, not just the final screen; verify side effects (files written, rows inserted, messages sent) alongside what's visible; mocks only where a production boundary already isolates the external system. When the safe path is a dry-run or test mode, verify what it actually skips by observing (files, network, git refs) rather than trusting its name: some dry-runs still touch the network or open a browser.
-- **Cleanup:** how to tear down instances the run created. Never kill by process name; kill what you started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
-- **Helpers:** any script the skill ships is executable and its invocation is shown in the skill body. A helper the reader has to reverse-engineer is not a helper.
+- **Launch:** 検証用にアプリを起動する正確なコマンドと、準備完了の判定方法（ログ行やプロンプト）。Launch は空のデータディレクトリからマイグレーションやシードデータ投入を含め、利用可能な状態に到達しなければならない。準備完了とはプロセスが応答することではなく利用可能であることを指す。初期化スクリプトがまだ走っている最中でも DB のヘルスチェックが通ることがあるため注意する。終了手順（teardown）も含める。常駐サーバーを持たない短命な CLI や TUI では、1度バイナリをビルド（または依存をインストール）し、各駆動を専用の分離された PTY または tmux セッションで起動する形を Launch とする。
+- **Doctor:** 「このインスタンスは駆動する価値があるか」（プロセス稼働、正しいバージョン/ビルド、自プロセスのポート占有、認証有効）に答える読み取り専用チェックを1つ用意する。何かおかしいと感じたとき、エージェントは最初にこれを実行する。
+- **Drive:** 例示ではなく、このリポジトリの実際のセレクタやコマンドを使ったハーネスレシピを記述する。座標やタブ順よりも安定したハンドル（ARIA ラベル、data 属性、プロンプト文字列、ルートパス）を優先する。
+- **Evidence:** 証明のために何を採取し、どこへ保存するかを定める。証明基準を明記する。内部セッターやテスト専用エンドポイントではなく実際のユーザー経路を通すこと、最終画面だけでなく操作と結果状態の両方を採取すること、画面上の表示とあわせて副作用（書き込まれたファイル、挿入された行、送信されたメッセージ）を検証すること、そしてモックは本番境界ですでに外部システムが分離されている箇所に限定すること。安全な経路としてドライランやテストモードを使う場合は、名前を鵜呑みにせず実際に何がスキップされるか（ファイル、ネットワーク、git refs）を観測して確認する。ドライランでもネットワークに触れたりブラウザを開いたりするものがあるためである。
+- **Cleanup:** その実行で作成したインスタンスをどう落とすかを定める。プロセス名で kill してはならず、自分が起動したものだけを kill する。Cleanup はインスタンスと一時状態を削除するが、証拠は決して消さない。証明アーティファクトはスキルが指定する場所に teardown 後も残す。
+- **Helpers:** スキルが同梱するスクリプトはすべて実行可能にし、呼び出し方をスキル本文に示す。読み手がリバースエンジニアリングしなければならないヘルパーはヘルパーではない。
 
-## 3. Seed the feature map
+## 3. 機能マップの初期種（シード）を作る
 
-Create `.cursor/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+`.cursor/skills/verify-<app>/features/README.md` と、特定できるユーザー向け機能ごとに1つのファイルを作成する（最初はルート、コマンド、メニュー、ドキュメントから上位3〜5個を目安にする）。[`references/feature-map-example/`](references/feature-map-example/) の構成にならい、README の索引と機能別ファイルを用意する。各ファイルはユーザー視点で「その機能は何か」「どう到達するか」「ハーネスでどう駆動するか」「動作を証明する観測可能な終了状態は何か」に答える。4つの H2 は `Sub-features`、`How to get to it (user POV)`、`Driving it with <harness>`、`Gotchas` である。あるジャーニーに必要な前提条件がシードデータに欠けている場合、そのジャーニーは失敗として報告し、理由を該当機能の `Gotchas` に記す。通すためにジャーニーを弱めてはならない。このマップはリポジトリで保守される検証の一次情報源である。マップに別の入り口が載っているのに都合のよい1つの入り口だけを駆動した証明は不完全である。
 
-## 4. Prove the generated skill before handing it over
+## 4. 引き渡す前に生成したスキル自身を証明する
 
-Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location — a cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable. If you proved it in a stand-in for the real target (a container in place of a fresh VM, a local stack in place of a remote one), list every setup step the stand-in did that the target will not. Those steps stay unverified until a run on the real target covers them.
+生成したスキル自身の手順を端から端まで1度通す。Launch、Doctor、マップされた1つの機能の駆動（1つで十分であり、残りを後から網羅するためにマップがある）、Evidence の採取、Cleanup まで実行する。Cleanup の後に、指定された場所に証拠がまだ残っているか確認する。証拠を消してしまうクリーンアップはこのステップで不合格となる。失敗した箇所は修正し、失敗した反復のたびに生成された Cleanup も実行してプロセスやポートを取り残さないようにする。1度も実行していない生成スキルは下書きであって成果物ではない。本番対象の代わり（新しい VM の代わりのコンテナ、リモート環境の代わりのローカルスタックなど）で証明した場合は、代替環境が行ったが本番対象では行われないセットアップ手順をすべて列挙する。それらの手順は本番対象での実行で覆われるまで未検証のままとする。
 
-## 5. Offer the maintenance loop
+## 5. 保守ループを提案する
 
-Point the user at `/maintain-verification-skill` for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+アプリの変化に合わせてマップを誠実に保ち続ける手段として、ユーザーに `/maintain-verification-skill` を案内する。頻度の提案は求められた場合のみ行う。
