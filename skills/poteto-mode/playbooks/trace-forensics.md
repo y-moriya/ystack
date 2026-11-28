@@ -1,14 +1,14 @@
 ### Trace forensics
 
-**You own the diagnosis from the artifact.**
+**アーティファクトに基づく診断に責任を持つ。**
 
-Distinct from **Runtime forensics**, which instruments the live process. Here the capture already exists. The artifact is a fixed dataset, read it, don't re-run it. Keep tooling generic: a DevTools or trace parser for cpuprofile and `.json.gz`, a text editor for a spindump, your heap tooling for a heapsnapshot.
+稼働中のプロセスを計装する **Runtime forensics** とは異なる。ここではキャプチャがすでに存在する。アーティファクトは固定されたデータセットであり、再実行するのではなくそれを読む。ツールは汎用的なものに保つ：cpuprofile と `.json.gz` には DevTools またはトレースパーサー、spindump にはテキストエディタ、heapsnapshot にはヒープ解析ツールを使う。
 
-1. Identify the format and load it with the right tool. Parse large artifacts in a subagent (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
-2. Transform the raw artifact into a form you can query. Dump the trace or heap snapshot into sqlite, one row per sample, frame, or node. Reach the queryable shape before you read.
-3. Narrow to the cause. Query for the frames that hold the most time and walk the call tree to the hot path. For a leak, follow the retainer chain from the leaked object to a GC root. For a spindump, find the thread stuck on-CPU or blocked and its wait reason.
-4. Attribute to source. Map the hot frame to file, symbol, and line via the artifact's own symbols. A frame with no source mapping is not yet a diagnosis. Resolve the symbols, or say plainly the artifact does not carry them.
-5. If you have a paired capture, diff the before and after artifacts to confirm. Otherwise, mark the finding as the strongest hypothesis the artifact supports, not a confirmed cause.
-6. Hand back a cited diagnosis, no fix unless asked. Route to Bug fix or Perf issue once the cause is known. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only forensics`.
+1. フォーマットを特定し、適切なツールで読み込む。大きなアーティファクトはサブエージェントで解析し（**principle-guard-the-context-window** スキル）、要約した発見事項だけをメインスレッドに残す。Subagents セクションに従って、各サブエージェントの推論レベルを作業内容に合わせて選ぶ。
+2. 生のアーティファクトをクエリ可能な形式に変換する。トレースやヒープスナップショットを sqlite にダンプし、サンプル・フレーム・ノードごとに1行とする。中身を読む前にクエリ可能な形に整える。
+3. 原因を絞り込む。最も多くの時間を占めるフレームをクエリし、コールツリーをたどってホットパスを特定する。リークの場合は、リークしたオブジェクトから GC ルートへの保持チェーンをたどる。spindump の場合は、on-CPU でスタックしているスレッドまたはブロックされているスレッドとその待機理由を特定する。
+4. ソースコードへ帰属させる。アーティファクト自身のシンボル情報を使って、ホットフレームをファイル・シンボル・行番号に対応付ける。ソースへの対応付けがないフレームはまだ診断とは言えない。シンボルを解決するか、アーティファクトがシンボルを持っていないことを明記する。
+5. 対になるキャプチャがある場合は、前後のアーティファクトを比較（diff）して裏付ける。ない場合は、発見事項を確定した原因ではなく、アーティファクトが支持する最も有力な仮説として明記する。
+6. 求められない限り修正は行わず、根拠付きの診断結果を返す。原因が判明したら Bug fix または Perf issue へルーティングする。スループットチェックポイントは1行のままにする：`throughput checkpoint: n/a, read-only forensics`。
 
-**Reply:** the artifact and format, the reduced finding, the source location, the artifact paths, and whether a paired capture confirmed it.
+**回答：** アーティファクトとフォーマット、要約した発見事項、ソース箇所、アーティファクトのパス、対になるキャプチャで裏付けられたかどうか。

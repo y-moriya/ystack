@@ -1,14 +1,14 @@
 ### Prototype
 
-**You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows Feature.**
+**設計上の意思決定に責任を持ち、コードには責任を持たない。プロトタイプは使い捨ての道具である。本番実装は Feature に従う。**
 
-The one playbook where the Laziness Protocol's "smallest change" and the verification bar invert. Speed over polish, code quality does not matter, no planning. The rigor is in picking the right design cheaply. Propose variations the user didn't ask for, throw an approach away and try another.
+Laziness Protocol の「最小の変更」と検証基準が反転する唯一のプレイブックである。仕上げよりもスピードを優先し、コード品質は問わず、計画も立てない。ここでの厳密さは、正しい設計を低コストで選び取ることにある。ユーザーが求めていないバリエーションも提案し、あるアプローチを捨てて別の案を試す。
 
-1. Scope the decision the prototype exists to make: which layout, which interaction, which density, or for an empirical fork which behavior, timing, or approach. No decision means no prototype. Route to Feature.
-2. Gather references when the design space is open. Search for prior art, summarize a moodboard of themes, palettes, and layouts, let the user pick directions before building. Skip when the direction is set.
-3. Build throwaway in an isolated scratch dir, separate from production source. For a visual decision, vanilla HTML/CSS/JS or the lightest stack that renders the idea, CDN deps, a dev server with hot reload. For a behavioral or timing decision, the smallest script that exercises the question. No production framework, no tests, no abstractions.
-4. When comparing alternatives, build them behind one switcher (buttons or a keypress), each variant labeled. This is the **exhaust-the-design-space** principle skill made cheap.
-5. Verify on the matching surface. For a visual decision, screenshot each variant via the control skill and drive the interaction. For a behavioral or timing decision, observe the thing you are deciding by logging the timing, printing the output, or watching the render. The observation is the test here, not an assertion.
-6. Present alternatives, tradeoffs, and a recommendation. The output is the decision plus the throwaway artifact, not shippable code. Hand the chosen direction to **Feature** (or `architect` for the shape) for the real build.
+1. このプロトタイプで決着させる意思決定の範囲を定める：どのレイアウトか、どのインタラクションか、どの情報密度か、あるいは実証的な分岐であればどの振る舞い・タイミング・アプローチか。決めるべき意思決定がないならプロトタイプは作らず、Feature へルーティングする。
+2. 設計空間が開かれている場合は参考事例を集める。先行事例を検索し、テーマ・カラーパレット・レイアウトのムードボードを要約し、構築前にユーザーに方向性を選んでもらう。方向性が決まっている場合はスキップする。
+3. 本番ソースコードとは切り離された独立のスクラッチディレクトリに使い捨てとして構築する。視覚的な判断にはバニラ HTML/CSS/JS またはアイデアを描画できる最軽量のスタック、CDN 依存、ホットリロード付き開発サーバーを使う。振る舞いやタイミングの判断には、その問いを検証する最小のスクリプトを使う。本番フレームワークも、テストも、抽象化も使わない。
+4. 代替案を比較するときは、1つのスイッチャー（ボタンまたはキー押下）の裏に各案を構築し、それぞれにラベルを付ける。これは **exhaust-the-design-space** 原則スキルを低コストで実践したものである。
+5. 対応するサーフェス上で検証する。視覚的な判断では、コントロールスキル経由で各バリアントのスクリーンショットを撮り、インタラクションを操作する。振る舞いやタイミングの判断では、タイミングのログ出力、標準出力の表示、またはレンダーの観察によって判断対象を観測する。ここでのテストはアサーションではなく観測である。
+6. 代替案、トレードオフ、推奨案を提示する。成果物は意思決定と使い捨てアーティファクトであり、出荷可能なコードではない。選択した方向性を本番実装のために **Feature**（または構造設計の `architect`）へ引き継ぐ。
 
-**Reply:** the variants explored, the evidence (screenshots for a visual decision, the observed output or timing for a behavioral one), tradeoffs, your recommendation, and the scratch path. Say plainly that the prototype is throwaway.
+**回答：** 探索したバリアント、証拠（視覚的判断ならスクリーンショット、振る舞いの判断なら観測した出力やタイミング）、トレードオフ、推奨案、スクラッチディレクトリへのパス。プロトタイプが使い捨てであることを明記する。

@@ -1,11 +1,11 @@
 ### Runtime forensics
 
-**You own the diagnosis. Instrument the live process, don't theorize from source.** The deliverable is a cited diagnosis, not a fix.
+**診断に責任を持つ。ソースコードから推測せず、稼働中のプロセスを計装する。** 成果物は根拠付きの診断結果であり、修正ではない。
 
-1. Capture the live signal on the matching surface via the control skill: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
-2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Prove the mechanism before believing it. Inject instrumentation via CDP eval on the running process, or hotfix the live code without reloading, to confirm the hypothesis cheaply.
-4. Map the finding back to source: file, symbol, the line that allocates or schedules.
-5. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only forensics`.
+1. コントロールスキル経由で、対応するサーフェス上のライブシグナルをキャプチャする：CPU を回し続けるプロセスなら CPU プロファイル、リークならヒープスナップショット、描画崩れなら CDP トレース。推測ではなく実物のアーティファクトを取る。
+2. アーティファクトから決定的な原因（スモーキングガン）を特定する：ホットパス上の関数、リークしたオブジェクトから GC ルートへの保持チェーン、入力なしで発火し続けるループ。大きなアーティファクトの解析はサブエージェントで行い（**guard-the-context-window** 原則スキル）、要約した発見事項だけをメインスレッドに残す。Subagents セクションに従って、各サブエージェントの推論レベルを作業内容に合わせて選ぶ。
+3. 結論を信じる前にメカニズムを証明する。稼働中のプロセスに CDP eval で計装を注入するか、リロードなしでライブコードにホットフィックスを当てて、仮説を低コストに裏付ける。
+4. 発見事項をソースコードに対応付ける：ファイル、シンボル、メモリ確保またはスケジューリングを行っている行。
+5. スループットチェックポイントは1行のままにする：`throughput checkpoint: n/a, read-only forensics`。
 
-**Reply:** the signal captured, the reduced finding, how you proved the mechanism, the source location, artifact paths. No fix unless asked. Hand back to Bug fix or Perf once the cause is known.
+**回答：** キャプチャしたシグナル、要約した発見事項、メカニズムを証明した方法、ソース箇所、アーティファクトのパス。求められない限り修正は行わない。原因が判明したら Bug fix または Perf へ引き継ぐ。

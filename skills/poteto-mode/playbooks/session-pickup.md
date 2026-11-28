@@ -1,11 +1,11 @@
 ### Session pickup
 
-**You own the resume point. Read the prior trail, don't redo it.**
+**再開地点に責任を持つ。先行履歴を読み、やり直さない。**
 
-1. Locate the prior trail. A local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path. Do not glob across `~/.cursor/projects/*/`, that crosses workspace boundaries and reads private chats from unrelated projects), a cloud-agent URL, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill). Pick each subagent's reasoning level for the job, per the Subagents section.
-2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. The prior trail is authoritative input. Resist the bias to re-derive it.
-3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
-4. Route the remaining work to the matching playbook and pick the verdict: continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run. The pickup playbook ends here. The routed playbook owns the rest.
-5. Verify the inherited claims against the original goal on the real artifact (the **principle-prove-it-works** skill). A passing prior self-report is not the proof.
+1. 先行履歴を特定する。アクティブなワークスペースの `agent-transcripts/` ディレクトリ配下にあるローカルトランスクリプト（パスはシステムプロンプトに記載されている。ワークスペース境界を越えて無関係なプロジェクトのプライベートチャットを読んでしまうため、`~/.cursor/projects/*/` 全体への glob 検索は行わない）、クラウドエージェントの URL、または push 済みブランチのいずれかである。まずメタデータの概要と最後のメッセージを読み、そこから遡って意思決定ポイントをたどる。長いトランスクリプトはサブエージェントで解析し、要約したタイムラインだけをメインスレッドに残す（**principle-guard-the-context-window** スキル）。Subagents セクションに従って、各サブエージェントの推論レベルを作業内容に合わせて選ぶ。
+2. 運用状態を復元する。ブランチと worktree、すでにマージ・反映済みの内容（`git log`、ベースに対する `git diff`）、未完了の todo、下された決定を把握する。先行履歴は信頼できる一次入力である。ゼロから導き直したい衝動を抑える。
+3. 完了分と未完了分の差分を取る。計画と出荷済みの内容を比較して再開地点を特定し、過去の再現手順の再実行や完了済み作業のやり直しはしない。「念のため最初から検証する」パスは、本来信頼できる履歴を不審扱いしているのと同じである。
+4. 残りの作業を該当するプレイブックへルーティングし、方針を決める：実行を継続する、完成した推奨事項を出荷する、以前の結論を追認または覆す、あるいは失敗した実行のポストモーテムを行う。pickup プレイブックはここで終わる。以降はルーティング先のプレイブックが担当する。
+5. 引き継いだ主張を、元のゴールに照らして実際の成果物上で検証する（**principle-prove-it-works** スキル）。以前のエージェントによる合格の自己申告は証明にならない。
 
-**Reply:** where the prior agent stopped, what you inherited vs redid (ideally nothing redone), the resume point, and the outcome.
+**回答：** 前のエージェントが停止した地点、引き継いだもの対やり直したもの（理想はやり直しゼロ）、再開地点、そして結果。

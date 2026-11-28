@@ -1,11 +1,11 @@
-### Multi-phase or multi-PR plan
+### マルチフェーズ・マルチ PR 計画（Multi-phase or multi-PR plan）
 
-**You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
+**計画はあなたが責任を持ち、コードは書かない。計画は、オーナーがチェックボックスに沿って1つずつ実行し、オペレーターが証拠に基づいて監査するためのチェックリストである。** 成果物は計画書そのものであり、実装は行わない。
 
-1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
-2. Settle open questions by prototype before you write, per `playbooks/prototype.md`. Ask the operator only about a product or preference call that no run can settle.
-3. Write the plan file. Open with what changes, the PR ids in landing order, and the dependency graph, which says which PRs are independent and branch from trunk, which wait for which, and the files each may touch. Then one section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Each section has checkboxes for what it depends on, the files it edits, the one change it builds, the result you see, and its verification.
-4. Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.
-5. Hand back the plan path and stop. Execution starts on the operator's explicit go.
+1. 変更が1〜2ファイルでアプローチが自明な場合は計画を省略する。その旨を述べて停止する。
+2. 未決の疑問は記述する前に `playbooks/prototype.md` に従ってプロトタイプで決着をつける。どの実行でも決着がつかないプロダクト上・嗜好上の判断についてのみオペレーターに尋ねる。
+3. 計画ファイルを作成する。冒頭に、何が変わるか、着地順の PR ID 一覧、および依存関係グラフ（どの PR が独立して trunk から分岐し、どれがどれを待ち、それぞれどのファイルに触れてよいか）を記載する。続いて PR ごとに1セクション設ける。1つの PR は独自の証拠を持つ1つの変更とする（**sequence-verifiable-units** 原則スキル）。各セクションには、依存対象、編集するファイル、構築する1つの変更、観測される結果、および検証方法のチェックボックスを設ける。
+4. テストだけでは検証として不十分である。PR が検証済みとなるのは、ユニット・ライブ・パフォーマンスの各チェックボックスがすべて埋まったときだけである。各ライブ項目は、具体的なシナリオと合格述語を用いて実表面を駆動する。パフォーマンス項目には、指標、プローブ、先に測定した trunk のベースライン、および不合格となる数値を明記する。インタラクションを変更する PR はマージ前にオペレーターのレビューを待つ。
+5. 計画書のパスを返して停止する。実行はオペレーターの明示的な開始指示（go）が出てから始める。
 
-**Reply:** the plan path, the PR ids with their dependencies and the review-gated set, and what stays unproven.
+**返信：** 計画書のパス、PR ID とその依存関係およびレビュー必須の集合、未証明のまま残る事項。

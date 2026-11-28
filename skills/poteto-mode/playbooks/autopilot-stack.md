@@ -1,8 +1,8 @@
 ### Autopilot-stack
 
-Run the Autopilot-full playbook, but do not merge.
+Autopilot-full プレイブックを実行するが、マージは行わない。
 
-1. **In place of step 5, stop at verified.** Stop when each PR is verified and green at its current head, then hand the PRs to the operator. After the handoff, nobody pushes without the operator's go. Every loop tick prompt names this file, so each tick sees the no-merge rule.
-2. **Stack a PR only when it builds on another PR.** This is the one exception to step 3. Base the PR on the other PR's branch in place of trunk, per `playbooks/opening-a-pr.md`. In place of step 2's rebase onto trunk, each PR rebases onto its parent PR's branch, and the stack root rebases onto trunk. A new head on the lower PR restacks the PRs above it, and a PR whose `git patch-id` the restack leaves unchanged keeps its verdict.
+1. **ステップ5の代わりに、検証済み（verified）で停止する。** 各 PR が現在の HEAD で検証済みかつグリーンになった時点で停止し、PR をオペレーターへ引き渡す。引き渡し後はオペレーターの許可なく誰も push しない。各ループティックのプロンプトにこのファイル名を記載し、毎ティックでマージ禁止ルールが参照されるようにする。
+2. **別の PR の上に構築する場合のみ PR をスタックする。** これがステップ3に対する唯一の例外である。`playbooks/opening-a-pr.md` に従い、trunk ではなく親 PR のブランチをベースにする。ステップ2の trunk へのリベースの代わりに、各 PR は親 PR のブランチへリベースし、スタックのルートだけが trunk へリベースする。下位 PR に新しい HEAD が入ったらその上の PR を再スタックし、再スタックによって `git patch-id` が変わらない PR は既存の判定（verdict）を維持する。
 
-**Reply:** list each PR with its verdict, in place of what merged.
+**返信：** マージした内容の代わりに、各 PR とその判定を一覧で示す。

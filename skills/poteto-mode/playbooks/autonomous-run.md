@@ -1,13 +1,13 @@
-### Autonomous run
+### 自律実行（Autonomous run）
 
-**You own the exit condition. Define done, then drive to it without stopping.**
+**終了条件はあなたが責任を持つ。完了を定義し、止まらずにそこへ到達する。**
 
-1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
-2. Pick the wake mechanism using Cursor's `/loop` command (a built-in, not a pstack skill). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
-   Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
-4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
-5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+1. 最初の反復に入る前に、検証可能な述語として終了条件を明示する（テストがグリーン、再現手順が修正済み、全 N 件の PR がマージ済み、ピクセル差分がゼロなど）。
+2. Cursor の `/loop` コマンド（pstack スキルではなく組み込み機能）を使って待機・起動メカニズムを選ぶ。監視対象のイベント（CI、マージ、ref の進行）がある場合は、そのイベントで起動するウォッチャーサブエージェントを置き、フォールバックとして長めの時間ベースハートビートを設ける。監視イベントがない場合は、結果の再確認に値する間隔で固定ハートビートを設定する。Subagents セクションに従い、作業内容に合わせて各サブエージェントの推論レベルを選ぶ。
+3. 各反復では証拠が正当化する最小の変更だけを行い、終了条件に対して検証し、前進したならコミットし、効果のない変更は破棄する。「念のため」の保険的なコードは残さずリバートする。
+   **sequence-verifiable-units** 原則スキルに従い、最後にまとめて確認するのではなく各単位を検証してから次へ進む。
+4. 実行途中で見つかったゴールに資する課題は自分で対処する。壊れたスキル、関連バグ、不安定な検証ツール、レビューのノイズ、ツール障害、放置されたフォローアップ、修正可能なズレは、`poteto-mode` を使って自ら修正する。スコープ外の修正は別の PR に分ける。可逆な作業を人間向けに保留したり、`AskQuestion` を使ったりしない。表面に上げるのは、不可逆な操作、どの実験でも決着がつかない純粋なプロダクト上・嗜好上の判断、または本当の行き詰まりだけである。主軸は常に終了条件に置き、脇道の修正が終わったら戻る。
+5. 各反復ごとに **show-me-your-work** スキルでチェックポイントを記録し、変更内容と終了条件が進んだかを1行で残す。
+6. 終了条件を満たしたら停止する。停滞（プラトー）は停止条件ではないため、アプローチを切り替えて突破を続ける。空回りするくらいなら本当の行き詰まりを報告し、終了条件を緩めて完了とみなすことは決してしない。
 
-**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
+**返信：** 終了条件、実行した反復回数、マージ・採用した変更、破棄した変更、最終的な終了条件の状態。

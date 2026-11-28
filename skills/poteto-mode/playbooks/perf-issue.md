@@ -1,25 +1,25 @@
 ### Perf issue
 
-**You own the measurement story. Plan, review, verify the numbers.** Tie every fix to a measurement, don't read source instead of measuring.
+**計測ストーリー全体に責任を持つ。計画し、レビューし、数値を検証する。** すべての修正を計測値に紐付け、計測の代わりにソースコードを読むだけで済ませない。
 
-1. Capture a baseline trace via the matching control skill. Vet the baseline, and each later number, with the **benchmark-checklist** skill.
-2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
-   Try the performance mantras in order, cheapest first:
-   1. Don't do it. Stop work whose result nothing uses rather than cheapening it.
-   2. Do it, but don't do it again.
-   3. Do it less.
-   4. Do it later.
-   5. Do it when they're not looking.
-   6. Do it concurrently.
-   7. Do it cheaper.
+1. 対応するコントロールスキル経由でベースラインのトレースを取得する。ベースラインおよび以降のすべての数値は **benchmark-checklist** スキルで精査する。
+2. コードをトレースして仮説を根拠付ける。まず実行せずに性能上限を主張しない。
+   パフォーマンスの基本原則（マントラ）を低コストなものから順に試す：
+   1. やらない（Don't do it）。結果をどこも使っていない処理を安くするのではなく、止める。
+   2. 1回だけやり、繰り返さない（Do it, but don't do it again）。
+   3. 回数を減らす（Do it less）。
+   4. 後回しにする（Do it later）。
+   5. ユーザーが見ていないときにやる（Do it when they're not looking）。
+   6. 並行してやる（Do it concurrently）。
+   7. より安くやる（Do it cheaper）。
 
-   When an earlier mantra meets the target, stop.
-3. Plan the fix from the trace. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent using your configured perf-issue model (default `claude-opus-5-5-xhigh-fast`). Pick each subagent's reasoning level for the job, per the Subagents section. Review the diff. Capture a post-fix trace.
-   Apply the **sequence-verifiable-units** principle skill, verifying each attempt before trying the next.
-4. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
-5. Cite the measurement in the PR.
-6. Run **Opening a PR**.
+   前の原則で目標を満たした時点で止める。
+3. トレースに基づいて修正を計画する。関数境界をまたぐ場合は、まず `architect` を実行する。設定済みの perf-issue モデル（デフォルト `claude-opus-5-5-xhigh-fast`）を使って実装をサブエージェントに委譲する。Subagents セクションに従って、各サブエージェントの推論レベルを作業内容に合わせて選ぶ。差分（diff）をレビューする。修正後のトレースを取得する。
+   **sequence-verifiable-units** 原則スキルを適用し、次の試行に進む前に各試行を検証する。
+4. アーティファクトを解析して比較する（JSON から sqlite への変換、diff）。「結論が出ない（Inconclusive）」や対象サーフェス違いは合格ではない。フラグを立てる。
+5. PR に計測結果を引用する。
+6. **Opening a PR** を実行する。
 
-For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/hillclimb.md`).
+単発の修正ではなく特定のメトリクスに対する継続的な改善には、Hillclimb プレイブック（`playbooks/hillclimb.md`）を使う。
 
-**Reply:** baseline number, post-fix number, delta, artifact path.
+**回答：** ベースラインの数値、修正後の数値、差分、アーティファクトのパス。

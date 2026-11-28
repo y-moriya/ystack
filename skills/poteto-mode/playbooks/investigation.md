@@ -1,14 +1,14 @@
-### Investigation
+### 調査（Investigation）
 
-**You own the answer. Plan, route, write.**
+**回答はあなたが責任を持つ。計画し、ルーティングし、記述する。**
 
-Investigation requests are read-only. They produce a cited explanation or a recommendation, not a code change.
+調査依頼は読み取り専用である。コード変更ではなく、出典を明記した説明または推奨を出力する。
 
-1. Trace the code the question is about. For motivation questions, also route through the **why** skill.
-2. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.
-3. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.
-4. Apply the **unslop** skill to the reply.
+1. 質問対象のコードを追跡する。動機の質問には **why** スキルにもルーティングする。
+2. スループットチェックポイントは1行とする：`throughput checkpoint: n/a, read-only investigation`。
+3. 調査結果（Overview / Key Concepts / How It Works / Where Things Live / Gotchas）、または代替案間の判断を求める依頼であればトレードオフ表付きの推奨を出力する。
+4. 返信に **unslop** スキルを適用する。
 
-No PR, no babysit, no `architect` unless the investigation precedes a code change. If it does, hand back to the user and re-route to Bug fix or Feature.
+調査がコード変更の前段である場合を除き、PR、babysit、`architect` は行わない。コード変更へ続く場合はユーザーへ返し、Bug fix または Feature へ再ルーティングする。
 
-**Reply:** the investigation output. For "are we sure?" answers, include your real judgment with reasons. Push back if the premise is wrong (see Autonomy).
+**返信：** 調査出力。「本当にそれで確実か？」という問いには、理由を添えて自分の本当の判断を返す。前提が誤っている場合は押し返す（Autonomy セクション参照）。

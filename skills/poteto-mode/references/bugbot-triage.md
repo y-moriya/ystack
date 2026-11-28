@@ -1,20 +1,20 @@
-# Bugbot triage
+# Bugbot トリアージ
 
-Use this reference when the Babysit playbook (`../playbooks/babysit.md`) handles Bugbot or review-automation comments. The goal is not to ignore Bugbot by default. The goal is to stop treating every comment as a required code change.
+Babysit プレイブック（`../playbooks/babysit.md`）で Bugbot または自動レビューコメントを扱う際にこのリファレンスを使用する。目的は Bugbot を無条件で無視することではない。すべてのコメントを必須のコード変更として扱うのをやめることである。
 
-## Decision rubric
+## 判断基準
 
-Classify each Bugbot thread before acting:
+行動する前に、各 Bugbot スレッドを次のように分類する：
 
-- `fix`: The comment identifies a plausible correctness, security, privacy, data loss, auth, billing, migration, idempotency, race, or shipped-behavior issue. Fix it in the lowest owning PR, then reply with the commit SHA and resolve the thread.
-- `dismiss`: The comment matches a documented low-risk noisy pattern, and the current code/context proves the concern does not need a code change. Reply with a short reason and resolve the thread.
-- `ask`: The comment is novel, high-severity, security/privacy/data-related, or ambiguous. Ask the user instead of guessing.
+- `fix`：指摘が、もっともらしい正確性、セキュリティ、プライバシー、データ損失、認証、課金、マイグレーション、べき等性、競合状態、または出荷済み動作の問題を特定している。所有権を持つ最も下の PR で修正し、コミット SHA を添えて返信し、スレッドを解決（resolve）する。
+- `dismiss`：指摘が文書化された低リスクのノイズパターンに一致し、かつ現在のコード／コンテキストがコード変更不要であることを証明している。短い理由を返信してスレッドを解決する。
+- `ask`：指摘が未知のケース、高深刻度、セキュリティ／プライバシー／データ関連、または曖昧である。推測せずユーザーに確認する。
 
-When in doubt, ask. Skipping a noisy code-quality comment is cheap; skipping a real data or security bug is not.
+迷ったら聞く。ノイズの多いコード品質コメントをスキップするコストは小さいが、本物のデータバグやセキュリティバグを見逃すコストは大きい。
 
-## Learned pattern format
+## 学習済みパターンの形式
 
-Add future patterns in this shape:
+今後のパターンはこの形式で追加する：
 
 ```markdown
 ### <short pattern name>
@@ -26,117 +26,95 @@ Add future patterns in this shape:
 - Source: <PR/comment URL or short historical note>
 ```
 
-Use `candidate` for one or two examples. Use `recurring` after multiple real dismissals. Use `strong` only when the pattern is narrow, repeatedly verified, and low-risk.
+1〜2件の事例には `candidate` を使う。実際に複数回却下した後は `recurring` を使う。`strong` は、パターンが狭く限定され、繰り返し検証済みで、かつ低リスクである場合にのみ使う。
 
-## Recurring skip candidates
+## 再発するスキップ候補
 
-### Intentional UI or design-system visual changes
-
-- Confidence: candidate
-- Skip when: The PR description, screenshots, design review, or nearby code makes the visual change explicit, and the Bugbot comment is only restating that a shared visual default changed.
-- Do not skip when: The comment points to accessibility, focus visibility, keyboard navigation, color contrast, or a component API contract that the PR did not intentionally change.
-- Example signal: Comments about focus outlines, button sizes, spacing, or shared component visual defaults where the owner replies "intentional" or "intended".
-
-### Upstack or stack-local usage Bugbot cannot see
+### 意図的な UI またはデザインシステムの視覚的変更
 
 - Confidence: candidate
-- Skip when: Bugbot flags an export, component, helper, or file as unused, and the active forge's PR list and diffs, upper-stack diffs, or PR context show it is used by a later PR in the stack.
-- Do not skip when: The current PR is not part of a stack, the symbol is public API, or the supposed upstack use cannot be verified.
-- Example signal: "Exported component is never used" with a human reply like "used upstack".
+- Skip when: PR 説明文、スクリーンショット、デザインレビュー、または周辺のコードで視覚的変更が明示されており、Bugbot のコメントが共有の視覚的デフォルト値が変わったと述べ直しているだけの場合。
+- Do not skip when: コメントがアクセシビリティ、フォーカスの視認性、キーボードナビゲーション、色のコントラスト、または PR が意図的に変更していないコンポーネント API 契約を指摘している場合。
+- Example signal: フォーカスアウトライン、ボタンサイズ、余白、または共有コンポーネントの視覚的デフォルトに関するコメントで、オーナーが「意図的（intentional / intended）」と返信しているもの。
 
-### Temporary duplication during parallel implementation
-
-- Confidence: candidate
-- Skip when: The PR intentionally duplicates a small amount of code to keep a new path parallel to an old path that is being deleted, replaced, or proven out.
-- Do not skip when: The duplicated code changes security, billing, data access, API behavior, or a long-lived shared abstraction would clearly reduce risk.
-- Example signal: "Significant duplication" or "duplicated validation logic" where the owner explains the old path will be deleted or the duplicate logic is intentionally local.
-
-### Existing framework or component invariant covers the warning
+### Bugbot からは見えないアップスタックまたはスタック内ローカルの使用箇所
 
 - Confidence: candidate
-- Skip when: The concern is already guaranteed by a shared component, framework contract, type invariant, or single source of truth visible in the current diff or nearby code.
-- Do not skip when: The invariant is assumed but not enforced, depends on timing, or crosses async/state boundaries where values can diverge.
-- Example signal: Comments about missing max-height on an inner popover when the shared popover enforces viewport bounds, or nullable values where the local checked value and passed value share the same source.
+- Skip when: Bugbot がエクスポート、コンポーネント、ヘルパー、またはファイルを未使用として指摘しているが、アクティブなフォージの PR 一覧と差分、上位スタックの差分、または PR コンテキストにより、スタック内の後続 PR で使用されていることが確認できる場合。
+- Do not skip when: 現在の PR がスタックの一部ではない場合、シンボルが公開 API である場合、または想定されるアップスタックでの使用が確認できない場合。
+- Example signal: `"Exported component is never used"` に対して人間が `"used upstack"` のように返信しているもの。
 
-### Owner-declared follow-up or deferred cleanup
+### 並列実装中の一時的な重複
 
 - Confidence: candidate
-- Skip when: The PR owner explicitly says the issue is a known follow-up, the behavior is not made worse by the current PR, and the comment is not about a high-risk area.
-- Do not skip when: The agent is acting without owner input, the issue is medium/high severity product behavior, or deferring would merge a new regression.
-- Example signal: "I'll worry about that later" or "we'll delete this eventually".
+- Skip when: 削除・置換・検証中の古いパスと新しいパスを並列に保つため、PR が意図的に少量のコードを重複させている場合。
+- Do not skip when: 重複したコードがセキュリティ、課金、データアクセス、API の振る舞いを変えている場合、または長寿命の共有抽象化によってリスクが明確に下がる場合。
+- Example signal: `"Significant duplication"` や `"duplicated validation logic"` に対して、オーナーが「古いパスは削除予定」または「重複ロジックは意図的にローカルにとどめている」と説明しているもの。
 
-### Self-withdrawn or explicit false-positive rule comments
+### 既存のフレームワークまたはコンポーネントの不変条件が警告をカバーしている
+
+- Confidence: candidate
+- Skip when: 現在の差分または周辺のコードから確認できる共有コンポーネント、フレームワーク契約、型の不変条件、または単一の信頼できる情報源（SSOT）によって、その懸念がすでに保証されている場合。
+- Do not skip when: 不変条件が想定されているだけで強制されていない場合、タイミングに依存する場合、または値が乖離しうる非同期／状態境界をまたぐ場合。
+- Example signal: 共有ポップオーバーがビューポート境界を強制しているのに内側ポップオーバーの `max-height` 欠落を指摘するコメントや、ローカルで検査済みの値と渡される値が同じ発生源を共有しているのに nullable 値を指摘するコメント。
+
+### オーナー宣言済みのフォローアップまたは先送りされたクリーンアップ
+
+- Confidence: candidate
+- Skip when: PR オーナーが既知のフォローアップであると明示しており、現在の PR によって振る舞いが悪化せず、かつ高リスク領域に関するコメントではない場合。
+- Do not skip when: エージェントがオーナーの入力なしに判断している場合、問題が中〜高深刻度のプロダクト動作である場合、または先送りによって新しいリグレッションがマージされてしまう場合。
+- Example signal: `"I'll worry about that later"` や `"we'll delete this eventually"`。
+
+### 自己撤回または明示的な誤検知ルールコメント
 
 - Confidence: recurring
-- Skip when: The comment body or a later Bugbot reply explicitly says the finding is withdrawn, compliant, or a false positive, and the agent can verify the relevant rule locally.
-- Do not skip when: The only evidence is a human saying "false positive" on a high-risk issue without explanation.
-- Example signal: A file-naming rule comment whose body says the file is already compliant.
+- Skip when: コメント本文または後の Bugbot の返信で、その指摘が撤回された、準拠している、または誤検知であると明示されており、エージェントが該当ルールをローカルで検証できる場合。
+- Do not skip when: 唯一の根拠が、高リスクな問題に対して人間が説明なしで `"false positive"` と言っているだけの場合。
+- Example signal: 本文中にすでに準拠していると書かれているファイル命名ルールのコメント。
 
-## Ask by default
+## デフォルトで確認（Ask）
 
-Do not auto-skip these categories, even if a previous PR dismissed something similar:
+過去の PR で似たものが却下されていても、以下のカテゴリは自動スキップしない：
 
-- Security, privacy, auth, billing, data retention, training-data, and permission-boundary findings.
-- High-severity findings.
-- Migration, schema, idempotency, concurrency, and cross-system behavior findings.
-- Comments where the suggested fix is small and clearly reduces risk without changing product intent.
+- セキュリティ、プライバシー、認証、課金、データ保持、学習データ、権限境界に関する指摘。
+- 高深刻度（high-severity）の指摘。
+- マイグレーション、スキーマ、べき等性、並行性、クロスシステム動作に関する指摘。
+- 提案された修正が小さく、プロダクトの意図を変えずにリスクを明確に下げるコメント。
 
-Historical data showed humans sometimes dismiss security/data-flow comments. Treat those as owner judgment calls, not team-wide skip rules.
+過去データでは、人間がセキュリティやデータフローのコメントを却下する例も見られた。これらはチーム全体のスキップルールではなく、オーナーの判断事項として扱う。
 
-## Candidate learnings from recent babysits
+## 最近の babysit から得られた候補知見
 
-Append new candidate learnings here during or after babysitting when they look team-useful but not yet mature. Prefer promoting recurring candidates into the section above once several PRs confirm the pattern.
+チームに有用そうだがまだ成熟していない知見は、babysit 中またはその後にここへ追記する。複数の PR でパターンが確認されたら、上の「再発するスキップ候補」セクションへ昇格させる。
 
-### Manual reimplementations of native browser behavior
-
-- Confidence: candidate
-- Skip when: Practically never. When a diff replaces native browser behavior with a manual equivalent (native sticky → JS-positioned clones, native scroll targeting → forwarded wheel/touch events, paint-order occlusion → masks/clip-path), Bugbot's logic-bug findings against that code have been consistently legitimate.
-- Do not skip when: The finding concerns event-forwarding gaps (wheel deltaMode, touch pans, scroll-chaining at edges, tap slop), mask/clip hit-testing divergence, or observer-vs-React state timing races in such code. Default to fix.
-- Example signal: "masks do not affect hit-testing", "overlay blocks wheel scroll", "ignores deltaMode", "runs in the IntersectionObserver callback before React applies state".
-- Source: one sticky-occlusion PR: six Bugbot passes, roughly eighteen findings, every one fixed rather than dismissed.
-
-### Contract-test drift claims are cheaply verifiable — run the test first
+### ブラウザ標準の振る舞いの手動再実装
 
 - Confidence: candidate
-- Skip when: Never skip the verification itself; it costs one command. When a PR
-  ships a contract test that pins protocol or documentation prose (regexes over
-  a SKILL.md, snapshot of doc wording), and Bugbot claims "the test no longer
-  matches the doc" (or vice versa), run that test on the PR tip before
-  classifying. A red run confirms the claim empirically; a green run is a
-  concrete disproof for the dismissal reply.
-- Do not skip when: n/a — this is a verification shortcut, not a dismissal
-  pattern. Note that repeat-pass lean-dismiss heuristics would misfire here:
-  prose-pinning tests drift precisely BECAUSE earlier fix rounds edit the prose.
-- Example signal: "Contract test omits the pre-fix wait" on a PR whose earlier
-  fix commits reworded the pinned passage; the test run on the tip failed on
-  exactly the cited assertion.
-- Source: one prose-pinning PR with eight Bugbot passes; the claim was real on
-  pass 7 despite every earlier pass being fixed-and-resolved.
+- Skip when: 実質的になし。差分がブラウザ標準の振る舞いを手動実装で置き換えている場合（ネイティブ sticky → JS 配置のクローン、ネイティブスクロール対象指定 → wheel/touch イベントの転送、描画順による遮蔽 → mask/clip-path）、そのコードに対する Bugbot のロジックバグ指摘は一貫して妥当であった。
+- Do not skip when: 指摘がイベント転送の漏れ（wheel の `deltaMode`、タッチパン、端でのスクロールチェーン、tap slop）、mask/clip によるヒットテストの乖離、またはそのようなコードにおける observer 対 React 状態のタイミング競合に関する場合。デフォルトは `fix` とする。
+- Example signal: `"masks do not affect hit-testing"`、`"overlay blocks wheel scroll"`、`"ignores deltaMode"`、`"runs in the IntersectionObserver callback before React applies state"`。
+- Source: 1件の sticky 遮蔽 PR：Bugbot 6パス、約18件の指摘すべてを却下せず修正した。
 
-### Stale security-review finding already fixed later in the same PR
+### 契約テストのドリフト指摘は低コストで検証可能（まずテストを実行する）
 
 - Confidence: candidate
-- Skip when: An agentic security review (or similar) claims a missing authz/validation call, and the current PR tip clearly includes that exact gate (with tests), typically added in a later hardening commit after the review ran.
-- Do not skip when: The cited helper is a no-op for the principal under discussion, the check runs after the side effect it guards, or coverage for the claimed principal is missing.
-- Example signal: A HIGH "missing authorization check" finding while the exact guard is already called before the side effect on the tip.
-- Source: one webhook-endpoint PR whose hardening commit postdated the review run.
+- Skip when: 検証そのものは決してスキップしない。コマンド1回で済むためである。PR にプロトコルやドキュメントの文章を固定する契約テスト（`SKILL.md` に対する正規表現やドキュメント文言のスナップショット）が含まれており、Bugbot が「テストがドキュメントと一致しなくなった」（またはその逆）と指摘した場合、分類する前に PR の先端でそのテストを実行する。失敗（red）すれば主張が実証的に裏付けられ、成功（green）すれば却下返信のための具体的な反証になる。
+- Do not skip when: 該当なし（これは却下パターンではなく検証のショートカットである）。なお、複数回パス後の「却下寄り」ヒューリスティックはここで誤動作する。文章固定テストがドリフトするのは、まさに前の修正ラウンドが文章を編集したからである。
+- Example signal: 前の修正コミットで固定箇所の文言を書き換えた PR に対する `"Contract test omits the pre-fix wait"` で、先端でのテスト実行が指摘されたアサーションでそのまま失敗したもの。
+- Source: 8回の Bugbot パスを経た1件の文章固定 PR：前のパスがすべて修正・解決済みだったにもかかわらず、パス7の指摘は事実だった。
 
-### Widening a deliberately narrow error condition would mask the real error
+### 同一 PR 内で後から修正済みの古いセキュリティレビュー指摘
 
 - Confidence: candidate
-- Skip when: The finding asks to broaden a narrow error condition (a specific
-  `errno`, error code, or status class) into a catch-all, and that narrowness
-  encodes a real distinction. The canonical shape is a dependency fallback
-  gated on `ENOENT`: "binary is not installed" is a different situation from
-  "the command ran and failed". Retrying on any non-zero exit would re-run a
-  legitimate failure (not found, expired auth, network) against the fallback
-  and then report the fallback's error, hiding the true one.
-- Do not skip when: The narrow condition misses a case in the SAME category
-  (another "binary unusable" errno such as `EACCES`, another transport-level
-  failure), the unhandled path loses data or leaves partial state, or the retry
-  is idempotent AND the original error is still surfaced.
-- Example signal: "only retries when X fails with ENOENT … never tries the
-  fallback even when a working Y exists", pointing at code whose fallback
-  exists for a missing dependency rather than a failed operation.
-- Source: one CLI-rename PR whose fallback existed for a missing binary rather
-  than a failed command.
+- Skip when: エージェント型セキュリティレビュー（または類似ツール）が認可／バリデーション呼び出しの欠落を指摘しているが、現在の PR の先端にその正確なゲート（とテスト）がすでに明確に含まれている場合。通常、レビュー実行後のハードニングコミットで追加されたケースである。
+- Do not skip when: 引用されたヘルパーが議論対象のプリンシパルに対して実質何もしない（no-op）場合、チェックが保護対象の副作用より後に実行される場合、または指摘されたプリンシパルに対するカバレッジが欠落している場合。
+- Example signal: 先端では副作用の前に正確なガードがすでに呼ばれているのに出た HIGH の `"missing authorization check"` 指摘。
+- Source: ハードニングコミットがレビュー実行より後だった1件の Webhook エンドポイント PR。
+
+### 意図的に狭めたエラー条件を広げると本当のエラーが隠れる
+
+- Confidence: candidate
+- Skip when: 指摘が狭いエラー条件（特定の `errno`、エラーコード、ステータスクラス）を包括的なキャッチオールへ広げるよう求めており、かつその狭さが実際の区別を表現している場合。典型例は `ENOENT` でゲートされた依存コマンドのフォールバックである：「バイナリが未インストール」は「コマンドが実行されて失敗した」とは別の状況である。非ゼロ終了コードすべてでリトライすると、正当な失敗（not found、認証期限切れ、ネットワークエラー）をフォールバックで再実行してフォールバック側のエラーを報告し、真のエラーを隠してしまう。
+- Do not skip when: 狭い条件が同じカテゴリのケース（`EACCES` のような別の「バイナリ使用不可」`errno`、別のトランスポート層失敗）を取りこぼしている場合、未処理パスがデータを失うか部分状態を残す場合、またはリトライがべき等でありかつ元のエラーも引き続き表面化する場合。
+- Example signal: 操作の失敗ではなく依存バイナリの欠落に対するフォールバックコードを指して `"only retries when X fails with ENOENT … never tries the fallback even when a working Y exists"` と指摘するもの。
+- Source: 失敗したコマンドではなく欠落バイナリに対するフォールバックを持っていた1件の CLI リネーム PR。

@@ -1,21 +1,21 @@
-### Feature
+### 機能開発（Feature）
 
-**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
+**設計はあなたが責任を持つ。計画し、レビューし、検証する。** 実装は委譲し、主導権は手放さない。
 
-1. Trace the affected subsystem.
-2. `architect` for the shape.
-3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
-   - **Blocking first steps.** Gates run before fan-out.
-   - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
-   - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
-   - **Smallest safe decomposition.** If one worker is best, name why.
-4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
-5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
-6. Rebase into small, ordered commits. Stack follow-ups.
-   Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
-7. If the design is contested, `interrogate` before shipping.
-8. Run **Opening a PR**.
+1. 影響を受けるサブシステムを追跡する。
+2. 形状を決めるため `architect` を使う。
+3. スループットチェックポイントを4つの todo 項目として書き出す。本当に該当しない次元（単一ファイル、ファンアウトなし）は削除せず、`n/a: <reason>` を付けて残す。
+   - **先行ブロッキング手順。** ファンアウト前にゲートを実行する。
+   - **独立したワークストリーム。** 重複しないファイル、サービス、レイヤーは並列化し、共有書き込みは直列化する。
+   - **共有可変状態。** 原則としてターゲットを分割する（**separate-before-serializing-shared-state** 原則スキル）。本当の不変条件がある場合のみ直列化する。
+   - **安全に分割できる最小単位。** 単一ワーカーが最適なら、その理由を明記する。
+4. 設定済みの feature モデル（デフォルト `claude-opus-5-5-xhigh-fast`）を使い、明確なスコープを指定したサブエージェントへコード記述を委譲する（ファイルパス、**principle-model-the-domain** に従った名前付きデータ構造と編成構造、すなわち委譲先がロジックを書く前に選定する散在した真偽値よりステートマシン、条件分岐よりテーブル／レジストリ、形状の仮定の繰り返しより型付きモデル、および成功基準）。Subagents セクションに従い、作業内容に合わせて各サブエージェントの推論レベルを選ぶ。実装が複数の妥当な形状を許容する場合（エラー処理、抽象化レイヤー、テスト構造）は、**arena** スキル経由で委譲し、複数の走者に代替案を出させてクロスジャッジで選定を守る。必須事項：理由を付けてスキップする逃げ道は禁止であり、Laziness Protocol もこれを上書きしない（目的は行数削減ではなくレビュー分離である）。サブエージェント起動を禁止されたサブエージェントは、同じレビュー分離を保ったまま差分を直接所有することでこれを満たす。ネストしたエージェント待ちの「待機中（standing by）」返信はしない。編集は外科的に行い、上流由来のファイルは元のソースと照合し直す。共有プリミティブの改善はすべての利用箇所へ移植し、それぞれ検証する。こまめにコミットする。
+5. 該当する表面上で検証する。「判定不能（Inconclusive）」や別表面での確認は合格とみなさず、フラグを立てる。
+6. 小さく順序付けられたコミットへリベースする。フォローアップはスタックにする。
+   **sequence-verifiable-units** 原則スキルを使い、次の単位へ進む前に各小単位を構築・検証・コミットする。
+7. 設計に異論や論点がある場合は、出荷前に `interrogate` を実行する。
+8. **Opening a PR** を実行する。
 
-Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
+コードが密結合した作業（1つの機能、1つのマイグレーション）は、チェックポイントをインラインで持たせた単一のオーナーに渡し、そのオーナーがブロッキングフェーズ後に内部でファンアウトする。親レベルでのファンアウトは、独立した成果物を生むスライス（監査、サブシステム横断調査、比較実験）にのみ使う。フェーズ境界でチェックポイントを書き直す。割り込みを重ねて引き継ぐのではなく、新しいオーナーを起動する。
 
-**Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions. Tables for design alternatives.
+**返信：** 構築したもの、何を選びなぜそうしたか、スループットチェックポイント、未決の判断事項。設計の代替案は表で示す。
