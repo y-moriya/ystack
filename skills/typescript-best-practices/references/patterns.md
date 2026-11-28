@@ -1,10 +1,10 @@
-# TypeScript patterns
+# TypeScript パターン
 
-Code examples for each rule in `SKILL.md`. The underlying principles are language-agnostic. See the **type-system-discipline** and **boundary-discipline** principle skills.
+`SKILL.md` の各ルールに対応するコード例である。根底にある原則は言語非依存である。**type-system-discipline** および **boundary-discipline** 原則スキルを参照。
 
-## Branded types
+## ブランド型（Branded types）
 
-Brand primitives so they can't be mixed up. Validate once at the boundary. Downstream code trusts the type.
+プリミティブにブランドを付けて混同を防ぐ。境界で一度だけ検証し、後続コードはその型を信頼する。
 
 ```ts
 type AgentId = string & { readonly __brand: "AgentId" };
@@ -23,11 +23,11 @@ function focusAgent(id: AgentId): void {
 }
 ```
 
-Match the `readonly __brand: 'X'` shape. Don't invent a new convention.
+`readonly __brand: 'X'` の形式に揃える。独自の規約を作らない。
 
-## Discriminated unions
+## 判別共用体（Discriminated unions）
 
-Model variants with a literal discriminant. Every variant shares the field name and each variant's value is unique, so impossible combos can't be represented.
+リテラル判別子でバリアントをモデル化する。すべてのバリアントが同じフィールド名を共有し、各バリアントの値が固有であるため、あり得ない組み合わせを表現できなくなる。
 
 ```ts
 // Don't. Boolean + optionals lets contradictory states exist.
@@ -40,13 +40,13 @@ type DiffState =
   | { kind: "error"; error: string };
 ```
 
-Pick one discriminant name (`kind`, `type`, `tag`) and stick to it.
+判別子名（`kind`、`type`、`tag`）を1つ選び、一貫して使う。
 
-## Constructive modeling
+## 構成的モデリング（Constructive modeling）
 
-Build the type from parts that are all legal instead of restricting a loose type with runtime checks.
+緩い型を実行時チェックで制限するのではなく、すべて合法な部品から型を構築する。
 
-Non-empty, via a variadic tuple:
+可変長タプルによる非空配列：
 
 ```ts
 type NonEmpty<T> = [T, ...T[]];
@@ -63,19 +63,19 @@ function pickWinner(entries: NonEmpty<string>): string {
 }
 ```
 
-Where a plain `T[]` arrives, narrow once with a guard. The fact then travels in the type:
+通常の `T[]` が渡された箇所では、ガードで一度絞り込む。これにより事実が型に引き継がれる：
 
 ```ts
 const isNonEmpty = <T>(arr: T[]): arr is NonEmpty<T> => arr.length > 0;
 ```
 
-Even length, as pairs:
+ペアによる偶数長：
 
 ```ts
 type Pairs<T> = [T, T][];
 ```
 
-A time range, as start plus duration:
+開始時刻と期間による時間範囲：
 
 ```ts
 // Don't: a comment holds the invariant
@@ -85,17 +85,17 @@ type TimeRange = { start: Date; end: Date }; // start <= end
 type TimeRange = { start: Date; durationMs: number };
 ```
 
-Keep `durationMs` a plain number. Brand it (per Branded types) only if a raw number could be passed where a duration is expected, not by reflex. Pick the representation that makes the bad state unconstructable, then expose the reading you need on top (`pairs.flat()`, a `rangeEnd()` helper).
+`durationMs` は通常の `number` のままにする。「ブランド型」に従ってブランド化するのは、期間が期待される場所に生の数値が渡される恐れがある場合のみとし、反射的に行わない。不正な状態を構築不能にする表現を選び、その上に必要な読み取り手段（`pairs.flat()` や `rangeEnd()` ヘルパー）を公開する。
 
-## Simplest total type
+## 最小限の全関数的型（Simplest total type）
 
-Don't strengthen everything. Keep `T[]` when every operation on it is total:
+すべてを厳格化しない。すべての操作が全関数的（total）である場合は `T[]` を維持する：
 
 ```ts
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0); // [] is 0, fine
 ```
 
-Strengthen when the loose type forces a lie at a use site. The tells are `!`, `arr[0] as T`, and a "should never happen" throw:
+緩い型のせいで利用箇所で嘘を強いられる場合に強化する。兆候は `!`、`arr[0] as T`、「起こり得ないはずの」throw である：
 
 ```ts
 // Don't: partiality smuggled past the compiler
@@ -109,11 +109,11 @@ function newestSession(sessions: NonEmpty<Session>): Session {
 }
 ```
 
-Weakening the result to `Session | undefined` is the other total signature.
+戻り値を `Session | undefined` に弱めるのも、もう1つの全関数的なシグネチャである。
 
-## `unknown` over `any`
+## `any` より `unknown`
 
-External data is always `unknown`. Narrow before use.
+外部データは常に `unknown` とする。使用前に絞り込む。
 
 ```ts
 // Don't
@@ -129,11 +129,11 @@ function handle(input: unknown) {
 }
 ```
 
-External sources include RPC payloads, `JSON.parse`, `postMessage`, IPC, file contents, environment variables, database results.
+外部ソースには RPC ペイロード、`JSON.parse`、`postMessage`、IPC、ファイル内容、環境変数、データベース結果が含まれる。
 
-## Schemas before hand-rolled guards
+## 手書きガードよりスキーマ
 
-Before writing a property-by-property type guard for external data, look for the repository's runtime schema library and existing schemas. Let one schema own validation and derive the TypeScript type from it. Do not maintain a schema, a duplicate interface, and a guard that can drift apart.
+外部データに対してプロパティごとの型ガードを書く前に、リポジトリのランタイムスキーマライブラリと既存スキーマを探す。1つのスキーマに検証を担わせ、そこから TypeScript の型を派生させる。乖離し得るスキーマ・重複インターフェース・ガードを並行保守しない。
 
 ```ts
 import { z } from "zod";
@@ -150,11 +150,11 @@ function parseUser(input: unknown): User {
 }
 ```
 
-Use `safeParse` when failure is an expected branch. Use the equivalent inference helper when the repository uses another schema library. Do not add a new schema dependency for one guard. This rule prefers the schema system the codebase already trusts.
+失敗が想定内の分岐である場合は `safeParse` を使う。リポジトリが別のスキーマライブラリを使っている場合は同等の推論ヘルパーを使う。1つのガードのために新しいスキーマ依存関係を追加しない。このルールはコードベースが既に信頼しているスキーマシステムを優先する。
 
-## No `as` casts
+## `as` キャスト禁止
 
-Every `as` is a potential runtime crash. Cast only after the type system has verified the claim.
+すべての `as` は潜在的なランタイムクラッシュである。型システムが主張を検証した後でのみキャストする。
 
 ```ts
 import { z } from "zod";
@@ -176,7 +176,7 @@ function parseUser(data: unknown): User {
 }
 ```
 
-When the type comes first, annotate the validator with the type it proves. The compiler then rejects a validator that proves less than the type. Remove `name` from the object below and the assignment fails to compile.
+型が先にある場合は、バリデータにそれが証明する型を注釈する。これにより、型より少ない情報しか証明しないバリデータをコンパイラが拒否する。下記のオブジェクトから `name` を削除すると、代入がコンパイルエラーになる。
 
 ```ts
 type User = { id: string; name: string };
@@ -184,22 +184,22 @@ type User = { id: string; name: string };
 const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() });
 ```
 
-When refactoring an `as` out of existing code, identify why TypeScript can't infer:
+既存コードから `as` をリファクタリングで除去する際は、TypeScript が推論できない理由を特定する：
 
-- Missing discriminant: add one, switch to a discriminated union.
-- Overly wide source type (e.g. `Record<string, unknown>`): narrow it.
-- Untyped boundary: parse with the schema that owns the shape. Add a schema only where none exists.
-- Genuinely inexpressible: use a branded type or `satisfies`.
+- 判別子の欠落：判別子を追加し、判別共用体に切り替える。
+- 広すぎるソース型（例：`Record<string, unknown>`）：型を絞り込む。
+- 型なし境界：その形状を所有するスキーマでパースする。スキーマが存在しない箇所にのみ追加する。
+- 本質的に表現不能：ブランド型または `satisfies` を使う。
 
-## Narrowing hierarchy
+## 絞り込みの優先順位
 
-From best to last-resort:
+最善から最終手段の順：
 
-1. **Discriminated union switch / if.** Compiler narrows automatically.
-2. **`in` operator.** `"key" in obj` narrows to variants containing that key.
-3. **`typeof` / `instanceof`.** For primitives and class instances.
-4. **User-defined type guard.** When the above aren't enough.
-5. **`as` cast.** Only after validation.
+1. **判別共用体の switch / if。** コンパイラが自動で絞り込む。
+2. **`in` 演算子。** `"key" in obj` でそのキーを持つバリアントへ絞り込む。
+3. **`typeof` / `instanceof`。** プリミティブとクラスインスタンス向け。
+4. **ユーザー定義型ガード。** 上記で不十分な場合。
+5. **`as` キャスト。** 検証後のみ。
 
 ```ts
 function area(s: Shape): number {
@@ -208,9 +208,9 @@ function area(s: Shape): number {
 }
 ```
 
-## Type guards
+## 型ガード
 
-A guard must actually verify the claim. A lying guard is worse than `as`.
+ガードは主張を実際に検証しなければならない。嘘をつくガードは `as` より悪い。
 
 ```ts
 function isCircle(s: Shape): s is Shape & { kind: "circle" } {
@@ -218,11 +218,11 @@ function isCircle(s: Shape): s is Shape & { kind: "circle" } {
 }
 ```
 
-Prefer discriminant narrowing when possible.
+可能な限り判別子による絞り込みを優先する。
 
-## Exhaustiveness
+## 網羅性チェック
 
-In default arms, assign the discriminant to a `never`-typed local.
+default 分岐で判別子を `never` 型のローカル変数に代入する。
 
 ```ts
 // Value-returning switch
@@ -256,11 +256,11 @@ function handle(s: Shape): void {
 }
 ```
 
-Return-style in value-returning switches, void-style in statement switches.
+値を返す switch では return 形式、文としての switch では void 形式を使う。
 
-## `satisfies` over `as`
+## `as` より `satisfies`
 
-`satisfies` validates without widening literal types.
+`satisfies` はリテラル型を広げずに検証する。
 
 ```ts
 // Don't. Widens, loses literal types.
@@ -271,17 +271,17 @@ const config = { theme: "dark", cols: 3 } satisfies Config;
 // config.theme is "dark" (literal), not string
 ```
 
-## Boundary validation
+## 境界検証
 
-Validate once where data crosses in. Trust types inside. See the **boundary-discipline** principle skill.
+データが流入する境界で一度だけ検証する。内部では型を信頼する。**boundary-discipline** 原則スキルを参照。
 
-- **Wire formats** (proto, JSON-RPC): parse with `ignoreUnknownFields` so forward-compatible changes don't break old clients.
-- **Persisted JSON:** versioned blob with a try/catch around the parse.
-- **Don't re-validate** deep in call chains.
+- **ワイヤフォーマット**（proto、JSON-RPC）：前方互換の変更が古いクライアントを壊さないよう、`ignoreUnknownFields` を有効にしてパースする。
+- **永続化 JSON：** バージョン付きブロブとし、パース処理を try/catch で囲む。
+- コールチェーンの奥深くで**再検証しない**。
 
-## Schema-derived types
+## スキーマ派生型
 
-When a `.proto`, OpenAPI spec, GraphQL schema, or database migration already defines a shape, derive from the generated types instead of duplicating them.
+`.proto`、OpenAPI 仕様、GraphQL スキーマ、またはデータベースマイグレーションが既に形状を定義している場合、重複定義せず生成された型から派生させる。
 
 ```ts
 // Don't. Duplicate shape, drifts when the schema changes.
@@ -300,9 +300,9 @@ function renderChecks(s: Pick<ChecksMessage, "totalCount" | "checks">) {
 }
 ```
 
-Reach for `Pick`, `Omit`, `Parameters`, `ReturnType`, `Awaited`, `typeof` before writing a new interface.
+新しいインターフェースを書く前に `Pick`、`Omit`、`Parameters`、`ReturnType`、`Awaited`、`typeof` を検討する。
 
-## Object args
+## オブジェクト引数
 
 ```ts
 // Don't. Swap two args, still compiles.
@@ -325,4 +325,4 @@ openFile({
 });
 ```
 
-Skip on hot paths: per-frame render, tokenizers, parsers, anything in a tight loop where the allocation cost matters.
+ホットパス（毎フレーム描画、トークナイザ、パーサ、その他アロケーションコストが問題になるタイトなループ内の処理）では省略する。

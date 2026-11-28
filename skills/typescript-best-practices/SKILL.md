@@ -1,31 +1,31 @@
 ---
 name: typescript-best-practices
-description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
+description: "TypeScript ベストプラクティス（TypeScript best practices）。.ts または .tsx ファイルを閲覧・編集する際に使用する。"
 paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
 ---
 
-# TypeScript best practices
+# TypeScript ベストプラクティス（TypeScript best practices）
 
-Apply the **type-system-discipline** principle skill first.
+まず **type-system-discipline** 原則スキルを適用する。
 
-| Rule | Summary |
+| ルール | 要約 |
 |------|---------|
-| Discriminated unions | Model variants with a `kind` literal discriminant so impossible states can't be represented. No optional-field bags. |
-| Branded types | Brand primitives with `& { readonly __brand: "X" }` so they can't be mixed up. Validate once at the boundary. A brand comes from a verifying type guard (`input is AgentId`), never from `as`. |
-| Constructive modeling | Build the shape so the illegal value can't be constructed. `[T, ...T[]]` for non-empty, `[T, T][]` for even length, `start` plus `duration` for a range. Not a runtime guard, not a wish for refinement types. |
-| Simplest total type | Keep `T[]` while every operation on it stays total. Strengthen to `NonEmpty<T>` only where the loose type forces `!`, a cast, or a "should never happen" throw. |
-| `unknown` over `any` | External data is `unknown`. |
-| Schemas before guards | Before hand-writing a property-by-property type guard, use the repository's runtime schema library and infer the type from the schema, such as `z.infer`. |
-| No `as` casts | Every `as` is a runtime crash waiting. Cast only after validation. |
-| Narrowing hierarchy | Discriminant switch > `in` operator > `typeof`/`instanceof` > user-defined type guard > `as`. |
-| Type guards | Must verify the claim. A lying guard is worse than `as` because the bug hides behind a name that says it's safe. Name them `isX` or `hasX`. |
-| Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so the compiler errors when a new variant is added. |
-| `satisfies` over `as` | Validates the value without widening literal types. |
-| Boundary validation | Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside. See the **boundary-discipline** principle skill. |
-| Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
-| Object args | Pass objects, not positional, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
-| Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify UI in a running build. Mock only what you can't run locally. |
-| Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |
+| 判別共用体（Discriminated unions） | `kind` リテラル判別子でバリアントをモデル化し、あり得ない状態を表現不能にする。オプショナルフィールドの寄せ集めを作らない。 |
+| ブランド型（Branded types） | プリミティブに `& { readonly __brand: "X" }` でブランドを付け、混同を防ぐ。境界で一度だけ検証する。ブランドは検証済みの型ガード（`input is AgentId`）から付与し、`as` からは決して付与しない。 |
+| 構成的モデリング（Constructive modeling） | 不正な値を構築できない型構造を作る。非空は `[T, ...T[]]`、偶数長は `[T, T][]`、範囲は `start` と `duration` を使う。実行時ガードや篩型への期待に頼らない。 |
+| 最小限の全関数的型（Simplest total type） | すべての操作が全関数的（total）である間は `T[]` を維持する。緩い型のせいで `!`、キャスト、または「起こり得ないはずの」throw が強制される箇所でのみ `NonEmpty<T>` に強化する。 |
+| `any` より `unknown` | 外部データは `unknown` とする。 |
+| 型ガードよりスキーマ | プロパティごとの型ガードを手書きする前に、リポジトリのランタイムスキーマライブラリを使い、`z.infer` のようにスキーマから型を推論する。 |
+| `as` キャスト禁止 | すべての `as` は潜在的なランタイムクラッシュである。キャストは検証後のみ行う。 |
+| 絞り込みの優先順位 | 判別子の switch > `in` 演算子 > `typeof`/`instanceof` > ユーザー定義型ガード > `as`。 |
+| 型ガード | 主張を実際に検証する必要がある。嘘をつくガードは安全そうに見える名前の裏にバグを隠すため `as` より悪い。命名は `isX` または `hasX` にする。 |
+| 網羅性チェック | default 分岐内に `const _exhaustive: never = x;` を書き、新しいバリアント追加時にコンパイラがエラーを出すようにする。 |
+| `as` より `satisfies` | リテラル型を広げずに値を検証する。 |
+| 境界検証 | データが流入する境界で名前付きドメイン型へパースする。`Record<string, unknown>`（表記を問わず）はそのパースで終える。内部では型を信頼する。**boundary-discipline** 原則スキルを参照。 |
+| スキーマ派生型 | 新しいインターフェースを宣言する前に、`Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` の利用を検討する。 |
+| オブジェクト引数 | 引数順序が自己文書化されるよう、位置引数ではなくオブジェクトを渡す。ホットパス（毎フレーム描画、トークナイザ、パーサ）では省略する。 |
+| 実テスト（Real tests） | 実行できるものはモックしない。リーク／破棄チェックを備えたフレームワークの実際のテストプリミティブを優先し、UI は実行中のビルドで検証する。ローカルで実行できないもののみモックする。 |
+| 構造化テレメトリ | ID からデバッグするのに十分なコンテキストを含む構造化ロガー診断を優先する。リリースコードに `console.log` を残さない。 |
 
-Examples: `references/patterns.md`.
+例：`references/patterns.md`。
