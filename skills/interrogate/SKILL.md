@@ -1,31 +1,31 @@
 ---
 name: interrogate
-description: "Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Adversaries try to break a change or design, and only findings proven by a run survive."
+description: "\"interrogate\"、\"adversarial review\"、\"multi-model review\"、\"challenge this\"、\"stress test this code\"、\"find blind spots\"、または \"tear this apart\" に使用する。敵対者（adversary）が変更や設計の破壊を試み、実行によって証明された指摘だけが残る。"
 disable-model-invocation: true
 ---
 
 # Interrogate
 
-Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
+敵対者（adversary）が変更や設計の破壊を試みる。実行によって証明された指摘だけが残る。指摘を報告する。修正は適用しない。
 
-## Frame
+## フレーミング
 
-The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. State the intent with the **in-your-own-words** skill, from the user's message, the commits, and the PR description. Ask the user when the intent is unclear.
+スコープはユーザーが指定した対象とする。指定がなければ、ベースブランチとのマージベースから作業ツリーまでのブランチ差分（diff）とする。**in-your-own-words** スキルを使い、ユーザーのメッセージ、コミット、PR 説明文から意図を述べる。意図が不明確な場合はユーザーに質問する。
 
-## Fan out
+## ファンアウト
 
-Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as `generalPurpose`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+**arena** スキルの Phase A のステップ 3・4 と Phase B を、以下の4点を変更して実行する。`arena runners` の代わりに `interrogate reviewers` の行を読む。スコープ内の未コミット変更を各 worktree にコピーする。各敵対者は `generalPurpose` として起動する。arena のタスクと根拠の代わりに、各敵対者へスコープ、意図、および以下のブリーフを渡す。
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+> この変更を破壊せよ。失敗するテスト、再現スクリプト、誤った動作を示すコマンド出力など、実際のコードに対する実行で各指摘を証明すること。設計や計画に対しては、プロトタイプを実行するか現在のツリーを検証する。再現手順は自身の worktree 内に留めること。各指摘について、タイトル、正確なコマンド、出力された結果、および意図が要求する出力を報告する。実行していないものは一切省く。これにはスタイル、命名、構造、および将来の変更がなければ問題にならないリスクも含まれる。指摘なしも有効な結果である。
 
-## Verify
+## 検証
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
+arena の Phase F に従い、各指摘のコマンドを再実行して検証する。出力が失敗を示しており、かつその失敗が意図を損なう場合にその指摘を残す。残りは除外する。根本原因を共有する指摘は統合する。
 
-Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
+arena の Phase C、D、E はスキップする。敵対者ごとに見つける失敗が異なるため、最終判定では1人の敵対者のリストではなく、検証済みの指摘をすべて残す。
 
-## Output
+## 出力
 
-- **Intent**: the restatement.
-- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
-- **Dropped**: for each adversary, the count of dropped findings and why.
+- **意図**: 言い換えた内容。
+- **指摘事項**: 検証済みの各指摘について、コマンド、出力、意図をどう損なうか、および発見した敵対者を記載する。残った指摘がなければ「検証済みの指摘なし」と記載する。
+- **除外**: 各敵対者について、除外した指摘の数とその理由。
