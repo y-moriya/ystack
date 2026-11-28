@@ -1,11 +1,11 @@
 ---
 name: principle-boundary-discipline
-description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
+description: "バリデーション、エラー処理、フレームワークアダプターを接続するときに適用する。システム境界（CLI、設定（config）、ネットワーク、外部 API）にガードを集約し、内部型を信頼してビジネスロジックを純粋関数に保つ。"
 disable-model-invocation: true
 ---
 
-# Boundary Discipline
+# Boundary Discipline（境界の規律）
 
-Validate, narrow types, and handle errors where data crosses a system boundary (CLI args, config files, external APIs, network). Inside, trust the types: no re-validation and no redundant nil checks. Parse raw data into domain types at the boundary, and keep transport and framework types out of the public surface. Business logic lives in pure functions with no framework dependencies. The shell that calls them is thin.
+データがシステム境界（CLI 引数、設定ファイル、外部 API、ネットワーク）を越える箇所で、バリデーション、型の絞り込み、エラー処理を行う。境界の内側では型を信頼し、再バリデーションや冗長な nil チェックを行わない。境界で生データをドメイン型へパースし、トランスポート型やフレームワーク型を公開サーフェスに出さない。ビジネスロジックはフレームワークに依存しない純粋関数に置き、それを呼び出す外殻（シェル）は薄く保つ。
 
-Two tests. Is this data crossing a boundary right now? If not, the validation is redundant. Can this be a pure function the shell just calls? If yes, extract it.
+確認すべき問いは2つある。このデータは今まさに境界を越えているか。そうでなければ、そのバリデーションは冗長である。これは外殻が呼び出すだけの純粋関数にできるか。できるなら、切り出す。
