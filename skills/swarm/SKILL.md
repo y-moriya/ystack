@@ -1,41 +1,41 @@
 ---
 name: swarm
-description: "Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
+description: "N個の並列ワーカーをファンアウトし、完了を待って1つのレポートを返す。Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 disable-model-invocation: true
 ---
 
 # Swarm
 
-## Start
+## 開始
 
-Open a todolist with one entry per phase before launching anything.
+何かを起動する前に、フェーズごとに1項目ずつ入れたタスクリストを開く。
 
-1. Frame
-2. Fan out
-3. Aggregate
-4. Report
+1. フレーミング
+2. ファンアウト
+3. 集約
+4. レポート
 
-## Phase A: Frame
+## Phase A: フレーミング
 
-1. State the done predicate and the artifact or report the swarm must return.
-2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model from the `swarm workers` line in `~/.cursor/rules/pstack-models.mdc`. If the rule or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If the Task tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
+1. 完了条件と、swarm が返すべき成果物またはレポートを明記する。
+2. 構成を選択する。スライスへの分割、同一ブリーフでのNワーカーによるレース、または両者の混在を選ぶ。レースまたは混在構成の場合は、起動前に `first pass`、`rank all`、`best-of` のいずれかを宣言する。
+3. `~/.cursor/rules/pstack-models.mdc` の `swarm workers` 行からワーカーモデルを選ぶ。ルールまたはその行がない場合は `claude-opus-5-5-high-fast` を使う。`auto` または `inherit-parent` の場合は `model` を省略し、ワーカーを親モデルで実行する。Task ツールがスラッグを拒否した場合はデフォルトを使い、その旨を明記する。デフォルトも拒否された場合は、エラーメッセージから同じファミリーの最も近い有効なスラッグを使う。モデルレースでは各アームのモデルを事前に指定する。**poteto-mode** スキルの Subagents セクションに従い、タスクに応じた各サブエージェントの推論レベルを選ぶ。
+4. 書き込みを行うワーカーには専用の書き込み先を割り当てる。ワーカーがコミットを検証または計測する場合は、各ブリーフに正確な SHA を明記する。計測用ブリーフには計測手法（サンプル数、1サンプルの定義、実行順序）も明記する。ワーカーは両方を結果に記録する。
 
-## Phase B: Fan out
+## Phase B: ファンアウト
 
-Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
+1つのメッセージで全N個のワーカーを起動する。パラメータは `subagent_type: generalPurpose`、`environment: "cloud"`、`run_in_background: true`、およびステップ3のモデル（`auto` または `inherit-parent` の場合は未指定）とする。ユーザーのマシン上のリソースにアクセスする必要がある場合にのみ `environment: "local"` を使う。
 
-When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
+デフォルト以外のプッシュ済みブランチから開始する必要がある場合は `cloud_base_branch` を渡す。
 
-Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
+各ブリーフは単独で完結させる。目標、スコープ、担当スライスまたはレースアーム、検証方法、報告内容を含める。報告には根拠を添えて `PASS`、`ISSUES`、または `BLOCKED` を使う。不具合を証明できるワーカーは `ISSUES` を報告し、最初の1件だけでなく証明できるすべての問題を列挙する。
 
-If a worker drops out, proceed with N-1 and note it.
+ワーカーが脱落した場合は N-1 で続行し、その旨を記録する。
 
-## Phase C: Aggregate
+## Phase C: 集約
 
-Read the terminal results. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.
+終了結果を読み取る。ブリーフで指定した SHA や計測手法が記録されていない結果は破棄し、そのワーカーを1回だけ再起動する。2度目の不備があればギャップとして記録する。ギャップは合格として扱わない。カバレッジ目的なら必要なすべてのスライスで結果が必要である。レースなら事前に宣言した選定ルールを適用する。first pass、rank all、best-of のいずれかを使う。ワーカーの生出力をそのまま貼り付けないこと。
 
-## Phase D: Report
+## Phase D: レポート
 
-Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.
+結果テーブル、問題の1行サマリー、ギャップや脱落状況、使用した場合はレースルールをまとめた1つの統合レポートをチャット内に返す。
