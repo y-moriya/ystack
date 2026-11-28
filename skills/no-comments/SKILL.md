@@ -1,24 +1,24 @@
 ---
 name: no-comments
-description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
+description: "Comment Sicko を起動し、採用した指摘を修正して、主張されている制約に対するコード化の提案を行う。"
 disable-model-invocation: true
 ---
 
 # No comments
 
-Spawn Comment Sicko. Act on accepted findings.
+Comment Sicko を起動する。採用した指摘に対処する。
 
-Defer to Comment Sicko's fresh perspective.
+Comment Sicko の新鮮な視点を尊重する。
 
-## Scope
+## スコープ
 
-Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
+呼び出し元が指定したファイルまたは diff を使用する。指定がなければ、ベースブランチ（デフォルトは `main`）に対する現在の差分（diff）を作業ツリーを含めて使用する。
 
-## Steps
+## 手順
 
-1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.
-2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
-3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
-4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
-5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
-6. Report the deletion count, restored comments, reruns, architect sketch, fixes, encoding offers, encodings, unenforced constraints, and other open work.
+1. `subagent_type: "comment-sicko"` を指定して `Task` を起動する。スコープを渡す。**poteto-mode** スキルの Subagents セクションに従い、各サブエージェントの推論レベルを用途に合わせて選ぶ。そのルールを再掲してはならない。
+2. その報告と diff を検査する。アプリケーションコードへの編集、スコープ外への逸脱、例外保護された削除、誤記された `MUST KILL` の理由、および保持された意図的なコードを問題視する指摘は却下する。自コードの不可解な点に対するリシェイプの指摘は、引き続き対処対象とする。それらのコメントは復元しない。keep（保持）は、自分たちで変更できない対象に関するものであるという証明がある場合のみ残す。見落とされたスコープ内の lint および TypeScript の抑制を監査する。正確性や安全性に関する抑制は、引き続き対処対象の `MUST KILL` とする。削除の復元は、厳密な例外規定とスコープ内の証明がある場合に限る。根拠の薄い `IMPORTANT` または `do not remove` に対する削除または保持を採用する前に、対象シンボルを追跡するか `/why` を実行する。削除の判断が曖昧な場合は復元しない。保持の根拠が反証された場合、または依然として曖昧な場合は削除する。却下した報告を1回に限りリバートし、失敗内容を明記して再実行する。2回目も却下した場合は未解決として報告し、`/no-comments` を失敗とする。
+3. 採用した軽微な指摘は、不要パスの削除、パラメータの削除、または本来の API の使用によって直接修正する。構造の設計が必要な修正がある場合は、採用した指摘一式と周辺コードに対して `/architect` を1回実行する。スケッチの段階で止める。Architect は構造を設計する。実装はステップ 4 で行う。
+4. スコープ内で最小の根本原因（root-cause）修正を実装する。指摘されたすべてのワークアラウンドを削除する。根本原因がスコープ外にある場合は、スコープ内で最小の修正を取り込み、残りを未解決として報告する。**principle-fix-root-causes** と **principle-redesign-from-first-principles** の各スキルは意図の指針に過ぎない。いずれも境界を広げたり、境界外の箇所を修正したりすることを許可するものではない。対症療法的なガードを後付けしてはならない。
+5. 制約コメントには `do not remove`、`do not change wording`、`talk to X before changing` などが書かれている。自分たちで変更できない対象に関する保持は残す。スコープ内で最も低コストな型、実行時チェック、テスト、または CI lint での表現を提案する。対話実行では承認を待つ。無人実行および評価（eval）では呼び出し元の事前承認を必要とする。承認された場合はコード化してから削除する。それ以外の場合は削除し、制約を未解決として報告し、スコープ外の作業の概略を示す。
+6. 削除数、復元したコメント、再実行、architect のスケッチ、修正内容、コード化の提案、実施したコード化、未強制の制約、およびその他の未解決作業を報告する。
