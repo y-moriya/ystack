@@ -1,7 +1,7 @@
 ---
 name: bro
-description: Restate the last message in plain human language, with no jargon.
+description: 直前のメッセージを専門用語なしの平易な人間の言葉で言い換える。
 disable-model-invocation: true
 ---
 
-Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
+直前のメッセージを言い換える。専門用語をやめ、筋の通った言葉で話す。人間同士が会話するように、より簡潔でわかりやすく伝える。
