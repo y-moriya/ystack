@@ -1,16 +1,16 @@
 ---
 name: principle-test-behavior-not-implementation
-description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+description: "テストを書く、変更する、または残すときに適用する。コードの利用者が観測できる振る舞いをアサートし、その振る舞いが壊れたときにテストが失敗し、内部実装だけの変更では通り続けるようにする。"
 disable-model-invocation: true
 ---
 
-# Test Behavior, Not Implementation
+# 実装ではなく振る舞いをテストする（Test Behavior, Not Implementation）
 
-A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+テストとは、コードの利用者がインターフェースを通じて観測できる内容（戻り値、エラー、読み返せる状態、外部システムへの副作用）についての主張である。プライベートヘルパー、内部の呼び出し順序、中間データは実装である。
 
-Judge each test against two imagined edits:
+各テストを2つの仮想的な編集に照らして判断する。
 
-- **Break the behavior** (a wrong value, a skipped or doubled effect). If the test still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, and an assertion on data the test built itself.
-- **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
+- **振る舞いを壊す**（誤った値、処理のスキップや二重実行）。それでもテストが通るなら、そのテストは何も証明していない。主な原因は、緩いアサーション、テスト対象コード自身に計算させた期待値、テスト自身が組み立てたデータに対するアサーションである。
+- **内部実装を変更する**（観測可能な結果はすべて維持する）。この変更でテストが失敗するなら、そのテストは実装に縛り付けられている。
 
-Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
+最初の編集を検知し、2番目の編集を生き残るテストだけを残す。それ以外は書き直すか削除する。具体的な入力を与えて公開インターフェース経由でコードを実行し、期待値は要件から導出する。外部サービスが受け取るものは振る舞いであり、内部ヘルパーの呼び出しは振る舞いではない。「これは決して起きない」というケースには、それが実際に起きるケースを対にして用意する。アサートするのはエラーメッセージではなく、呼び出し元が分岐に使うエラー型である。
