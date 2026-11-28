@@ -1,16 +1,16 @@
 ---
 name: reframe
-description: "Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe."
+description: "オペレーターが構築しているものを専門用語で教え、同じ問題を解決した隣接分野の用語を借りて説明を書き直す。Use for /reframe."
 disable-model-invocation: true
 ---
 
-Teach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.
+オペレーターが構築しているものを専門用語で教える。要約ではなく、オペレーター自身のファイル、コード、説明から始めること。
 
-If their description could name more than one problem, first list the two or three problems it could be, each with the one term that names it and the sign that would tell it apart from the others. Then teach the words for the most likely one and say why you picked it.
+説明が複数の問題を指し得る場合は、まず該当し得る2〜3の問題を挙げ、それぞれを名指す1つの用語と他と見分ける兆候を添える。その後、最も可能性が高い問題に関する用語を教え、それを選んだ理由を述べる。
 
-1. Give 8 to 12 terms, ranked by how much each would change what gets built. For each, give the word and its meaning in one plain sentence, the part of their description it names, one real project, paper or system that uses it that way, with a link, and what it lets them ask an agent for.
-2. Pick 2 or 3 neighboring fields that solved the same shape of problem under other names. For each, say what carries over, where the analogy breaks, and which terms come back.
-3. Name what they didn't mention but should care about.
-4. Rewrite their description with the new words.
+1. 構築されるものをどれだけ変えるかの順に、8〜12個の用語を挙げる。各用語について、その語と平易な1文での意味、説明の中でそれが指す箇所、その用法で用いている実在のプロジェクト・論文・システムをリンク付きで1つ、そしてそれによりエージェントへ何を依頼できるようになるかを示す。
+2. 同じ形状の問題を別の名前で解決した隣接分野を2〜3つ選ぶ。各分野について、何が引き継げるか、類推がどこで破綻するか、どの用語が戻ってくるかを述べる。
+3. 説明で言及されていないが気にかけるべき点を挙げる。
+4. 新しい用語を使って説明を書き直す。
 
-Open every link and confirm it uses the term that way. Cut any citation you can't confirm. No padding.
+すべてのリンクを開き、その用語がその用法で使われているか確認する。確認できない引用はすべて削る。水増しは不要である。
