@@ -1,9 +1,9 @@
 ---
 name: why
-description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
+description: "'why does X work this way'、'why we picked Y'、設計意図（design rationale）、リグレッション、ポストモーテム、またはデータに基づく閾値（data-backed thresholds）の調査に使用する。決定事項とトレードオフに関する出典付きの解説を返す。実行時の挙動には how を使用する。"
 disable-model-invocation: true
 ---
 
 # Why
 
-Answer from the record, not the code: read the commits and PR discussions that introduced the target and each later change, and other sources if the trail is thin. Cite what the authors wrote, mark your own inferences as inferences, and say what the record does not answer.
+コードではなく記録から回答する。対象を導入したコミットや PR の議論、およびその後の各変更を読み、記録が薄い場合は他の情報源も調べる。作成者の記述を引用し、自身の推測は推測として明記し、記録からは答えられない点を明示する。
