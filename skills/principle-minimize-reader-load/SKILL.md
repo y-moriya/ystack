@@ -1,15 +1,15 @@
 ---
 name: principle-minimize-reader-load
-description: "Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope."
+description: "追跡しにくいコードをレビューまたは整形するときに適用する。問いと答えの間のレイヤー数と読み手の頭の中の隠れた状態を数え、呼び出し元が1つのラッパーを畳み込み、可変スコープを縮小する。"
 disable-model-invocation: true
 ---
 
-# Minimize Reader Load
+# 読み手の負荷を最小化する
 
-Reader load is the work a reader must do to understand code. It has two independent axes: layers to trace between the question and the answer, and hidden or mutable state to hold in their head. Guard both.
+読み手の負荷とは、コードを理解するために読み手が払う労力である。これには2つの独立した軸がある。問いから答えまでに辿るレイヤー数と、頭の中に保持すべき隠れた状態や可変状態である。その両方を抑える。
 
-- Collapse layers that only forward: wrappers with one caller, adapters with no second implementation, pass-through methods. Inline them.
-- Shrink state scope: returns over mutations, locals over fields, fields over module state, module state over globals. Derive instead of sync.
-- Name an invariant once at the boundary, not in every consumer.
+- 転送しかしないレイヤーを畳み込む。呼び出し元が1つのラッパー、2つ目の実装がないアダプター、パススルーメソッドはインライン化する。
+- 状態のスコープを縮小する。ミューテーションより戻り値、フィールドよりローカル変数、モジュール状態よりフィールド、グローバルよりモジュール状態を使う。同期するのではなく導出する。
+- 不変条件はすべての利用側ではなく、境界で一度だけ名前を付けて明示する。
 
-The test: can a new reader answer "where does X come from?" and "what can change X?" in under 30 seconds? If not, cut layers or cut state.
+判断基準：初めて読む人が「X はどこから来るか」「何が X を変えうるか」を30秒以内に答えられるか。答えられないなら、レイヤーか状態を削る。
