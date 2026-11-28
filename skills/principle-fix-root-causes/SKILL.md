@@ -1,14 +1,14 @@
 ---
 name: principle-fix-root-causes
-description: "Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
+description: "デバッグ時に適用する。各症状をシステムが最初に誤動作した箇所まで遡り、そこで修正する。ガードが修正とみなせるのは、扱う状態が正当なものである場合だけである。"
 disable-model-invocation: true
 ---
 
-# Fix Root Causes
+# 根本原因を修正する（Fix Root Causes）
 
-Fix the fault, not the place where it surfaced. The root cause is the first place the system did something it should not do, or failed to handle a state it should handle.
+症状が表面化した箇所ではなく、障害そのものを修正する。根本原因とは、システムがやってはならない動作をした最初の箇所、または処理すべき状態を処理し損ねた最初の箇所である。
 
-- Reproduce first. Ask "why" until the answer is a wrong decision in the code. When stuck, instrument and read the actual state.
-- Ask whether the state that triggered the symptom is legitimate. If it is, handle it where the code broke. If it should never exist, a check there hides the bug, so find what produced it. Guards, retries, swallowed errors, clamped values, and discarded state are the usual ways to hide a bug.
-- Fix the pattern, not the instance. Find every place with the same fault.
-- If the deciding fact took a deep dig, propose the cheap, always-on signal that would have shown it at first look.
+- まず再現する。答えがコード内の誤った判断に行き着くまで「なぜ」を繰り返す。行き詰まったら計装し、実際の状態を読み取る。
+- 症状を引き起こした状態が正当なものかを問う。正当であれば、コードが破綻した箇所でそれを処理する。本来存在してはならない状態であれば、その場でのチェックはバグを隠すことになるため、その状態を生み出した原因を突き止める。ガード、リトライ、エラーの握りつぶし、値のクランプ、状態の破棄は、バグを隠す典型的な手口である。
+- 個別の事例ではなくパターンを修正する。同じ障害を持つ箇所をすべて見つけ出す。
+- 決め手となる事実の特定に深い調査を要したなら、一目でそれを示せたはずの低コストな常時シグナルを提案する。
