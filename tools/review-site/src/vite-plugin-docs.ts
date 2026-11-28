@@ -189,7 +189,7 @@ export function buildCatalog(repoRoot: string): DocsCatalog {
     }
 
     const { category, skillName } = categorizePath(relPath);
-    if (category === 'skills') {
+    if (category === 'skills' && enRaw !== null) {
       skillsTotal++;
       if (status === 'translated') {
         skillsTranslated++;
@@ -260,7 +260,15 @@ export function ystackDocsPlugin(repoRoot: string): Plugin {
     name: 'ystack-docs-plugin',
 
     configureServer(server) {
-      const watchTargets = ['README.md', 'skills', 'agents', 'docs', 'automations']
+      const watchTargets = [
+        'README.md',
+        'skills',
+        'agents',
+        'rules',
+        'antigravity',
+        'docs',
+        'automations',
+      ]
         .map((sub) => resolve(repoRoot, sub))
         .filter((p) => existsSync(p));
 
