@@ -1,5 +1,11 @@
 import { alignDocuments } from './aligner';
-import { indexExplanations, makeBlockKey } from './explanations';
+import {
+  indexExplanations,
+  makeBlockKey,
+  readExpandAllPreference,
+  writeExpandAllPreference,
+  type KeyValueStorage,
+} from './explanations';
 import {
   buildDocLinkIndex,
   EMPTY_DOC_LINK_INDEX,
@@ -46,7 +52,16 @@ interface AppState {
   viewMode: ViewMode;
   syncScroll: boolean;
   showExplanations: boolean;
+  expandAllExplanations: boolean;
   theme: ThemeMode;
+}
+
+function getBrowserStorage(): KeyValueStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 const state: AppState = {
@@ -58,6 +73,7 @@ const state: AppState = {
   viewMode: 'aligned-rendered',
   syncScroll: true,
   showExplanations: true,
+  expandAllExplanations: readExpandAllPreference(getBrowserStorage()),
   theme: 'auto',
 };
 
@@ -353,7 +369,7 @@ function buildExplanationToolbar(count: number): HTMLElement {
   toggleAllBtn.className = 'action-btn explanation-toggle-all';
   toggleAllBtn.setAttribute('commandfor', 'review-canvas');
   toggleAllBtn.setAttribute('command', '--toggle-all-explanations');
-  toggleAllBtn.setAttribute('aria-expanded', 'false');
+  toggleAllBtn.setAttribute('aria-expanded', String(state.expandAllExplanations));
   toggleAllBtn.disabled = !state.showExplanations;
 
   const expandLabel = document.createElement('span');
@@ -392,9 +408,13 @@ function buildExplanationCard(label: string, text: string): HTMLElement {
   return item;
 }
 
-function buildParagraphExplanation(explanation: ParagraphExplanation): HTMLDetailsElement {
+function buildParagraphExplanation(
+  explanation: ParagraphExplanation,
+  open: boolean,
+): HTMLDetailsElement {
   const details = document.createElement('details');
   details.className = 'ai-explanation';
+  details.open = open;
 
   const summary = document.createElement('summary');
   summary.className = 'ai-explanation-summary';
@@ -602,7 +622,7 @@ async function renderActiveDoc(): Promise<void> {
       if (explanation !== undefined) {
         const group = document.createElement('div');
         group.className = 'aligned-block-group';
-        group.append(row, buildParagraphExplanation(explanation));
+        group.append(row, buildParagraphExplanation(explanation, state.expandAllExplanations));
         card.append(group);
       } else {
         card.append(row);
@@ -746,6 +766,8 @@ function wireEvents(): void {
     const btn = reviewCanvasEl.querySelector<HTMLButtonElement>('.explanation-toggle-all');
     if (btn === null) return;
     const expand = btn.getAttribute('aria-expanded') !== 'true';
+    state.expandAllExplanations = expand;
+    writeExpandAllPreference(getBrowserStorage(), expand);
     for (const details of reviewCanvasEl.querySelectorAll<HTMLDetailsElement>(
       'details.ai-explanation',
     )) {

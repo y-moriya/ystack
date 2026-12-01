@@ -2,7 +2,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { alignDocuments } from '../src/aligner.ts';
-import { indexExplanations, makeBlockKey } from '../src/explanations.ts';
+import {
+  EXPAND_ALL_EXPLANATIONS_KEY,
+  indexExplanations,
+  makeBlockKey,
+  readExpandAllPreference,
+  writeExpandAllPreference,
+  type KeyValueStorage,
+} from '../src/explanations.ts';
 import { parseDocExplanationFile } from '../src/schema.ts';
 import { buildCatalog, encodeDocId, loadExplanationsByDocPath } from '../src/vite-plugin-docs.ts';
 
@@ -49,6 +56,43 @@ describe('explanations helpers', () => {
         },
       ]),
     ).toThrow(/Duplicate paragraph explanation/);
+  });
+
+  it('persists and restores the expand-all explanations preference safely', () => {
+    const store = new Map<string, string>();
+    const storage: KeyValueStorage = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => {
+        store.set(key, value);
+      },
+    };
+
+    expect(readExpandAllPreference(storage)).toBe(false);
+
+    writeExpandAllPreference(storage, true);
+    expect(store.get(EXPAND_ALL_EXPLANATIONS_KEY)).toBe('true');
+    expect(readExpandAllPreference(storage)).toBe(true);
+
+    writeExpandAllPreference(storage, false);
+    expect(store.get(EXPAND_ALL_EXPLANATIONS_KEY)).toBe('false');
+    expect(readExpandAllPreference(storage)).toBe(false);
+
+    store.set(EXPAND_ALL_EXPLANATIONS_KEY, 'invalid');
+    expect(readExpandAllPreference(storage)).toBe(false);
+
+    expect(readExpandAllPreference(null)).toBe(false);
+    expect(() => writeExpandAllPreference(null, true)).not.toThrow();
+
+    const throwingStorage: KeyValueStorage = {
+      getItem: () => {
+        throw new Error('storage blocked');
+      },
+      setItem: () => {
+        throw new Error('storage quota exceeded');
+      },
+    };
+    expect(readExpandAllPreference(throwingStorage)).toBe(false);
+    expect(() => writeExpandAllPreference(throwingStorage, true)).not.toThrow();
   });
 });
 
