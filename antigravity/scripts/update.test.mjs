@@ -376,3 +376,35 @@ describe("git and copy updates + hook E2E", () => {
     assert.deepEqual(JSON.parse(failOpenOut), {});
   });
 });
+
+describe("PowerShell script encoding and irm compatibility", () => {
+  const psScripts = [
+    resolve(__dirname, "..", "install.ps1"),
+    resolve(__dirname, "..", "update.ps1"),
+  ];
+
+  it("ships install.ps1 and update.ps1 as pure ASCII without UTF-8 BOM", () => {
+    for (const filePath of psScripts) {
+      const buf = readFileSync(filePath);
+      const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
+      assert.equal(hasBom, false, `${filePath} must not start with UTF-8 BOM (breaks irm | scriptblock::Create)`);
+      const nonAsciiIdx = buf.findIndex((b) => b > 0x7f);
+      assert.equal(nonAsciiIdx, -1, `${filePath} must stay pure ASCII for PS 5.1 compatibility (found byte at ${nonAsciiIdx})`);
+    }
+  });
+
+  it("parses cleanly with [scriptblock]::Create() on Windows PowerShell", { skip: process.platform !== "win32" }, () => {
+    for (const filePath of psScripts) {
+      const escaped = filePath.replaceAll("'", "''");
+      execFileSync(
+        "powershell",
+        [
+          "-NoProfile",
+          "-Command",
+          `$s = [System.IO.File]::ReadAllText('${escaped}', [System.Text.Encoding]::UTF8); [scriptblock]::Create($s) | Out-Null`,
+        ],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+    }
+  });
+});

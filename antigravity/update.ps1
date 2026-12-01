@@ -1,6 +1,6 @@
-﻿<#
+<#
 .SYNOPSIS
-    インストール済みの ystack プラグインを最新化し、auto_update 設定を変更するワンコマンドアップデーターです。
+    One-command updater and auto_update configurator for installed ystack plugins.
 .EXAMPLE
     irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/update.ps1 | iex
 .EXAMPLE
@@ -58,17 +58,17 @@ function Sync-CacheRepo([string]$CacheRepo, [string]$Url, [string]$TargetBranch)
         New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
     }
     if (Test-Path (Join-Path $CacheRepo ".git")) {
-        Write-Host "[ystack] ソースキャッシュを更新しています ($CacheRepo)..."
+        Write-Host "[ystack] Updating source cache ($CacheRepo)..."
         git -C $CacheRepo fetch --quiet origin $TargetBranch
-        if ($LASTEXITCODE -ne 0) { throw "git fetch に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git fetch failed." }
         git -C $CacheRepo checkout --quiet $TargetBranch
-        if ($LASTEXITCODE -ne 0) { throw "git checkout $TargetBranch に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git checkout $TargetBranch failed." }
         git -C $CacheRepo pull --ff-only --quiet origin $TargetBranch
-        if ($LASTEXITCODE -ne 0) { throw "git pull に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git pull failed." }
     } else {
-        Write-Host "[ystack] $Url ($TargetBranch ブランチ) をクローンしています..."
+        Write-Host "[ystack] Cloning $Url ($TargetBranch branch)..."
         git clone --quiet --branch $TargetBranch --single-branch $Url $CacheRepo
-        if ($LASTEXITCODE -ne 0) { throw "git clone に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git clone failed." }
     }
     $sha = (git -C $CacheRepo rev-parse HEAD).Trim()
     return $sha
@@ -120,9 +120,10 @@ function Save-YstackConfigFallback([string]$TargetWorkspace, [string]$AutoVal, [
     if ($IntervalVal -ge 0) { $cfg.check_interval_minutes = $IntervalVal }
 
     $tmp = "$configPath.tmp.$PID"
-    ($cfg | ConvertTo-Json -Depth 4) + "`n" | Set-Content -Path $tmp -Encoding UTF8 -NoNewline
+    $jsonText = ($cfg | ConvertTo-Json -Depth 4) + "`n"
+    [System.IO.File]::WriteAllText($tmp, $jsonText, [System.Text.UTF8Encoding]::new($false))
     Move-Item -Path $tmp -Destination $configPath -Force
-    Write-Host "[ystack] 設定を更新しました: $configPath (auto_update=$($cfg.auto_update))"
+    Write-Host "[ystack] Updated config: $configPath (auto_update=$($cfg.auto_update))"
 }
 
 $destDir = if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
@@ -137,65 +138,65 @@ $cacheRepo = Join-Path $env:USERPROFILE ".gemini\cache\ystack-src"
 
 if (-not (Test-Path $destDir)) {
     if ($Check) {
-        Write-Host "[ystack] インストール先が見つかりません: $destDir"
+        Write-Host "[ystack] Install target not found: $destDir"
         exit 1
     }
-    Write-Host "[ystack] 未導入のため新規インストールを実行します: $destDir"
+    Write-Host "[ystack] Installing ystack to: $destDir"
     if ([string]::IsNullOrWhiteSpace($Workspace) -and $agyExe -and $RepoUrl -eq "https://github.com/y-moriya/ystack.git" -and $Branch -eq "antigravity") {
         & $agyExe plugin install https://github.com/y-moriya/ystack
-        if ($LASTEXITCODE -ne 0) { throw "agy plugin install に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "agy plugin install failed." }
     } else {
         $sha = Sync-CacheRepo -CacheRepo $cacheRepo -Url $RepoUrl -TargetBranch $Branch
         Sync-PluginTree -Src $cacheRepo -Dest $destDir
-        Set-Content -Path (Join-Path $destDir ".ystack-commit") -Value "$sha`n" -Encoding UTF8 -NoNewline
+        [System.IO.File]::WriteAllText((Join-Path $destDir ".ystack-commit"), "$sha`n", [System.Text.UTF8Encoding]::new($false))
     }
 } else {
     $fromVer = Read-ManifestVersion -Dir $destDir
     if (Test-Path (Join-Path $destDir ".git")) {
         $dirty = (git -C $destDir status --porcelain)
         if ($dirty) {
-            throw "インストール先に未コミットの変更があるため更新を中断しました: $destDir"
+            throw "Aborted update because install directory has uncommitted changes: $destDir"
         }
         $fromSha = (git -C $destDir rev-parse HEAD).Trim()
         git -C $destDir fetch --quiet origin $Branch
-        if ($LASTEXITCODE -ne 0) { throw "git fetch に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git fetch failed." }
         $remoteSha = (git -C $destDir rev-parse "origin/$Branch").Trim()
         if ($fromSha -eq $remoteSha) {
-            Write-Host "[ystack] すでに最新です (git): $fromVer ($($fromSha.Substring(0,7)))"
+            Write-Host "[ystack] Already up-to-date (git): $fromVer ($($fromSha.Substring(0,7)))"
         } elseif ($Check) {
-            Write-Host "[ystack] 更新が利用可能です (git): $($fromSha.Substring(0,7)) -> $($remoteSha.Substring(0,7))"
+            Write-Host "[ystack] Update available (git): $($fromSha.Substring(0,7)) -> $($remoteSha.Substring(0,7))"
         } else {
             git -C $destDir pull --ff-only --quiet origin $Branch
-            if ($LASTEXITCODE -ne 0) { throw "git pull --ff-only に失敗しました。" }
+            if ($LASTEXITCODE -ne 0) { throw "git pull --ff-only failed." }
             $toVer = Read-ManifestVersion -Dir $destDir
             $toSha = (git -C $destDir rev-parse HEAD).Trim()
-            Write-Host "[ystack] 更新しました (git): $fromVer ($($fromSha.Substring(0,7))) -> $toVer ($($toSha.Substring(0,7)))"
+            Write-Host "[ystack] Updated (git): $fromVer ($($fromSha.Substring(0,7))) -> $toVer ($($toSha.Substring(0,7)))"
         }
     } else {
         $remoteSha = Sync-CacheRepo -CacheRepo $cacheRepo -Url $RepoUrl -TargetBranch $Branch
         $markerPath = Join-Path $destDir ".ystack-commit"
         $fromSha = if (Test-Path $markerPath) { (Get-Content -Path $markerPath -Raw).Trim() } else { "" }
         if ($fromSha -eq $remoteSha -and -not [string]::IsNullOrEmpty($fromSha)) {
-            Write-Host "[ystack] すでに最新です (copy): $fromVer ($($remoteSha.Substring(0,7)))"
+            Write-Host "[ystack] Already up-to-date (copy): $fromVer ($($remoteSha.Substring(0,7)))"
         } elseif ($Check) {
             $toVer = Read-ManifestVersion -Dir $cacheRepo
             $fromShort = if ($fromSha) { $fromSha.Substring(0, [Math]::Min(7, $fromSha.Length)) } else { "legacy" }
-            Write-Host "[ystack] 更新が利用可能です (copy): $fromVer ($fromShort) -> $toVer ($($remoteSha.Substring(0,7)))"
+            Write-Host "[ystack] Update available (copy): $fromVer ($fromShort) -> $toVer ($($remoteSha.Substring(0,7)))"
         } else {
             Sync-PluginTree -Src $cacheRepo -Dest $destDir
-            Set-Content -Path $markerPath -Value "$remoteSha`n" -Encoding UTF8 -NoNewline
+            [System.IO.File]::WriteAllText($markerPath, "$remoteSha`n", [System.Text.UTF8Encoding]::new($false))
             $toVer = Read-ManifestVersion -Dir $destDir
             $fromShort = if ($fromSha) { $fromSha.Substring(0, [Math]::Min(7, $fromSha.Length)) } else { "legacy" }
-            Write-Host "[ystack] 更新しました (copy): $fromVer ($fromShort) -> $toVer ($($remoteSha.Substring(0,7)))"
+            Write-Host "[ystack] Updated (copy): $fromVer ($fromShort) -> $toVer ($($remoteSha.Substring(0,7)))"
         }
     }
 }
 
 if (-not $SkipValidate -and -not $Check -and $agyExe -and (Test-Path $destDir)) {
-    Write-Host "[ystack] agy plugin validate --strict を実行しています..."
+    Write-Host "[ystack] Running agy plugin validate --strict..."
     & $agyExe plugin validate $destDir --strict
     if ($LASTEXITCODE -ne 0) {
-        throw "更新後のプラグイン検証（agy plugin validate --strict）に失敗しました。"
+        throw "Plugin validation (agy plugin validate --strict) failed after update."
     }
 }
 
@@ -208,7 +209,7 @@ if (-not [string]::IsNullOrWhiteSpace($AutoUpdate) -or $IntervalMinutes -ge 0) {
         if ($IntervalMinutes -ge 0) { $cfgArgs += @("--interval", [string]$IntervalMinutes) }
         if (-not [string]::IsNullOrWhiteSpace($Workspace)) { $cfgArgs += @("--workspace", (Resolve-Path $Workspace).Path) }
         & $nodeCmd.Source @cfgArgs
-        if ($LASTEXITCODE -ne 0) { throw "設定の更新に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to update ystack config." }
     } else {
         Save-YstackConfigFallback -TargetWorkspace $Workspace -AutoVal $AutoUpdate -IntervalVal $IntervalMinutes -TargetBranch $Branch -Url $RepoUrl
     }

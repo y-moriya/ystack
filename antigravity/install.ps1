@@ -1,9 +1,9 @@
-﻿<#
+<#
 .SYNOPSIS
-    ystack (pstack 日本語・Antigravity 最適化版) を Antigravity へコマンド一発で導入するインストーラーです。
+    One-command installer for ystack (Japanese, Antigravity-optimized fork of pstack).
 .DESCRIPTION
-    ローカルクローン内から実行した場合はそのディレクトリをそのまま検証・インストールします。
-    スタンドアロン実行した場合は GitHub から antigravity ブランチを取得して導入します。
+    Validates and installs from the local checkout when run inside the repo,
+    or clones the antigravity branch from GitHub when run standalone.
 .EXAMPLE
     irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/install.ps1 | iex
 .EXAMPLE
@@ -47,17 +47,17 @@ function Resolve-SourceDir {
     }
 
     if (Test-Path (Join-Path $cacheRepo ".git")) {
-        Write-Host "[ystack] 既存キャッシュを更新しています ($cacheRepo)..."
+        Write-Host "[ystack] Updating existing cache ($cacheRepo)..."
         git -C $cacheRepo fetch origin $Branch
-        if ($LASTEXITCODE -ne 0) { throw "git fetch に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git fetch failed." }
         git -C $cacheRepo checkout $Branch
-        if ($LASTEXITCODE -ne 0) { throw "git checkout $Branch に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git checkout $Branch failed." }
         git -C $cacheRepo pull --ff-only origin $Branch
-        if ($LASTEXITCODE -ne 0) { throw "git pull に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "git pull failed." }
     } else {
-        Write-Host "[ystack] $RepoUrl ($Branch ブランチ) をクローンしています..."
+        Write-Host "[ystack] Cloning $RepoUrl ($Branch branch)..."
         git clone --branch $Branch --single-branch $RepoUrl $cacheRepo
-        if ($LASTEXITCODE -ne 0) { throw "git clone に失敗しました。プライベートリポジトリの場合は GitHub 認証を確認してください。" }
+        if ($LASTEXITCODE -ne 0) { throw "git clone failed. Check network or GitHub auth." }
     }
     return $cacheRepo
 }
@@ -78,7 +78,7 @@ function Copy-PluginClean([string]$Src, [string]$Dest) {
     if (Test-Path (Join-Path $Src ".git")) {
         $sha = (git -C $Src rev-parse HEAD 2>$null)
         if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($sha)) {
-            Set-Content -Path (Join-Path $Dest ".ystack-commit") -Value "$($sha.Trim())`n" -Encoding UTF8 -NoNewline
+            [System.IO.File]::WriteAllText((Join-Path $Dest ".ystack-commit"), "$($sha.Trim())`n", [System.Text.UTF8Encoding]::new($false))
         }
     }
 }
@@ -86,40 +86,40 @@ function Copy-PluginClean([string]$Src, [string]$Dest) {
 $sourceDir = Resolve-SourceDir
 $agyExe = Resolve-AgyPath
 
-Write-Host "[ystack] ソースディレクトリ: $sourceDir"
+Write-Host "[ystack] Source directory: $sourceDir"
 
 if (-not $SkipValidate -and $agyExe) {
-    Write-Host "[ystack] agy plugin validate --strict を実行しています..."
+    Write-Host "[ystack] Running agy plugin validate --strict..."
     & $agyExe plugin validate $sourceDir --strict
     if ($LASTEXITCODE -ne 0) {
-        throw "プラグイン検証（agy plugin validate --strict）に失敗しました。"
+        throw "Plugin validation (agy plugin validate --strict) failed."
     }
 }
 
 if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
     $wsRoot = (Resolve-Path $Workspace).Path
     $destDir = Join-Path $wsRoot ".agents\plugins\ystack"
-    Write-Host "[ystack] ワークスペースローカルへ配置しています: $destDir"
+    Write-Host "[ystack] Installing to workspace: $destDir"
     Copy-PluginClean -Src $sourceDir -Dest $destDir
     if (-not $SkipValidate -and $agyExe) {
         & $agyExe plugin validate $destDir --strict
-        if ($LASTEXITCODE -ne 0) { throw "配置後の検証に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "Post-install validation failed." }
     }
-    Write-Host "[ystack] ワークスペースへの導入が完了しました。"
+    Write-Host "[ystack] Workspace install complete."
 } elseif ($agyExe) {
-    Write-Host "[ystack] Antigravity へグローバルインストールしています..."
+    Write-Host "[ystack] Installing globally to Antigravity..."
     $existing = & $agyExe plugin list 2>&1
     if (($existing -join "`n") -match '(?m)^-\s+ystack\b') {
-        Write-Host "[ystack] 既存の ystack プラグインを更新します..."
+        Write-Host "[ystack] Updating existing ystack plugin..."
         & $agyExe plugin uninstall ystack | Out-Null
     }
 
-    # クリーンなステージングディレクトリ経由でインストールし、tools/review-site/node_modules 等を含めない
+    # Stage clean files so tools/review-site/node_modules is excluded
     $stageDir = Join-Path $env:TEMP ("ystack-stage-" + [Guid]::NewGuid().ToString("N"))
     try {
         Copy-PluginClean -Src $sourceDir -Dest $stageDir
         & $agyExe plugin install $stageDir
-        if ($LASTEXITCODE -ne 0) { throw "agy plugin install に失敗しました。" }
+        if ($LASTEXITCODE -ne 0) { throw "agy plugin install failed." }
     } finally {
         if (Test-Path $stageDir) {
             Remove-Item -Recurse -Force $stageDir
@@ -127,16 +127,16 @@ if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
     }
 
     if ($DisablePstack) {
-        Write-Host "[ystack] 本家 pstack プラグインを無効化しています..."
+        Write-Host "[ystack] Disabling upstream pstack plugin..."
         & $agyExe plugin disable pstack
     }
 
     Write-Host ""
-    Write-Host "=== インストール済みプラグイン一覧 ==="
+    Write-Host "=== Installed plugins ==="
     & $agyExe plugin list
 } else {
     $globalDest = Join-Path $env:USERPROFILE ".gemini\config\plugins\ystack"
-    Write-Warning "agy CLI が見つからないため、直接 $globalDest へ配置します。"
+    Write-Warning "agy CLI not found; copying directly to $globalDest."
     Copy-PluginClean -Src $sourceDir -Dest $globalDest
 }
 
@@ -158,4 +158,4 @@ if ($AutoUpdate) {
 }
 
 Write-Host ""
-Write-Host "[ystack] 導入が完了しました。既存の pstack プラグインとも並存できます。Antigravity のチャットで /yu-mode を入力して開始してください。"
+Write-Host "[ystack] Install complete (coexists with pstack). Start with /yu-mode in Antigravity chat."
