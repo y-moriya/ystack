@@ -12,6 +12,20 @@ export type ViewMode = 'aligned-rendered' | 'aligned-raw' | 'split-full';
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
 
+export interface ParagraphExplanation {
+  sectionIndex: number;
+  blockIndex: number;
+  summary: string;
+  whyNeeded: string;
+  benefits: string;
+  translationNote: string | null;
+}
+
+export interface DocExplanationFile {
+  docPath: string;
+  paragraphs: ParagraphExplanation[];
+}
+
 export interface ManifestEntry {
   id: string;
   path: string;
@@ -19,6 +33,7 @@ export interface ManifestEntry {
   category: DocCategory;
   status: DocStatus;
   skillName: string | null;
+  explanationCount: number;
 }
 
 export interface ManifestCounts {
@@ -56,6 +71,7 @@ export interface DocPairData {
   status: DocStatus;
   enRaw: string | null;
   jaRaw: string | null;
+  explanations: ParagraphExplanation[];
 }
 
 export interface FrontmatterRow {

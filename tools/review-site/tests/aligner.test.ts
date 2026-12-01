@@ -112,6 +112,7 @@ describe('schema boundary parsers', () => {
           category: 'skills',
           status: 'translated',
           skillName: 'poteto-mode',
+          explanationCount: 0,
         },
       ],
     });
@@ -126,6 +127,7 @@ describe('schema boundary parsers', () => {
       status: 'translated',
       enRaw: '# En',
       jaRaw: '# Ja',
+      explanations: [],
     });
     expect(doc.status).toBe('translated');
   });

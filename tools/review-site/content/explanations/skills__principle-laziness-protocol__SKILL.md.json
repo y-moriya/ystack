@@ -1,0 +1,13 @@
+{
+  "docPath": "skills/principle-laziness-protocol/SKILL.md",
+  "paragraphs": [
+    {
+      "sectionIndex": 0,
+      "blockIndex": 0,
+      "summary": "判断ロジックを1箇所に集約し、問題を解く最小の差分に抑える",
+      "whyNeeded": "同じ条件判定を複数ファイルに散らすと、仕様変更時に1箇所だけ直し忘れて不整合が起きる。また、将来の拡張を見越した過剰な抽象化や定型コードを書くと、差分が広がってレビュー負荷とバグ混入率が上がる。",
+      "benefits": "判断を1箇所にまとめて結果のフラグだけを受け渡せば、呼び出し側の分岐が減り仕様変更も1箇所で済む。最小の行数で問題を解く方針を徹底すると、レビュー時間が短くなり不要な複雑さをコードベースに残さない。",
+      "translationNote": "`source of truth` を「信頼できる情報源（source of truth）」、`boilerplate` を「定型コード」と訳している。英語の `\"elegant\"` に合わせたカギ括弧も維持されている。"
+    }
+  ]
+}
