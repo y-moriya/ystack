@@ -168,7 +168,7 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 | [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) / [`/sharpen`](./skills/sharpen/SKILL.md) / [`/reframe`](./skills/reframe/SKILL.md) | 目的の言い換え・プロンプト深化・課題の言語化 |
 | [`/figure-it-out`](./skills/figure-it-out/SKILL.md) / [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | 監査可能な独自プレイブック設計・意思決定 TSV ログ |
 | [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) / [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | プロジェクト固有の動作検証スキル生成・保守 |
-| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) / [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) / [`/statechart`](./skills/statechart/SKILL.md) | 形式検証・TLA+ 状態遷移図可視化 |
+| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) / [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) / [`/statechart`](./skills/statechart/SKILL.md) | 形式検証・TLA+ 状態遷移図・Lean 4 証明の可視化 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) / [`/setup-pstack`](./skills/setup-pstack/SKILL.md) / [`/reflect`](./skills/reflect/SKILL.md) / [`/correct`](./skills/correct/SKILL.md) / [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 独自モード生成・モデル設定・振り返り学習・再発防止 |
 
 </details>

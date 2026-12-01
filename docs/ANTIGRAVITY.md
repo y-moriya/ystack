@@ -26,7 +26,7 @@
 
 | Cursor 固有の元要素（`upstream` / `ja`） | Antigravity 最適化後（`antigravity`） | 変更内容・理由 |
 |---|---|---|
-| `.cursor-plugin/plugin.json` | **削除** → ルート [plugin.json](../plugin.json) へ統合 | Antigravity ネイティブプラグインはルート `plugin.json` を読む。`name` を `ystack`、`version` を `0.15.48-ag.1` に更新し、`logo: "assets/logo.png"` をルートへ移行 |
+| `.cursor-plugin/plugin.json` | **削除** → ルート [plugin.json](../plugin.json) へ統合 | Antigravity ネイティブプラグインはルート `plugin.json` を読む。`name` を `ystack`、`version` を `0.15.50-ag.1` に更新し、`logo: "assets/logo.png"` をルートへ移行 |
 | `skills/*/SKILL.md` の `disable-model-invocation: true`、`icon:`、`color:` | `antigravity` ブランチで除去 ＋ `description` に `[ystack] ` 付与 | Antigravity の `<skills>` カタログで全スキルを有効化し、`pstack` 並存環境でも一目で識別可能にする |
 | `agents/poteto-agent.md`（Cursor 専用 `is_background`・`model: claude-opus-5-5-xhigh-fast`） | [agents/yu-agent.md](../agents/yu-agent.md) へ置換 | Antigravity ローダーが拒否する Cursor モデルスラッグを排除し、`pstack` の `poteto-agent` と衝突しない専用名 `yu-agent` とする |
 | `agents/comment-sicko.md`（`name: comment-sicko`） | [agents/yu-comment-sicko.md](../agents/yu-comment-sicko.md)（`name: yu-comment-sicko`）へ改名 | `pstack` の `comment-sicko` との `<subagents>` 名前衝突を回避して完全並存させる |

@@ -177,7 +177,7 @@ Claude Code は、この README やガイドを含む生成済みの pstack の�
 | [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 検証スキルの機能マップがアプリの実態からずれてきたとき。ソース読み込み波＋ライブ検証1パスを行い、証明済みの修正を最大1本の PR にまとめます。 |
 | [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 競合状態、リトライ、ステートマシン、パーサー、unsafe コードを壊すケースに通常のテストが届かないとき。適切なツールで1つの性質を検証し、変更のたびに再チェックするプロジェクト固有スキルを生成します。 |
 | [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 前回チェック以降に形式検証の対象コードが変更されたとき。コードに合わせてモデル・ハーネス・性質を更新し再実行して、失敗が検証側のズレかコードのバグかを切り分けます。 |
-| [`/statechart`](./skills/statechart/SKILL.md) | 振る舞いのオーナーが仕様書ではなく視覚的に確認する必要があるとき。TLA+ モデルを検証し、ユーザーから見える動きを Mermaid statechart として描き、ルール違反の状態を印付けし、各状態への最短経路を示します。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 振る舞いや証明のオーナーが仕様書ではなく視覚的に確認する必要があるとき。TLA+ モデルや Lean 4 証明を検証し、Mermaid として描き、ルール違反や未証明箇所を印付けし、それぞれへの最短経路を示します。 |
 | [`/unslop`](./skills/unslop/SKILL.md) | 文章をクリーンアップしたいとき。AI特有の言い回しを取り除きます。 |
 | [`/bro`](./skills/bro/SKILL.md) | 直前のメッセージを専門用語なしの平易な人間の言葉で言い直してほしいとき。 |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | ドキュメント、RFC、README、PR 説明文、コミットメッセージ向けの多層ドキュメント標準（Diátaxis + Google developer style + STE + Global English）です。 |

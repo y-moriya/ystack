@@ -89,7 +89,7 @@ Agent Skills 形式を採用しているため他のツールでもスキル自�
 | 検証スキルとその機能マップをアプリの現状に合わせて修復する | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 | テストでは到達しにくい競合状態、不変条件、その他の性質を形式検証する | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
 | 対象コードの変更後に形式検証を最新化し、失敗がドリフトかバグかを切り分ける | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-| ユーザーが見る画面遷移を TLA+ モデルで検証済みのチャート（規約違反の各状態への最短経路付き）として PM やデザイナーに示す | [`/statechart`](../statechart/SKILL.md) |
+| TLA+ モデルや Lean 4 証明を、ルール違反や未証明箇所への最短経路付きの Mermaid チャートとして示す | [`/statechart`](../statechart/SKILL.md) |
 | パフォーマンス数値を報告または意思決定に使う前に精査する | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | 大規模・横断的な変更、または離席後にレビューする作業を実行する | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 | 実行中の判断ログを記録し、後でレビューできるようにする | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
