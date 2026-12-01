@@ -1,5 +1,11 @@
-import { Marked } from 'marked';
 import { alignDocuments } from './aligner';
+import {
+  buildDocLinkIndex,
+  EMPTY_DOC_LINK_INDEX,
+  parseDocPathFromHref,
+  renderDocMarkdown,
+  type DocLinkIndex,
+} from './links';
 import { safeSetHTML } from './sanitize';
 import { parseDocPairData, parseManifestData } from './schema';
 import type {
@@ -12,7 +18,7 @@ import type {
   ViewMode,
 } from './types';
 
-const markdown = new Marked({ gfm: true, breaks: false });
+type HistoryUpdateMode = 'none' | 'replace' | 'push';
 
 const CATEGORY_LABELS: Record<DocCategory, string> = {
   overview: '概要・運用ドキュメント',
@@ -31,6 +37,7 @@ const STATUS_LABELS: Record<DocStatus, string> = {
 
 interface AppState {
   manifest: ManifestData | null;
+  docLinkIndex: DocLinkIndex;
   activeDoc: DocPairData | null;
   filter: 'all' | DocStatus;
   query: string;
@@ -41,6 +48,7 @@ interface AppState {
 
 const state: AppState = {
   manifest: null,
+  docLinkIndex: EMPTY_DOC_LINK_INDEX,
   activeDoc: null,
   filter: 'all',
   query: '',
@@ -78,8 +86,12 @@ const glossaryBodyEl = requireElement<HTMLElement>('#glossary-body');
 const openGlossaryBtn = requireElement<HTMLButtonElement>('#open-glossary-btn');
 const closeGlossaryBtn = requireElement<HTMLButtonElement>('#close-glossary-btn');
 
-async function renderMarkdownInto(container: Element, source: string): Promise<void> {
-  const rendered = await markdown.parse(source);
+async function renderMarkdownInto(
+  container: Element,
+  source: string,
+  currentDocPath: string,
+): Promise<void> {
+  const rendered = await renderDocMarkdown(source, currentDocPath, state.docLinkIndex);
   await safeSetHTML(container, rendered);
 }
 
@@ -203,7 +215,7 @@ function renderSidebar(manifest: ManifestData): void {
       textWrap.append(pathSpan, titleSpan);
       btn.append(dot, textWrap);
       btn.addEventListener('click', () => {
-        void selectDocument(item.id, true);
+        void selectDocument(item.id, 'push');
       });
 
       list.append(btn);
@@ -226,6 +238,7 @@ async function renderCellContent(
   content: string | null,
   mode: 'rendered' | 'raw',
   emptyLabel: string,
+  currentDocPath: string,
 ): Promise<void> {
   if (content === null || content.trim().length === 0) {
     cell.classList.add('is-empty');
@@ -237,7 +250,7 @@ async function renderCellContent(
     return;
   }
   cell.classList.add('markdown-body');
-  await renderMarkdownInto(cell, content);
+  await renderMarkdownInto(cell, content, currentDocPath);
 }
 
 function buildFrontmatterCard(
@@ -338,6 +351,7 @@ async function renderActiveDoc(): Promise<void> {
   syncToggleWrapEl.hidden = state.viewMode !== 'split-full';
   activeDocPathEl.textContent = doc.path;
   activeDocTitleEl.textContent = doc.title;
+  document.title = `${doc.title} | ystack 翻訳レビュー`;
   activeDocStatusEl.dataset['status'] = doc.status;
   activeDocStatusEl.textContent = STATUS_LABELS[doc.status];
 
@@ -371,7 +385,7 @@ async function renderActiveDoc(): Promise<void> {
     const leftBody = document.createElement('div');
     leftBody.className = 'split-pane-body scrollable markdown-body';
     if (doc.enRaw !== null) {
-      await renderMarkdownInto(leftBody, doc.enRaw);
+      await renderMarkdownInto(leftBody, doc.enRaw, doc.path);
     } else {
       leftBody.textContent = 'upstream に存在しません。';
     }
@@ -385,7 +399,7 @@ async function renderActiveDoc(): Promise<void> {
     const rightBody = document.createElement('div');
     rightBody.className = 'split-pane-body scrollable markdown-body';
     if (doc.jaRaw !== null) {
-      await renderMarkdownInto(rightBody, doc.jaRaw);
+      await renderMarkdownInto(rightBody, doc.jaRaw, doc.path);
     } else {
       rightBody.textContent = '作業ツリーに存在しません。';
     }
@@ -414,7 +428,7 @@ async function renderActiveDoc(): Promise<void> {
     leftCell.textContent = '（upstream 原文には含まれません）';
     const rightCell = document.createElement('div');
     rightCell.className = 'aligned-cell';
-    await renderCellContent(rightCell, alignment.leadingBanner, renderMode, '');
+    await renderCellContent(rightCell, alignment.leadingBanner, renderMode, '', doc.path);
     row.append(leftCell, rightCell);
     bannerCard.append(meta, row);
     fragment.append(bannerCard);
@@ -444,11 +458,11 @@ async function renderActiveDoc(): Promise<void> {
       headingRow.className = 'aligned-row aligned-row-heading';
       const enH = document.createElement('div');
       enH.className = 'aligned-cell';
-      await renderCellContent(enH, section.enHeadingRaw, renderMode, '（見出しなし）');
+      await renderCellContent(enH, section.enHeadingRaw, renderMode, '（見出しなし）', doc.path);
 
       const jaH = document.createElement('div');
       jaH.className = 'aligned-cell';
-      await renderCellContent(jaH, section.jaHeadingRaw, renderMode, '（見出しなし）');
+      await renderCellContent(jaH, section.jaHeadingRaw, renderMode, '（見出しなし）', doc.path);
 
       headingRow.append(enH, jaH);
       card.append(headingRow);
@@ -459,11 +473,11 @@ async function renderActiveDoc(): Promise<void> {
       row.className = 'aligned-row';
       const enCell = document.createElement('div');
       enCell.className = 'aligned-cell';
-      await renderCellContent(enCell, pair.enBlock, renderMode, '（対応ブロックなし）');
+      await renderCellContent(enCell, pair.enBlock, renderMode, '（対応ブロックなし）', doc.path);
 
       const jaCell = document.createElement('div');
       jaCell.className = 'aligned-cell';
-      await renderCellContent(jaCell, pair.jaBlock, renderMode, '（対応ブロックなし）');
+      await renderCellContent(jaCell, pair.jaBlock, renderMode, '（対応ブロックなし）', doc.path);
 
       row.append(enCell, jaCell);
       card.append(row);
@@ -495,17 +509,26 @@ async function fetchDocPair(id: string): Promise<DocPairData> {
   return parseDocPairData(raw);
 }
 
-async function selectDocument(id: string, updateUrl: boolean): Promise<void> {
+async function selectDocument(id: string, historyMode: HistoryUpdateMode): Promise<void> {
   const doc = await fetchDocPair(id);
   state.activeDoc = doc;
-  if (updateUrl) {
+  if (historyMode !== 'none') {
     const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set('doc', doc.path);
-    window.history.replaceState({}, '', nextUrl);
+    if (nextUrl.searchParams.get('doc') !== doc.path) {
+      nextUrl.searchParams.set('doc', doc.path);
+      if (historyMode === 'push') {
+        window.history.pushState({ docId: doc.id }, '', nextUrl);
+      } else {
+        window.history.replaceState({ docId: doc.id }, '', nextUrl);
+      }
+    }
   }
   if (state.manifest !== null) {
     renderBranchSwitcher(state.manifest);
     renderSidebar(state.manifest);
+    docNavEl.querySelector<HTMLElement>('.doc-item.is-selected')?.scrollIntoView({
+      block: 'nearest',
+    });
   }
   await renderActiveDoc();
   mainPaneEl.scrollTop = 0;
@@ -596,7 +619,7 @@ function wireEvents(): void {
   openGlossaryBtn.addEventListener('click', async () => {
     const doc = await fetchDocPair('docs__GLOSSARY.md');
     if (doc.jaRaw !== null) {
-      await renderMarkdownInto(glossaryBodyEl, doc.jaRaw);
+      await renderMarkdownInto(glossaryBodyEl, doc.jaRaw, 'docs/GLOSSARY.md');
     }
     glossaryDialogEl.showModal();
   });
@@ -608,6 +631,54 @@ function wireEvents(): void {
   glossaryDialogEl.addEventListener('click', (ev) => {
     if (ev.target === glossaryDialogEl) {
       glossaryDialogEl.close();
+    }
+  });
+
+  const handleInternalDocLinkClick = (ev: MouseEvent): void => {
+    if (
+      ev.defaultPrevented ||
+      ev.button !== 0 ||
+      ev.metaKey ||
+      ev.ctrlKey ||
+      ev.shiftKey ||
+      ev.altKey
+    ) {
+      return;
+    }
+    if (!(ev.target instanceof Element)) {
+      return;
+    }
+    const anchor = ev.target.closest<HTMLAnchorElement>('a[href]');
+    if (anchor === null) {
+      return;
+    }
+    const rawHref = anchor.getAttribute('href');
+    if (rawHref === null) {
+      return;
+    }
+    const targetPath = parseDocPathFromHref(rawHref);
+    if (targetPath === null) {
+      return;
+    }
+    const entry = state.docLinkIndex.byPath.get(targetPath);
+    if (entry === undefined) {
+      return;
+    }
+    ev.preventDefault();
+    if (glossaryDialogEl.open) {
+      glossaryDialogEl.close();
+    }
+    void selectDocument(entry.id, 'push');
+  };
+
+  reviewCanvasEl.addEventListener('click', handleInternalDocLinkClick);
+  glossaryBodyEl.addEventListener('click', handleInternalDocLinkClick);
+
+  window.addEventListener('popstate', () => {
+    if (state.manifest === null) return;
+    const target = chooseInitialEntry(state.manifest);
+    if (target !== undefined && target.id !== state.activeDoc?.id) {
+      void selectDocument(target.id, 'none');
     }
   });
 
@@ -628,7 +699,7 @@ function wireEvents(): void {
           : (currentIdx - 1 + visible.length) % visible.length;
       const target = visible[nextIdx];
       if (target !== undefined) {
-        void selectDocument(target.id, true);
+        void selectDocument(target.id, 'push');
       }
     }
   });
@@ -638,13 +709,14 @@ async function init(): Promise<void> {
   wireEvents();
   const manifest = await fetchManifest();
   state.manifest = manifest;
+  state.docLinkIndex = buildDocLinkIndex(manifest.entries);
   renderProgress(manifest);
   renderBranchSwitcher(manifest);
   renderSidebar(manifest);
 
   const initial = chooseInitialEntry(manifest);
   if (initial !== undefined) {
-    await selectDocument(initial.id, false);
+    await selectDocument(initial.id, 'none');
   }
 
   if (import.meta.hot !== undefined) {
@@ -659,11 +731,12 @@ async function init(): Promise<void> {
       void (async () => {
         const refreshed = await fetchManifest();
         state.manifest = refreshed;
+        state.docLinkIndex = buildDocLinkIndex(refreshed.entries);
         renderProgress(refreshed);
         renderBranchSwitcher(refreshed);
         renderSidebar(refreshed);
         if (state.activeDoc !== null) {
-          await selectDocument(state.activeDoc.id, false);
+          await selectDocument(state.activeDoc.id, 'none');
         }
         showToast(`更新を検出して再読込しました: ${pathNote}`);
       })();
