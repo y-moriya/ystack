@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite-plus';
 import { extractFrontmatter, normalizeNewlines } from './aligner.ts';
+import { indexExplanations } from './explanations.ts';
+import { parseDocExplanationFile } from './schema.ts';
 import type {
   BranchLink,
   DocCategory,
@@ -10,6 +12,7 @@ import type {
   DocStatus,
   ManifestData,
   ManifestEntry,
+  ParagraphExplanation,
 } from './types.ts';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'tools', 'dist', '.vite-plus']);
@@ -21,6 +24,37 @@ const OVERVIEW_ORDER = new Map<string, number>([
 
 export function encodeDocId(relPath: string): string {
   return relPath.replaceAll('/', '__');
+}
+
+export function loadExplanationsByDocPath(repoRoot: string): Map<string, ParagraphExplanation[]> {
+  const explanationsDir = resolve(repoRoot, 'tools', 'review-site', 'content', 'explanations');
+  const result = new Map<string, ParagraphExplanation[]>();
+  if (!existsSync(explanationsDir)) {
+    return result;
+  }
+
+  const entries = readdirSync(explanationsDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.json')) {
+      continue;
+    }
+    const filePath = join(explanationsDir, entry.name);
+    const raw: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+    const parsed = parseDocExplanationFile(raw);
+    const expectedFilename = `${encodeDocId(parsed.docPath)}.json`;
+    if (entry.name !== expectedFilename) {
+      throw new Error(
+        `Explanation filename mismatch in ${entry.name}: expected "${expectedFilename}" for docPath "${parsed.docPath}"`,
+      );
+    }
+    if (result.has(parsed.docPath)) {
+      throw new Error(`Duplicate explanation file for docPath "${parsed.docPath}"`);
+    }
+    indexExplanations(parsed.paragraphs);
+    result.set(parsed.docPath, parsed.paragraphs);
+  }
+
+  return result;
 }
 
 function categorizePath(relPath: string): {
@@ -261,6 +295,7 @@ export function buildCatalog(repoRoot: string, options: CatalogOptions = {}): Do
   }
 
   const allPaths = new Set<string>([...upstreamSet, ...targetSet]);
+  const explanationsByPath = loadExplanationsByDocPath(repoRoot);
 
   const docsById = new Map<string, DocPairData>();
   const entries: ManifestEntry[] = [];
@@ -311,6 +346,7 @@ export function buildCatalog(repoRoot: string, options: CatalogOptions = {}): Do
     const id = encodeDocId(relPath);
     const titleSource = jaRaw ?? enRaw ?? relPath;
     const title = extractTitle(relPath, titleSource);
+    const explanations = explanationsByPath.get(relPath) ?? [];
 
     entries.push({
       id,
@@ -319,6 +355,7 @@ export function buildCatalog(repoRoot: string, options: CatalogOptions = {}): Do
       category,
       status,
       skillName,
+      explanationCount: explanations.length,
     });
 
     docsById.set(id, {
@@ -329,6 +366,7 @@ export function buildCatalog(repoRoot: string, options: CatalogOptions = {}): Do
       status,
       enRaw,
       jaRaw,
+      explanations,
     });
   }
 
@@ -378,6 +416,7 @@ export function ystackDocsPlugin(
     name: 'ystack-docs-plugin',
 
     configureServer(server) {
+      const explanationsDir = resolve(repoRoot, 'tools', 'review-site', 'content', 'explanations');
       const watchTargets = [
         'README.md',
         'skills',
@@ -388,19 +427,24 @@ export function ystackDocsPlugin(
         'automations',
       ]
         .map((sub) => resolve(repoRoot, sub))
+        .concat(existsSync(explanationsDir) ? [explanationsDir] : [])
         .filter((p) => existsSync(p));
 
       server.watcher.add(watchTargets);
 
       const handleFsChange = (filePath: string): void => {
-        if (!filePath.endsWith('.md')) return;
         const rel = relative(repoRoot, filePath).replaceAll('\\', '/');
-        if (
-          rel.startsWith('tools/') ||
-          rel.startsWith('node_modules/') ||
-          rel.startsWith('.git/')
-        ) {
-          return;
+        const isExplanationJson =
+          rel.startsWith('tools/review-site/content/explanations/') && rel.endsWith('.json');
+        if (!isExplanationJson) {
+          if (!filePath.endsWith('.md')) return;
+          if (
+            rel.startsWith('tools/') ||
+            rel.startsWith('node_modules/') ||
+            rel.startsWith('.git/')
+          ) {
+            return;
+          }
         }
         cachedCatalog = null;
         server.ws.send({

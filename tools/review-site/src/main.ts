@@ -1,4 +1,5 @@
 import { alignDocuments } from './aligner';
+import { indexExplanations, makeBlockKey } from './explanations';
 import {
   buildDocLinkIndex,
   EMPTY_DOC_LINK_INDEX,
@@ -14,6 +15,7 @@ import type {
   DocStatus,
   ManifestData,
   ManifestEntry,
+  ParagraphExplanation,
   ThemeMode,
   ViewMode,
 } from './types';
@@ -43,6 +45,7 @@ interface AppState {
   query: string;
   viewMode: ViewMode;
   syncScroll: boolean;
+  showExplanations: boolean;
   theme: ThemeMode;
 }
 
@@ -54,6 +57,7 @@ const state: AppState = {
   query: '',
   viewMode: 'aligned-rendered',
   syncScroll: true,
+  showExplanations: true,
   theme: 'auto',
 };
 
@@ -214,6 +218,13 @@ function renderSidebar(manifest: ManifestData): void {
 
       textWrap.append(pathSpan, titleSpan);
       btn.append(dot, textWrap);
+      if (item.explanationCount > 0) {
+        const aiBadge = document.createElement('span');
+        aiBadge.className = 'ai-badge';
+        aiBadge.textContent = 'AI';
+        aiBadge.title = `AI解説あり (${item.explanationCount}段落)`;
+        btn.append(aiBadge);
+      }
       btn.addEventListener('click', () => {
         void selectDocument(item.id, 'push');
       });
@@ -320,6 +331,104 @@ function buildColumnHeaders(doc: DocPairData): HTMLElement {
   return row;
 }
 
+function buildExplanationToolbar(count: number): HTMLElement {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'explanation-toolbar';
+
+  const info = document.createElement('div');
+  info.className = 'explanation-toolbar-info';
+  const tag = document.createElement('span');
+  tag.className = 'ai-explanation-tag';
+  tag.textContent = 'AI解説・要約';
+  const countSpan = document.createElement('span');
+  countSpan.className = 'explanation-toolbar-count';
+  countSpan.textContent = `${count} 段落に対応`;
+  info.append(tag, countSpan);
+
+  const actions = document.createElement('div');
+  actions.className = 'explanation-toolbar-actions';
+
+  const toggleAllBtn = document.createElement('button');
+  toggleAllBtn.type = 'button';
+  toggleAllBtn.className = 'action-btn explanation-toggle-all';
+  toggleAllBtn.setAttribute('commandfor', 'review-canvas');
+  toggleAllBtn.setAttribute('command', '--toggle-all-explanations');
+  toggleAllBtn.setAttribute('aria-expanded', 'false');
+  toggleAllBtn.disabled = !state.showExplanations;
+
+  const expandLabel = document.createElement('span');
+  expandLabel.className = 'expand';
+  expandLabel.textContent = 'AI解説をすべて開く';
+  const collapseLabel = document.createElement('span');
+  collapseLabel.className = 'collapse';
+  collapseLabel.textContent = 'AI解説をすべて閉じる';
+  toggleAllBtn.append(expandLabel, collapseLabel);
+
+  const toggleShowLabel = document.createElement('label');
+  toggleShowLabel.className = 'sync-toggle';
+  const toggleShowInput = document.createElement('input');
+  toggleShowInput.type = 'checkbox';
+  toggleShowInput.dataset['toggleExplanations'] = 'true';
+  toggleShowInput.checked = state.showExplanations;
+  const toggleShowText = document.createElement('span');
+  toggleShowText.textContent = '解説バーを表示';
+  toggleShowLabel.append(toggleShowInput, toggleShowText);
+
+  actions.append(toggleAllBtn, toggleShowLabel);
+  toolbar.append(info, actions);
+  return toolbar;
+}
+
+function buildExplanationCard(label: string, text: string): HTMLElement {
+  const item = document.createElement('div');
+  item.className = 'ai-explanation-item';
+  const labelEl = document.createElement('div');
+  labelEl.className = 'ai-explanation-label';
+  labelEl.textContent = label;
+  const textEl = document.createElement('p');
+  textEl.className = 'ai-explanation-text';
+  textEl.textContent = text;
+  item.append(labelEl, textEl);
+  return item;
+}
+
+function buildParagraphExplanation(explanation: ParagraphExplanation): HTMLDetailsElement {
+  const details = document.createElement('details');
+  details.className = 'ai-explanation';
+
+  const summary = document.createElement('summary');
+  summary.className = 'ai-explanation-summary';
+  const tag = document.createElement('span');
+  tag.className = 'ai-explanation-tag';
+  tag.textContent = 'AI解説';
+  const summaryText = document.createElement('span');
+  summaryText.className = 'ai-explanation-summary-text';
+  summaryText.textContent = explanation.summary;
+  summary.append(tag, summaryText);
+
+  const body = document.createElement('div');
+  body.className = 'ai-explanation-body';
+  const grid = document.createElement('div');
+  grid.className = 'ai-explanation-grid';
+  grid.append(
+    buildExplanationCard('なぜ必要か', explanation.whyNeeded),
+    buildExplanationCard('得られるメリット', explanation.benefits),
+  );
+  body.append(grid);
+
+  if (explanation.translationNote !== null && explanation.translationNote.trim().length > 0) {
+    const note = document.createElement('p');
+    note.className = 'ai-explanation-note';
+    const noteLabel = document.createElement('strong');
+    noteLabel.textContent = '原文・訳文のポイント: ';
+    note.append(noteLabel, document.createTextNode(explanation.translationNote));
+    body.append(note);
+  }
+
+  details.append(summary, body);
+  return details;
+}
+
 function wireScrollSync(leftPane: HTMLElement, rightPane: HTMLElement): void {
   let activeLeader: HTMLElement | null = null;
 
@@ -413,6 +522,11 @@ async function renderActiveDoc(): Promise<void> {
   }
 
   const renderMode = state.viewMode === 'aligned-raw' ? 'raw' : 'rendered';
+  reviewCanvasEl.toggleAttribute('data-hide-explanations', !state.showExplanations);
+  const explanationMap = indexExplanations(doc.explanations);
+  if (doc.explanations.length > 0) {
+    fragment.append(buildExplanationToolbar(doc.explanations.length));
+  }
   fragment.append(buildColumnHeaders(doc));
 
   if (alignment.leadingBanner !== null) {
@@ -468,7 +582,10 @@ async function renderActiveDoc(): Promise<void> {
       card.append(headingRow);
     }
 
-    for (const pair of section.blocks) {
+    for (let blockIndex = 0; blockIndex < section.blocks.length; blockIndex++) {
+      const pair = section.blocks[blockIndex];
+      if (pair === undefined) continue;
+
       const row = document.createElement('div');
       row.className = 'aligned-row';
       const enCell = document.createElement('div');
@@ -480,7 +597,16 @@ async function renderActiveDoc(): Promise<void> {
       await renderCellContent(jaCell, pair.jaBlock, renderMode, '（対応ブロックなし）', doc.path);
 
       row.append(enCell, jaCell);
-      card.append(row);
+
+      const explanation = explanationMap.get(makeBlockKey(section.index, blockIndex));
+      if (explanation !== undefined) {
+        const group = document.createElement('div');
+        group.className = 'aligned-block-group';
+        group.append(row, buildParagraphExplanation(explanation));
+        card.append(group);
+      } else {
+        card.append(row);
+      }
     }
 
     fragment.append(card);
@@ -605,6 +731,66 @@ function wireEvents(): void {
 
   syncScrollCheckboxEl.addEventListener('change', () => {
     state.syncScroll = syncScrollCheckboxEl.checked;
+  });
+
+  const syncToggleAllExplanationButton = (): void => {
+    const btn = reviewCanvasEl.querySelector<HTMLButtonElement>('.explanation-toggle-all');
+    if (btn === null) return;
+    const items = reviewCanvasEl.querySelectorAll<HTMLDetailsElement>('details.ai-explanation');
+    const allOpen = items.length > 0 && Array.from(items).every((el) => el.open);
+    btn.setAttribute('aria-expanded', String(allOpen));
+    btn.disabled = !state.showExplanations;
+  };
+
+  const toggleAllExplanations = (): void => {
+    const btn = reviewCanvasEl.querySelector<HTMLButtonElement>('.explanation-toggle-all');
+    if (btn === null) return;
+    const expand = btn.getAttribute('aria-expanded') !== 'true';
+    for (const details of reviewCanvasEl.querySelectorAll<HTMLDetailsElement>(
+      'details.ai-explanation',
+    )) {
+      details.open = expand;
+    }
+    btn.setAttribute('aria-expanded', String(expand));
+  };
+
+  document.addEventListener(
+    'command',
+    (ev) => {
+      if ('command' in ev && ev.command === '--toggle-all-explanations') {
+        toggleAllExplanations();
+      }
+    },
+    { capture: true },
+  );
+
+  if (!Object.hasOwn(HTMLButtonElement.prototype, 'commandForElement')) {
+    reviewCanvasEl.addEventListener('click', (ev) => {
+      if (ev.target instanceof Element && ev.target.closest('.explanation-toggle-all') !== null) {
+        toggleAllExplanations();
+      }
+    });
+  }
+
+  document.addEventListener(
+    'toggle',
+    (ev) => {
+      if (ev.target instanceof HTMLDetailsElement && ev.target.matches('details.ai-explanation')) {
+        syncToggleAllExplanationButton();
+      }
+    },
+    { capture: true },
+  );
+
+  reviewCanvasEl.addEventListener('change', (ev) => {
+    if (
+      ev.target instanceof HTMLInputElement &&
+      ev.target.matches('input[data-toggle-explanations]')
+    ) {
+      state.showExplanations = ev.target.checked;
+      reviewCanvasEl.toggleAttribute('data-hide-explanations', !state.showExplanations);
+      syncToggleAllExplanationButton();
+    }
   });
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {

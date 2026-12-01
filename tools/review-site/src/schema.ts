@@ -1,11 +1,13 @@
 import type {
   BranchLink,
   DocCategory,
+  DocExplanationFile,
   DocPairData,
   DocStatus,
   ManifestCounts,
   ManifestData,
   ManifestEntry,
+  ParagraphExplanation,
 } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -35,6 +37,50 @@ function readNumber(obj: Record<string, unknown>, key: string): number {
     throw new Error(`Expected finite number for field "${key}"`);
   }
   return val;
+}
+
+function readNonNegativeInt(obj: Record<string, unknown>, key: string): number {
+  const val = readNumber(obj, key);
+  if (!Number.isInteger(val) || val < 0) {
+    throw new Error(`Expected non-negative integer for field "${key}"`);
+  }
+  return val;
+}
+
+function readNonEmptyString(obj: Record<string, unknown>, key: string): string {
+  const val = readString(obj, key);
+  if (val.trim().length === 0) {
+    throw new Error(`Expected non-empty string for field "${key}"`);
+  }
+  return val;
+}
+
+export function parseParagraphExplanation(raw: unknown): ParagraphExplanation {
+  if (!isRecord(raw)) {
+    throw new Error('Expected paragraph explanation object');
+  }
+  return {
+    sectionIndex: readNonNegativeInt(raw, 'sectionIndex'),
+    blockIndex: readNonNegativeInt(raw, 'blockIndex'),
+    summary: readNonEmptyString(raw, 'summary'),
+    whyNeeded: readNonEmptyString(raw, 'whyNeeded'),
+    benefits: readNonEmptyString(raw, 'benefits'),
+    translationNote: readNullableString(raw, 'translationNote'),
+  };
+}
+
+export function parseDocExplanationFile(raw: unknown): DocExplanationFile {
+  if (!isRecord(raw)) {
+    throw new Error('Expected doc explanation file object');
+  }
+  const paragraphsRaw = raw['paragraphs'];
+  if (!Array.isArray(paragraphsRaw)) {
+    throw new Error('Expected paragraphs array in doc explanation file');
+  }
+  return {
+    docPath: readNonEmptyString(raw, 'docPath'),
+    paragraphs: paragraphsRaw.map(parseParagraphExplanation),
+  };
 }
 
 function readBoolean(obj: Record<string, unknown>, key: string): boolean {
@@ -91,6 +137,7 @@ function parseEntry(raw: unknown): ManifestEntry {
     category,
     status,
     skillName: readNullableString(raw, 'skillName'),
+    explanationCount: readNonNegativeInt(raw, 'explanationCount'),
   };
 }
 
@@ -144,6 +191,10 @@ export function parseDocPairData(raw: unknown): DocPairData {
   if (!isDocStatus(status)) {
     throw new Error('Invalid doc pair status');
   }
+  const explanationsRaw = raw['explanations'];
+  if (!Array.isArray(explanationsRaw)) {
+    throw new Error('Expected doc pair explanations array');
+  }
   return {
     id: readString(raw, 'id'),
     path: readString(raw, 'path'),
@@ -152,5 +203,6 @@ export function parseDocPairData(raw: unknown): DocPairData {
     status,
     enRaw: readNullableString(raw, 'enRaw'),
     jaRaw: readNullableString(raw, 'jaRaw'),
+    explanations: explanationsRaw.map(parseParagraphExplanation),
   };
 }
