@@ -10,7 +10,7 @@
    - Antigravity の会話ループでは、**Plan Mode（高推論 Planner モデル）** と **Execution Mode（高速 Executor モデル）** が `exit_plan_mode` / `enter_plan_mode` を介して責務を分担します。
    - 単一モデル前提の `/poteto-mode` に加え、この二段階オーケストレーション専用エントリーポイント **`/yu-mode`**（[skills/yu-mode/SKILL.md](../skills/yu-mode/SKILL.md)）を新設しました。
 2. **既存 `pstack` プラグインとの完全並存**:
-   - **スキルの可視化と識別**: 本家 Cursor 版で58スキルに付いていた `disable-model-invocation: true`（Antigravity では `<skills>` カタログから非表示になってしまう）を除去し、全61スキルの `description` 先頭に `[ystack] ` を付与して `pstack` の英語スキルと明確に区別できるようにしています。
+   - **スキルの可視化と識別**: 本家 Cursor 版で58スキルに付いていた `disable-model-invocation: true`（Antigravity では `<skills>` カタログから非表示になってしまう）を除去し、全62スキルの `description` 先頭に `[ystack] ` を付与して `pstack` の英語スキルと明確に区別できるようにしています。
    - **サブエージェント名の衝突回避**: Antigravity の `<subagents>` は `name` 単位のフラットな名前空間のため、`pstack` の `poteto-agent` / `comment-sicko` と衝突しない専用名 **`yu-agent`**・**`yu-comment-sicko`** を採用しています。
    - **設定スキルの分離**: `/setup-pstack` と競合しない専用設定スキル **`/setup-ystack`**（[skills/setup-ystack/SKILL.md](../skills/setup-ystack/SKILL.md)）を追加し、設定ファイルを `.agents/rules/ystack-models.md` / `~/.gemini/config/ystack-models.md` へ分離しています。
 3. **翻訳済みファイル本文への変更を最小化**:
@@ -35,6 +35,7 @@
 | `docs/harness/claude-code.md` | [antigravity/harness.md](../antigravity/harness.md) | Cursor ツール・サブエージェント引数・モデル・パス・トランスクリプトを Antigravity へ 1:1 マッピング |
 | `automations/benny/`（Cursor Automations クラウド専用） | [antigravity/automations/benny_workflow.py](../antigravity/automations/benny_workflow.py) + [README.md](../antigravity/automations/README.md) | 翻訳済み `automations/benny/` 本体を壊さず、`run_workflow`（`agent` / `parallel` / `phase`）＋ `schedule` cron 実行へ適応 |
 | `/add-plugin pstack` | `agy plugin install https://github.com/y-moriya/ystack` / [install.ps1](../antigravity/install.ps1) / [install.sh](../antigravity/install.sh) | 公開リポジトリからどの環境でも 1 コマンドで導入可能 |
+| （なし・`ystack` 拡張） | [hooks.json](../hooks.json) + [update.mjs](../antigravity/scripts/update.mjs) + [update.ps1](../antigravity/update.ps1) / [update.sh](../antigravity/update.sh) + [skills/update-ystack/SKILL.md](../skills/update-ystack/SKILL.md) | コマンド一発での更新と、`auto_update: true` 設定時の `/yu-mode` 起動時自動最新化（`PreInvocation` フック）に対応 |
 | `README.md`（本家 `pstack` README の日本語訳） | [README.md](../README.md)（`ystack` ネイティブ版）＋ [docs/UPSTREAM_README.ja.md](./UPSTREAM_README.ja.md)（翻訳版アーカイブ） | `antigravity` ブランチの顔として `ystack` 自身のアーキテクチャ・導入手順を前面に構築 |
 
 ### 2.2 ツール・ランタイム機能の対応（要約）

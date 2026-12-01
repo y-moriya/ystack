@@ -22,6 +22,7 @@ description: "[ystack] Antigravity の Planner × Executor 二段階オーケス
 - PR 監視・マージ → `../poteto-mode/playbooks/babysit.md` と `../poteto-mode/playbooks/shipping.md`。
 - Bot のレビューコメント → 内容の妥当性を1件ずつ実コードで検証して判断する。
 - 長時間・自律タスク → **show-me-your-work**（および Antigravity の `/goal`・`schedule` を併用）。
+- プラグイン最新化 → `~/.gemini/config/ystack-config.json` で `auto_update: true` のとき、`hooks.json` の `PreInvocation` フックが `/yu-mode` 起動時に自動で最新化する。手動更新や設定変更は **update-ystack**（`/update-ystack`）または `antigravity/update.ps1` / `update.sh` を使用する。
 
 ## Planner × Executor 分担プロトコル（Antigravity Orchestrator）
 

@@ -6,6 +6,7 @@
 
 - ユーザーが `/yu-mode` または `yu-mode` を入力したとき、あるいは ystack スタイルでの厳格なエンジニアリング作業を依頼したときは、必ず `ystack` プラグイン配下の `skills/yu-mode/SKILL.md` を読み込み、その手順に従う。
 - `/setup-ystack` が入力されたときは、`ystack` プラグイン配下の `skills/setup-ystack/SKILL.md` を読み込む。
+- `/update-ystack` が入力されたときは、`ystack` プラグイン配下の `skills/update-ystack/SKILL.md` を読み込む。
 - 特定のスキル（`/architect`、`/arena`、`/swarm`、`/interrogate`、`/tdd`、`/how`、`/why`、`/no-comments` 等）が `/yu-mode` 文脈または日本語で指定されたときは、`ystack` プラグイン配下（`[ystack]` ラベル付き）の `skills/<name>/SKILL.md` を優先して読み込み、`antigravity/harness.md` の対応表で Antigravity のツール名・パスへ読み替えて実行する。
 
 ## 既存 `pstack` プラグインとの並存ルール

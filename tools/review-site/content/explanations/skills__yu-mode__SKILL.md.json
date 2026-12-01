@@ -22,7 +22,7 @@
       "blockIndex": 1,
       "summary": "作業フェーズごとの必須手順と専用スキルの呼び出し条件を列挙する",
       "whyNeeded": "確認や計測で解決できる分岐を人間へ質問したり、サブエージェントのブリーフに worker.md の読み込み指示を書き漏らしたりすると、作業が止まりルールも引き継がれません。また出力形式やコードレビュー前のチェックを手順化しなければ、冗長なコメントや未検証の数値がそのまま残ります。",
-      "benefits": "初回メッセージのゴール確認から完了前の unslop や no-comments まで、各局面の振る舞いが固定されます。個別の局面でどのスキルやプレイブックを開くべきか迷わずに済みます。",
+      "benefits": "初回メッセージのゴール確認から完了前の unslop や no-comments、さらに auto_update による最新化連携まで、各局面の振る舞いが固定されます。個別の局面でどのスキルやプレイブックを開くべきか迷わずに済みます。",
       "translationNote": "Cursor の Task、AskQuestion、todolist や cursor-team-kit 依存の記述を、invoke_subagent、run_workflow、antigravity/harness.md 参照、および schedule 併用へ置き換えた ystack 固有の一覧です。"
     },
     {

@@ -19,7 +19,7 @@
    - `agy plugin validate --strict` でエラー 0・警告 0 を通過するネイティブプラグイン構造です。
 3. **既存の `pstack` プラグインと完全並存**
    - サブエージェント名を `yu-agent`・`yu-comment-sicko` に分離し、モデル設定スキルも `/setup-ystack`（`ystack-models.md`）として分離しているため、本家 `pstack` がすでに導入されている環境でも衝突せずに並存できます。
-   - 全 61 スキルの `description` に `[ystack]` を付与し、`<skills>` 一覧で `pstack` 側と一目で識別できます。
+   - 全 62 スキルの `description` に `[ystack]` を付与し、`<skills>` 一覧で `pstack` 側と一目で識別できます。
 4. **VoidZero（`Vite+`）横並び翻訳レビューサイトを同梱**
    - `upstream` 原文と日本語訳をセクション・ブロック単位で横並び比較でき、静的ビルド（`vp build`）による外部ホスティングにも対応しています。
 
@@ -48,8 +48,60 @@ curl -fsSL https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigra
 ### オプション（ローカルクローンから実行する場合）
 
 - **特定ワークスペースのみに導入**: `.\antigravity\install.ps1 -Workspace C:\path\to\repo`（Bash は `--workspace /path/to/repo`）で `<repo>/.agents/plugins/ystack` へ配置します。
+- **導入と同時に自動アップデートを ON にする**: `-AutoUpdate`（Bash は `--auto-update`）を付与します。
 - **既存 `pstack` との並存**: デフォルトで `pstack` とそのまま並存します（`pstack` を無効化したい場合のみ `-DisablePstack` / `--disable-pstack` を付与してください）。
 - **プラグイン検証**: `agy plugin validate https://github.com/y-moriya/ystack --strict --json`
+
+---
+
+## アップデートと自動最新化（`auto_update`）
+
+本家 `upstream` を含む `ystack` の更新を取り込んだ後、利用者側のインストール済み環境も1コマンドで最新化できます。
+
+### コマンド一発で手動アップデート
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/update.ps1 | iex
+```
+
+**macOS / Linux / WSL:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/update.sh | bash
+```
+
+Antigravity のチャット内から **`/update-ystack`** を実行して最新化・設定変更することもできます。ワークスペースローカル（`.agents/plugins/ystack`）を更新する場合は `-Workspace C:\path\to\repo`（Bash は `--workspace /path/to/repo`）を付けて実行してください。
+
+### `/yu-mode` 起動時の自動アップデート（`auto_update`）
+
+`hooks.json` の `PreInvocation` フックにより、`auto_update: true` を設定しておくと、`/yu-mode`（または `/ystack:yu-mode`）を送信したタイミングで更新チェックと自動最新化が走ります（デフォルトチェック間隔は 60 分、通常の雑談や2回目以降の内部呼び出しではスキップされます）。
+
+**Windows (PowerShell) で更新＋ `auto_update` を有効化:**
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugins\ystack\antigravity\update.ps1" -AutoUpdate on
+```
+
+**Node.js CLI（全 OS 共通）で切り替え:**
+```bash
+node ~/.gemini/config/plugins/ystack/antigravity/scripts/update.mjs config --auto-update on
+node ~/.gemini/config/plugins/ystack/antigravity/scripts/update.mjs config --auto-update off
+```
+
+設定は `~/.gemini/config/ystack-config.json`（ワークスペース単位の上書きは `<repo>/.agents/ystack-config.json`）に保存され、プラグインの再インストール後も維持されます。
+
+### すでにインストール済みの旧環境から追随する手順
+
+旧バージョン（`hooks.json` と `update.ps1` / `update.sh` 導入前）がすでにインストールされている環境では、最初の1回だけ上記のワンライナー（`update.ps1` / `update.sh`）を実行して `hooks.json` とアップデーター本体を取り込んでください。`auto_update` も同時に有効化する場合は、以下の1コマンドを実行します。
+
+**Windows (PowerShell):**
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/update.ps1))) -AutoUpdate on
+```
+
+**macOS / Linux / WSL:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/y-moriya/ystack/antigravity/antigravity/update.sh | bash -s -- --auto-update on
+```
 
 ---
 
@@ -68,6 +120,7 @@ flowchart LR
 
 - **エントリーポイント**: [skills/yu-mode/SKILL.md](./skills/yu-mode/SKILL.md) / [skills/yu-mode/worker.md](./skills/yu-mode/worker.md)
 - **モデル設定スキル**: [skills/setup-ystack/SKILL.md](./skills/setup-ystack/SKILL.md)（`/setup-ystack`）
+- **アップデート管理スキル**: [skills/update-ystack/SKILL.md](./skills/update-ystack/SKILL.md)（`/update-ystack`）
 - **Antigravity 読み替えハーネス**: [antigravity/harness.md](./antigravity/harness.md)
 - **Cursor 要素との完全対応表**: [docs/ANTIGRAVITY.md](./docs/ANTIGRAVITY.md)
 
@@ -144,15 +197,16 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 
 </details>
 
-### スキル（61種：エントリーポイント・ワークフロー 37種 ＋ 原則 24種）
+### スキル（62種：エントリーポイント・ワークフロー 38種 ＋ 原則 24種）
 
 <details>
-<summary>主なワークフロースキル一覧（37種）</summary>
+<summary>主なワークフロースキル一覧（38種）</summary>
 
 | スキル | 概要 |
 |---|---|
 | [`/yu-mode`](./skills/yu-mode/SKILL.md) | **ystack 推奨エントリーポイント**。Antigravity の Planner × Executor 分担を徹底活用 |
 | [`/setup-ystack`](./skills/setup-ystack/SKILL.md) | `ystack` 専用のモデル設定（`pstack` の設定ファイルと非衝突） |
+| [`/update-ystack`](./skills/update-ystack/SKILL.md) | `ystack` 本体の手動更新と `/yu-mode` 起動時 `auto_update` の設定 |
 | [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 本家互換のエントリーポイント |
 | [`/poteto-help`](./skills/poteto-help/SKILL.md) | 状況に合うスキル・プレイブックを案内 |
 | [`/architect`](./skills/architect/SKILL.md) | 実装前に型・シグネチャ・モジュール境界を設計 |

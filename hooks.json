@@ -1,0 +1,11 @@
+{
+  "ystack-auto-update": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./antigravity/scripts/update.mjs --hook",
+        "timeout": 15
+      }
+    ]
+  }
+}

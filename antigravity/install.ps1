@@ -18,6 +18,7 @@ param(
     [string]$Branch = "antigravity",
     [string]$RepoUrl = "https://github.com/y-moriya/ystack.git",
     [switch]$DisablePstack,
+    [switch]$AutoUpdate,
     [switch]$SkipValidate
 )
 
@@ -67,11 +68,17 @@ function Copy-PluginClean([string]$Src, [string]$Dest) {
     }
     New-Item -ItemType Directory -Path $Dest -Force | Out-Null
 
-    $itemsToCopy = @("plugin.json", "LICENSE", "README.md", "skills", "agents", "rules", "assets", "antigravity", "docs", "automations")
+    $itemsToCopy = @("plugin.json", "hooks.json", "LICENSE", "README.md", "skills", "agents", "rules", "assets", "antigravity", "docs", "automations")
     foreach ($item in $itemsToCopy) {
         $srcPath = Join-Path $Src $item
         if (Test-Path $srcPath) {
             Copy-Item -Path $srcPath -Destination (Join-Path $Dest $item) -Recurse -Force
+        }
+    }
+    if (Test-Path (Join-Path $Src ".git")) {
+        $sha = (git -C $Src rev-parse HEAD 2>$null)
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($sha)) {
+            Set-Content -Path (Join-Path $Dest ".ystack-commit") -Value "$($sha.Trim())`n" -Encoding UTF8 -NoNewline
         }
     }
 }
@@ -131,6 +138,23 @@ if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
     $globalDest = Join-Path $env:USERPROFILE ".gemini\config\plugins\ystack"
     Write-Warning "agy CLI が見つからないため、直接 $globalDest へ配置します。"
     Copy-PluginClean -Src $sourceDir -Dest $globalDest
+}
+
+if ($AutoUpdate) {
+    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+    $installedRoot = if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
+        Join-Path (Resolve-Path $Workspace).Path ".agents\plugins\ystack"
+    } else {
+        Join-Path $env:USERPROFILE ".gemini\config\plugins\ystack"
+    }
+    $updateScript = Join-Path $installedRoot "antigravity\scripts\update.mjs"
+    if ($nodeCmd -and (Test-Path $updateScript)) {
+        $cfgArgs = @($updateScript, "config", "--auto-update", "on", "--target", $installedRoot)
+        if (-not [string]::IsNullOrWhiteSpace($Workspace)) {
+            $cfgArgs += @("--workspace", (Resolve-Path $Workspace).Path)
+        }
+        & $nodeCmd.Source @cfgArgs
+    }
 }
 
 Write-Host ""

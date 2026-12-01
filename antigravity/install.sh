@@ -13,6 +13,7 @@ WORKSPACE=""
 BRANCH="antigravity"
 REPO_URL="https://github.com/y-moriya/ystack.git"
 DISABLE_PSTACK="false"
+AUTO_UPDATE="false"
 SKIP_VALIDATE="false"
 
 while [[ $# -gt 0 ]]; do
@@ -33,12 +34,16 @@ while [[ $# -gt 0 ]]; do
       DISABLE_PSTACK="true"
       shift
       ;;
+    --auto-update)
+      AUTO_UPDATE="true"
+      shift
+      ;;
     --skip-validate)
       SKIP_VALIDATE="true"
       shift
       ;;
     -h|--help)
-      echo "Usage: $0 [--workspace <path>] [--branch <branch>] [--disable-pstack] [--skip-validate]"
+      echo "Usage: $0 [--workspace <path>] [--branch <branch>] [--disable-pstack] [--auto-update] [--skip-validate]"
       exit 0
       ;;
     *)
@@ -73,11 +78,18 @@ copy_plugin_clean() {
   local dest="$2"
   rm -rf "$dest"
   mkdir -p "$dest"
-  for item in plugin.json LICENSE README.md skills agents rules assets antigravity docs automations; do
+  for item in plugin.json hooks.json LICENSE README.md skills agents rules assets antigravity docs automations; do
     if [[ -e "$src/$item" ]]; then
       cp -R "$src/$item" "$dest/$item"
     fi
   done
+  if [[ -e "$src/.git" ]]; then
+    local sha
+    sha="$(git -C "$src" rev-parse HEAD 2>/dev/null || true)"
+    if [[ -n "$sha" ]]; then
+      printf "%s\n" "$sha" > "$dest/.ystack-commit"
+    fi
+  fi
 }
 
 AGY_BIN="$(command -v agy || true)"
@@ -114,6 +126,19 @@ else
   GLOBAL_DEST="$HOME/.gemini/config/plugins/ystack"
   echo "[ystack] agy CLI が見つからないため、直接 $GLOBAL_DEST へ配置します。"
   copy_plugin_clean "$SOURCE_DIR" "$GLOBAL_DEST"
+fi
+
+if [[ "$AUTO_UPDATE" == "true" ]] && command -v node >/dev/null 2>&1; then
+  if [[ -n "$WORKSPACE" ]]; then
+    INSTALLED_ROOT="$(cd "$WORKSPACE" && pwd)/.agents/plugins/ystack"
+  else
+    INSTALLED_ROOT="$HOME/.gemini/config/plugins/ystack"
+  fi
+  if [[ -f "$INSTALLED_ROOT/antigravity/scripts/update.mjs" ]]; then
+    CFG_ARGS=("$INSTALLED_ROOT/antigravity/scripts/update.mjs" "config" "--auto-update" "on" "--target" "$INSTALLED_ROOT")
+    [[ -n "$WORKSPACE" ]] && CFG_ARGS+=("--workspace" "$(cd "$WORKSPACE" && pwd)")
+    node "${CFG_ARGS[@]}"
+  fi
 fi
 
 echo ""
