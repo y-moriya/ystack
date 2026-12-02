@@ -1,0 +1,49 @@
+name: Check upstream pstack updates
+
+on:
+  schedule:
+    # Weekly on Monday at 09:00 JST (00:00 UTC)
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: check-upstream
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check upstream commits and notify via Issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WATCH_STATE_PATH: .github/upstream-watch.json
+        run: node .github/scripts/check-upstream.mjs
+
+      - name: Commit updated watch state if changed
+        run: |
+          if git diff --quiet -- .github/upstream-watch.json; then
+            echo "Watch state unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/upstream-watch.json
+          git commit -m "chore(upstream): update upstream-watch.json"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

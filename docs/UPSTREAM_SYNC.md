@@ -3,6 +3,10 @@
 本リポジトリは [`cursor/plugins`](https://github.com/cursor/plugins) モノレポ内の `pstack/` ディレクトリから `git subtree split --prefix=pstack` によって履歴を抽出したフォークです。  
 本家（upstream）の更新を継続的に取り込む際は、共通履歴を維持するために必ず以下の手順に従ってください。
 
+> **上流更新の検知と補助スクリプト**  
+> - **自動検知（`.github/workflows/check-upstream.yml`）**：週1回（毎週月曜朝）および手動実行で本家 `pstack/` の更新を検知し、差分がある場合のみ追跡 Issue（オープン中の同名 Issue がある場合はコメント）で通知して `.github/upstream-watch.json` を更新します。CI での自動マージや翻訳は行いません。  
+> - **ローカル同期補助（`tools/sync-upstream/`）**：セクション 2 の `upstream` 取り込みと差分一覧の出力は、`tools/sync-upstream/sync-upstream.sh`（Bash）または `tools/sync-upstream/sync-upstream.ps1`（PowerShell）で実行できます。
+
 ---
 
 ## 1. ブランチ構成と前提
@@ -111,6 +115,8 @@ git merge upstream
 1. コンフリクトが発生した場合は解消する（`plugin.json` / `.cursor-plugin/plugin.json` / `README.md` などフォーク側で変更している箇所に注意）。
 2. 本家の `version` が上がっていたら、`plugin.json` と `.cursor-plugin/plugin.json` の `version` を `<本家バージョン>-ja.1` 形式に更新し、`name`（`pstack-ja`）・`homepage`・`repository` がフォーク向けのままであることを確認する。
 3. セクション 2.3 で特定した新規追加・更新スキルを `docs/GLOSSARY.md` に沿って翻訳する（1スキル＝1コミット推奨）。
+   - 変更されたスキルの翻訳反映では、英語で変更されていない段落の既存訳はそのまま残し、差分に対応する部分だけ訳を更新する。全文の訳し直しはしない（訳文の揺れとレビュー負荷を防ぐため）。
+   - 翻訳の確認には同梱の横並びレビューサイト（`tools/review-site`）を使える。
 
 ### 3.2 `ja → antigravity`
 
