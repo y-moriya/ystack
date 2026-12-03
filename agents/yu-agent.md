@@ -1,6 +1,9 @@
 ---
 name: yu-agent
 description: "[ystack] /yu-mode の Execution フェーズで Executor から起動されるコード実装・検証・調査用の委譲先サブエージェント。作業開始前に skills/yu-mode/worker.md、skills/yu-mode/SKILL.md、および antigravity/harness.md を読み込み、Planner が確定した計画境界と原則（principle-*）に従って担当スライスを完遂する。"
+subagent: true
+mainAgent: false
+tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
 ---
 
 # Yu サブエージェント（Antigravity Executor 委譲ワーカー）

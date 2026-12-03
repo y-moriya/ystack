@@ -53,7 +53,7 @@ Antigravity では Cursor の固定モデルスラッグをそのまま渡すの
 | `auto` または `inherit-parent` | `Model: "inherit"`（または省略） |
 | `~/.cursor/rules/pstack-models.mdc`（`/setup-pstack` 出力先） | ワークスペース単位は `.agents/rules/ystack-models.md`、グローバルは `~/.gemini/config/GEMINI.md` に記載 |
 
-> **重要**: `agents/*.md` の frontmatter に Cursor 固有のモデルスラッグ（`claude-opus-5-5-xhigh-fast` 等）を書くと Antigravity のプラグインローダーがエージェントをスキップします。`ystack` の `agents/` では `model:` を省略し、実行時に `invoke_subagent` の `Model` パラメータまたは親モデル継承で制御します。
+> **重要**: `agents/*.md` の frontmatter に Cursor 固有のモデルスラッグ（`claude-opus-5-5-xhigh-fast` 等）を書くと Antigravity のプラグインローダーがエージェントをスキップします。`ystack` の `agents/` では `model:` を省略し、実行時に `invoke_subagent` の `Model` パラメータまたは親モデル継承で制御します。また、`tools:` を省略すると Antigravity は読み取り専用の最小ツールセットしか付与しないため、`subagent: true`、`mainAgent: false`、`tools: [...]` を必ず明記してください。
 
 ---
 
