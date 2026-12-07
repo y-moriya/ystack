@@ -98,6 +98,7 @@ Agent Skills 形式を採用しているため他のツールでもスキル自�
 | 自身の作業習慣を個人用モードスキルへ変換する | [`/automate-me`](../automate-me/SKILL.md) |
 | 完了したタスクから得た学びをスキル編集へ反映する | [`/reflect`](../reflect/SKILL.md) |
 | このリポジトリでエージェントが同じ過ちを繰り返さないようにする | [`/correct`](../correct/SKILL.md) |
+| エージェント向け文章（prose）を監査し、強制可能なルールをコードとチェックに置き換え、残りを盲検アブレーションで削減する | [`/no-prose`](../no-prose/SKILL.md) |
 | Webhook 経由で Grok Bot を起動するボタンを備えたページを構築する | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
 | pstack の使い方や案内を探す | `/poteto-help` |
 
@@ -110,6 +111,7 @@ Agent Skills 形式を採用しているため他のツールでもスキル自�
 - `/interrogate` は差分（diff）をレビューする。`/blast-radius` は差分（diff）の外側での破壊箇所を探し、変更が安全である唯一の根拠を証明する。
 - `/recall` は最近のチャット横断でコンテキストを再構築する。`/ketchup` はこのチャット内のユーザー最終メッセージ以降のみを対象とする。特定の1チャットまたはブランチの再開には Session pickup プレイブックを使う。
 - `/figure-it-out` は1つの厳密な実行手順を設計する。Autonomous run プレイブックは1つのタスクを終了条件まで駆動する。
+- `/correct` はエージェントの繰り返すミスを起点に修正をコード化する。`/no-prose` は既存のドキュメント・ルール・スキルをトップダウンで監査し、盲検アブレーションに失敗する文章を削除する。
 
 pstack に含まれないもの：
 
