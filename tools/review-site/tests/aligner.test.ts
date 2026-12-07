@@ -188,8 +188,8 @@ describe('git catalog integration', () => {
     expect(catalog.manifest.branchLinks).toEqual([]);
     expect(catalog.manifest.counts.translated).toBeGreaterThanOrEqual(3);
     expect(catalog.manifest.counts.jaOnly).toBeGreaterThanOrEqual(2);
-    expect(catalog.manifest.counts.skillsTotal).toBe(59);
-    expect(catalog.manifest.counts.skillsTranslated).toBe(59);
+    expect(catalog.manifest.counts.skillsTotal).toBe(60);
+    expect(catalog.manifest.counts.skillsTranslated).toBe(60);
     expect(catalog.manifest.counts.untranslated).toBe(0);
 
     const poteto = catalog.docsById.get('skills__poteto-mode__SKILL.md');
@@ -217,8 +217,8 @@ describe('git catalog integration', () => {
       { id: 'ja', label: 'ja (翻訳)', href: './', active: true },
       { id: 'antigravity', label: 'antigravity', href: './antigravity/', active: false },
     ]);
-    expect(catalog.manifest.counts.skillsTotal).toBe(59);
-    expect(catalog.manifest.counts.skillsTranslated).toBe(59);
+    expect(catalog.manifest.counts.skillsTotal).toBe(60);
+    expect(catalog.manifest.counts.skillsTranslated).toBe(60);
     expect(catalog.manifest.counts.untranslated).toBe(0);
     expect(catalog.docsById.has('tools__review-site__README.md')).toBe(false);
   });

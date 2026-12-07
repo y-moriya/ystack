@@ -19,7 +19,7 @@
    - `agy plugin validate --strict` でエラー 0・警告 0 を通過するネイティブプラグイン構造です。
 3. **既存の `pstack` プラグインと完全並存**
    - サブエージェント名を `yu-agent`・`yu-comment-sicko` に分離し、モデル設定スキルも `/setup-ystack`（`ystack-models.md`）として分離しているため、本家 `pstack` がすでに導入されている環境でも衝突せずに並存できます。
-   - 全 62 スキルの `description` に `[ystack]` を付与し、`<skills>` 一覧で `pstack` 側と一目で識別できます。
+   - 全 63 スキルの `description` に `[ystack]` を付与し、`<skills>` 一覧で `pstack` 側と一目で識別できます。
 4. **VoidZero（`Vite+`）横並び翻訳レビューサイトを同梱**
    - `upstream` 原文と日本語訳をセクション・ブロック単位で横並び比較でき、静的ビルド（`vp build`）による外部ホスティングにも対応しています。
 
@@ -197,10 +197,10 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 
 </details>
 
-### スキル（62種：エントリーポイント・ワークフロー 38種 ＋ 原則 24種）
+### スキル（63種：エントリーポイント・ワークフロー 39種 ＋ 原則 24種）
 
 <details>
-<summary>主なワークフロースキル一覧（38種）</summary>
+<summary>主なワークフロースキル一覧（39種）</summary>
 
 | スキル | 概要 |
 |---|---|
@@ -217,7 +217,7 @@ Antigravity の標準スラッシュコマンドとも相性抜群です：
 | [`/recall`](./skills/recall/SKILL.md) / [`/ketchup`](./skills/ketchup/SKILL.md) / [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | 文脈復元・差分キャッチアップ |
 | [`/blast-radius`](./skills/blast-radius/SKILL.md) | 変更の影響範囲を実コード実行で証明 |
 | [`/tdd`](./skills/tdd/SKILL.md) / [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 失敗テスト先行開発・ベンチマーク数値精査 |
-| [`/no-comments`](./skills/no-comments/SKILL.md) / [`/unslop`](./skills/unslop/SKILL.md) / [`/technical-writing`](./skills/technical-writing/SKILL.md) / [`/bro`](./skills/bro/SKILL.md) | コメント監査・スロップ除去・技術文書品質・平易な言い換え |
+| [`/no-comments`](./skills/no-comments/SKILL.md) / [`/no-prose`](./skills/no-prose/SKILL.md) / [`/unslop`](./skills/unslop/SKILL.md) / [`/technical-writing`](./skills/technical-writing/SKILL.md) / [`/bro`](./skills/bro/SKILL.md) | コメント監査・不要文章の削減・スロップ除去・技術文書品質・平易な言い換え |
 | [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | TypeScript 型設計ベストプラクティス |
 | [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) / [`/sharpen`](./skills/sharpen/SKILL.md) / [`/reframe`](./skills/reframe/SKILL.md) | 目的の言い換え・プロンプト深化・課題の言語化 |
 | [`/figure-it-out`](./skills/figure-it-out/SKILL.md) / [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | 監査可能な独自プレイブック設計・意思決定 TSV ログ |

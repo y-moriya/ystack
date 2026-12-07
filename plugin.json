@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ystack",
   "displayName": "ystack",
-  "version": "0.15.50-ag.1",
+  "version": "0.15.51-ag.1",
   "description": "速く進みたいなら、まず深く潜ること。Antigravity の Planner/Executor オーケストレーターと並列サブエージェント向けに最適化された日本語スキル集（cursor/plugins pstack フォーク）。",
   "author": {
     "name": "Lauren Tan"

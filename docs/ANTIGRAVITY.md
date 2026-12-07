@@ -10,11 +10,11 @@
    - Antigravity の会話ループでは、**Plan Mode（高推論 Planner モデル）** と **Execution Mode（高速 Executor モデル）** が `exit_plan_mode` / `enter_plan_mode` を介して責務を分担します。
    - 単一モデル前提の `/poteto-mode` に加え、この二段階オーケストレーション専用エントリーポイント **`/yu-mode`**（[skills/yu-mode/SKILL.md](../skills/yu-mode/SKILL.md)）を新設しました。
 2. **既存 `pstack` プラグインとの完全並存**:
-   - **スキルの可視化と識別**: 本家 Cursor 版で58スキルに付いていた `disable-model-invocation: true`（Antigravity では `<skills>` カタログから非表示になってしまう）を除去し、全62スキルの `description` 先頭に `[ystack] ` を付与して `pstack` の英語スキルと明確に区別できるようにしています。
+   - **スキルの可視化と識別**: 本家 Cursor 版で59スキルに付いていた `disable-model-invocation: true`（Antigravity では `<skills>` カタログから非表示になってしまう）を除去し、全63スキルの `description` 先頭に `[ystack] ` を付与して `pstack` の英語スキルと明確に区別できるようにしています。
    - **サブエージェント名の衝突回避**: Antigravity の `<subagents>` は `name` 単位のフラットな名前空間のため、`pstack` の `poteto-agent` / `comment-sicko` と衝突しない専用名 **`yu-agent`**・**`yu-comment-sicko`** を採用しています。
    - **設定スキルの分離**: `/setup-pstack` と競合しない専用設定スキル **`/setup-ystack`**（[skills/setup-ystack/SKILL.md](../skills/setup-ystack/SKILL.md)）を追加し、設定ファイルを `.agents/rules/ystack-models.md` / `~/.gemini/config/ystack-models.md` へ分離しています。
 3. **翻訳済みファイル本文への変更を最小化**:
-   - 59 スキルおよび 22 プレイブックの本文は原則そのまま保持し、常時有効ルール（[rules/AGENTS.md](../rules/AGENTS.md)）とランタイム対応表（[antigravity/harness.md](../antigravity/harness.md)）によって Antigravity ツールへ動的マッピングします。
+   - 60 スキルおよび 22 プレイブックの本文は原則そのまま保持し、常時有効ルール（[rules/AGENTS.md](../rules/AGENTS.md)）とランタイム対応表（[antigravity/harness.md](../antigravity/harness.md)）によって Antigravity ツールへ動的マッピングします。
 4. **公式バリデータ（`agy plugin validate --strict`）完全合格**:
    - Antigravity のネイティブプラグインローダーがエラー 0・警告 0 で全スキル・全サブエージェント・ルールを読み込める構造に整備しています。
 
@@ -26,11 +26,11 @@
 
 | Cursor 固有の元要素（`upstream` / `ja`） | Antigravity 最適化後（`antigravity`） | 変更内容・理由 |
 |---|---|---|
-| `.cursor-plugin/plugin.json` | **削除** → ルート [plugin.json](../plugin.json) へ統合 | Antigravity ネイティブプラグインはルート `plugin.json` を読む。`name` を `ystack`、`version` を `0.15.50-ag.1` に更新し、`logo: "assets/logo.png"` をルートへ移行 |
+| `.cursor-plugin/plugin.json` | **削除** → ルート [plugin.json](../plugin.json) へ統合 | Antigravity ネイティブプラグインはルート `plugin.json` を読む。`name` を `ystack`、`version` を `0.15.51-ag.1` に更新し、`logo: "assets/logo.png"` をルートへ移行 |
 | `skills/*/SKILL.md` の `disable-model-invocation: true`、`icon:`、`color:` | `antigravity` ブランチで除去 ＋ `description` に `[ystack] ` 付与 | Antigravity の `<skills>` カタログで全スキルを有効化し、`pstack` 並存環境でも一目で識別可能にする |
 | `agents/poteto-agent.md`（Cursor 専用 `is_background`・`model: claude-opus-5-5-xhigh-fast`） | [agents/yu-agent.md](../agents/yu-agent.md) へ置換 | Antigravity ローダーが拒否する Cursor モデルスラッグを排除し、`pstack` の `poteto-agent` と衝突しない専用名 `yu-agent` とする |
 | `agents/comment-sicko.md`（`name: comment-sicko`） | [agents/yu-comment-sicko.md](../agents/yu-comment-sicko.md)（`name: yu-comment-sicko`）へ改名 | `pstack` の `comment-sicko` との `<subagents>` 名前衝突を回避して完全並存させる |
-| `.cursor/rules/*.mdc`、`~/.cursor/rules/pstack-models.mdc` | [rules/AGENTS.md](../rules/AGENTS.md) ＋ [skills/setup-ystack/SKILL.md](../skills/setup-ystack/SKILL.md)（`ystack-models.md`） | プラグイン有効時に自動ロードされる `rules/AGENTS.md` で `/yu-mode` ルーティング・`pstack` 並存ルール・ハーネス読み替えを常時適用 |
+| `.cursor/rules/*.mdc`、`.cursor/rules/**`、`CLAUDE.md`、`~/.cursor/rules/pstack-models.mdc` | [rules/AGENTS.md](../rules/AGENTS.md) ＋ [skills/setup-ystack/SKILL.md](../skills/setup-ystack/SKILL.md)（`ystack-models.md`） ＋ [antigravity/harness.md](../antigravity/harness.md) | プラグイン有効時に自動ロードされる `rules/AGENTS.md` で `/yu-mode` ルーティング・`pstack` 並存ルール・ハーネス読み替えを常時適用。`/no-prose` 等の `CLAUDE.md`/`.cursor/rules/**` 参照も `GEMINI.md`/`AGENTS.md`/`.agents/rules/*.md` へ読み替え |
 | `/poteto-mode`（単一モデル前提） | [skills/yu-mode/SKILL.md](../skills/yu-mode/SKILL.md) + [skills/yu-mode/worker.md](../skills/yu-mode/worker.md) | Planner × Executor 分担専用の `/yu-mode` エントリーポイントを追加。22 プレイブックと 24 原則は既存翻訳ファイルをそのまま再利用 |
 | `docs/harness/claude-code.md` | [antigravity/harness.md](../antigravity/harness.md) | Cursor ツール・サブエージェント引数・モデル・パス・トランスクリプトを Antigravity へ 1:1 マッピング |
 | `automations/benny/`（Cursor Automations クラウド専用） | [antigravity/automations/benny_workflow.py](../antigravity/automations/benny_workflow.py) + [README.md](../antigravity/automations/README.md) | 翻訳済み `automations/benny/` 本体を壊さず、`run_workflow`（`agent` / `parallel` / `phase`）＋ `schedule` cron 実行へ適応 |

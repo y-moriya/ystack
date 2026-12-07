@@ -166,6 +166,7 @@ Claude Code は、この README やガイドを含む生成済みの pstack の�
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | pstack が役割ごとに使うモデルを選びたいとき。利用可能なモデルを検出し、設定ルールを書き込みます。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 長いタスクが完了した後、得られたレシピをスキル編集として定着させたいとき。 |
 | [`/correct`](./skills/correct/SKILL.md) | 同じミスを何度もエージェントに指摘しているとき。履歴からミス分類を掘り起こし、効く中で最も上位の層（アーキテクチャ → 型・lint・CI → テスト → 最後にドキュメント）で修正し、各ルールとそれを強制する仕組みの対応表を維持します。 |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | エージェント向け Markdown の肥大化を削減したいとき。ドキュメント・ルール・スキルを棚卸しし、強制可能な主張をコード・型・lint・テストに置き換え、不要な文章を削除したうえで、残ったテキストのうち盲検アブレーション（blinded ablation）に通らないものを削除します。 |
 | [`/teach`](./skills/teach/SKILL.md) | 変更やサブシステムの単なる要約ではなく、本当に理解したいとき。`how` と `why` を実行し、図解を段階的に積み上げたわかりやすい1つの解説へまとめます。 |
 | [`/tdd`](./skills/tdd/SKILL.md) | バグ修正時、ローカルで安価にテストを回せる経路があるとき。失敗するテストを先に書き、その後で修正します。 |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | ベンチマークを実行した、または高速化・性能劣化を計測したとき。報告や判断材料にする前に、その数値（律速要因、チューニング、誤差、反復実行、E2E との関連性）を精査します。 |
@@ -214,6 +215,7 @@ tdd:               /tdd で実装して
 unslop:            新しい変更箇所の文章を unslop して引き締めてもらえる？
 reflect:           /reflect 今の作業は時間がかかりすぎた。次回同じことを繰り返さないよう、学んだことを記録して。
 correct:           /correct
+no-prose:          /no-prose
 show-me-your-work: /show-me-your-work 後からレビューできるよう判断履歴を残して。
 automate-me:       /automate-me
 help:              /poteto-help このブランチをレビューするにはどのスキルを使うべき？

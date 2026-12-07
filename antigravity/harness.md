@@ -63,7 +63,7 @@ Antigravity では Cursor の固定モデルスラッグをそのまま渡すの
 |---|---|
 | `.cursor/skills/`、`~/.cursor/skills/` | `.agents/skills/`、`~/.gemini/config/skills/` |
 | `~/.cursor/plugins/`、`.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/ystack/`、`.agents/plugins/ystack/`、`plugin.json` |
-| `.cursor/rules/*.mdc` | `GEMINI.md`、`AGENTS.md`、`.agents/rules/*.md`、プラグイン同梱の `rules/AGENTS.md` |
+| `.cursor/rules/*.mdc`・`.cursor/rules/**`・`CLAUDE.md` | `GEMINI.md`、`AGENTS.md`、`.agents/rules/*.md`、プラグイン同梱の `rules/AGENTS.md` |
 | `~/.cursor/projects/<slug>/agent-transcripts/` | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`（および `transcript_full.jsonl`） |
 | 一時スクリプト・中間成果物 | `<appDataDir>/brain/<conversation-id>/scratch/` |
 | ユーザー向けレポート・計画アーティファクト | `<appDataDir>/brain/<conversation-id>/`（`ArtifactMetadata` 付き `write_file`） |
