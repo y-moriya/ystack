@@ -1,46 +1,46 @@
 ---
 name: no-prose
-description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose."
+description: "非構造化のエージェント向け文章（prose）を監査し、強制可能なルールをコード・型・lint・テストに置き換え、残ったテキストを盲検アブレーション（blinded ablation）で削減する。/no-prose で使用する。"
 disable-model-invocation: true
 ---
 
 # No prose
 
-Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
+スコープ内の非構造化エージェント向けテキストを監査し、強制可能なルールを実行可能なコード・型・lint・テストに置き換え、盲検アブレーション（blinded ablation）の下で価値を証明できた文章だけを残す。
 
-Scope defaults to the repository root, or to the directories and files the caller names.
+スコープのデフォルトはリポジトリルート、または呼び出し元が指定したディレクトリ・ファイルである。
 
-## 1. Inventory and classify
+## 1. 棚卸しと分類
 
-List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
+スコープ内のすべての非構造化エージェント向けファイル（`AGENTS.md`、`CLAUDE.md`、`.cursor/rules/**`、`.cursor/skills/**`、アーキテクチャドキュメント、仕様ドキュメントを含む）を列挙する。複数ファイルの監査では、編集前後における各ファイルのバイトサイズと合計バイト数を記録する。ファイル単位ではなく個々の主張ごとに、「コードや型の言い換え」「機械的に強制可能」「還元不能な判断基準」のいずれかに分類する。
 
-## 2. Enforce first and delete dead prose
+## 2. 先に強制手段を実装し、不要な文章を削除する
 
-Apply the **principle-encode-lessons-in-structure** skill before ablating any prose.
+文章をアブレーション（切除検証）する前に、**principle-encode-lessons-in-structure** スキルを適用する。
 
-1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
-2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
-3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
-4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
+1. コード、型、package スクリプト、または既存のリンターやコンパイラチェックがすでに強制している主張の言い換えを削除する。
+2. スコープ内に残った機械的に強制可能な主張を、型、型付き API、置き換え先をエラーメッセージで示す lint、またはテストへ変換する。新しく追加した各チェックが実際の違反で失敗することを検証したうえで、置き換えた文章を完全に削除する。チェックの横に重複した文章を残してはならない。
+3. 実際に調査・編集していないコードに対する推測ベースのスケッチだけを根拠に、運用・ランタイム・セキュリティルールを削除してはならない。実際に強制するコードが存在して検証を通過するまで、運用上・リスク上・ポリシー上のガードレールは保持する。
+4. `AGENTS.md` や `CLAUDE.md` のような常時読み込みのルートファイルは、チェックで捕捉できない簡潔な生存項目だけに縮小する。タスク固有の判断基準は、常時読み込みのルートファイルへ移さず、オンデマンドのスキルやパス限定ルールに保つ。
 
-If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to Step 3 for the surviving prose instead of padding the reply with an unrun plan.
+ステップ 2 で残った文章がゼロの場合、または短い単一ファイルで残った内容がコード化不能な簡潔な運用・ポリシー上のガードレールだけである場合は、ここで停止し、アブレーションの節やバイト数計測の定型報告を追加せずに簡潔に回答する。呼び出し元が監査のみを求めて複数ドキュメントからファイルを削減した場合は、未実行の計画で回答を水増しせず、残った文章に対するステップ 3 への簡潔な次の手順ポインタで締めくくる。
 
-## 3. Run a blinded ablation eval on surviving prose
+## 3. 残った文章に対して盲検アブレーション評価を実行する
 
-Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
+正当性を証明すべき文章が残っている場合は、盲検化と採点の衛生管理のため **poteto-mode** スキルの [Eval プレイブック](../poteto-mode/playbooks/eval.md) に従う。
 
-1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
-2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
-3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test:
-   - Condition A has the full current instructions and skills.
-   - Condition B has domain-only instructions.
-   - Condition C has minimal root instructions only, with zero skills and zero extra docs.
-4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
+1. リポジトリから代表的な実タスクを 1〜2 件選び、それぞれに客観的ルーブリックと自動化されたストレステストまたはプローブテストを用意する。
+2. どのアームも実行する前に削減ルール（prune rule）を事前登録する。たとえば、プローブのリグレッションなしで、テキスト量が多いセットの中央値が少ないセットを少なくとも 2 点上回らない限り削除する、といった基準を定める。
+3. テスト対象のテキストのみが異なるクリーンなコミット上で、条件ごとに独立した新規反復（replicate）を 3 回ずつ実行する。
+   - 条件 A は現在の指示およびスキル一式を含む。
+   - 条件 B はドメイン固有の指示のみを含む。
+   - 条件 C は最小限のルート指示のみを含み、スキルも追加ドキュメントも含まない。
+4. すべての実行の生トランスクリプト（会話履歴）を監査し、実際に開かれたファイルと情報リークを確認する。エージェントが実際に開いたファイルとシステムプロンプトに載っていただけのファイルを区別し、git 履歴、兄弟ブランチ、他実行の条件横断的な読み取りがあればすべてフラグを立てる。
+5. 盲検化された差分（diff）とビルド成果物のみを採点する。採点前にブランチ名、コミット SHA、エージェントメモを取り除く。自動プローブテストに加えて別ベンダーの独立した判定者（judge）モデルで採点し、ペア比較では順序をカウンターバランスする。
 
-## 4. Report, prune by the rule, and encode failures
+## 4. 報告し、ルールに従って削減し、失敗をコード化する
 
-1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
-2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
-3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
+1. 条件 A、B、C にわたるスコアカードとして、中央値、反復間のばらつき、プローブ通過率、編集前後のバイトサイズを報告する。
+2. 一度も開かれなかったすべてのドキュメントとスキル、トランスクリプトや成果物で見つかったすべてのリークや盲検化の欠陥、および追加テキストがプラスまたはマイナスに働いたすべてのケースを列挙する。
+3. 事前登録した削減ルールを満たさないドキュメント、ルール、スキルはすべて削除する。基準に届かなかった文章を残すための合理化をしてはならない。
+4. 反復間で繰り返し見られた失敗モードはすべて、新しい文章を足すのではなく、テスト、型、または lint へ変換する。
